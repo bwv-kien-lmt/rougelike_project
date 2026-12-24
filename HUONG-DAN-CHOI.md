@@ -18,13 +18,13 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu**. Keneji vào sâ
 
 | Dấu hiệu | Cách xử lý |
 | --- | --- |
-| Dải mũi tên húc xanh, viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, cú lao trúng vùng lõi của chiêu hoặc lần chạm đầu vào bãi điện mới. Sau khi dải chuyển đỏ, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
+| Dải mũi tên húc xanh, viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, vùng mạnh của cú lao hoặc lần chạm đầu vào bãi điện mới. Sau khi dải chuyển đỏ, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
 | Dải húc đỏ | Chạy sang một bên vệt hoặc Dash qua. Ở pha 2, rời vòng cam ở điểm Varkha dừng trước khi vòng trong co hết. Cú nổ tính sát thương riêng. |
 | Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
 | Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
 - Giáp hấp thụ thêm sát thương khi Mjölnir bay đi hoặc về. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Cú lao trúng vẫn gây nhiễm điện.
-- Hai cú lao tiêu hết 70 năng lượng. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Năng lượng giữ nguyên khi vỡ giáp.
+- Hai cú lao tiêu hết 70 năng lượng. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc chọn điểm đáp hợp lệ, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
 - Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
 
 ## Chơi thử 1A
@@ -77,11 +77,15 @@ Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, d
 
 Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. `Esc` tạm dừng trận. Nếu búa đang nằm đất, lời nhắc thu búa hiện lại khi tiếp tục. `R` dựng lại rào, hồi máu hai bên, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.
 
+Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
+
+`npm test` chạy 32 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung và 9 ca về trận Varkha. Có thể chạy từ thư mục dự án mà không cần mở game.
+
 ## Lao theo búa
 
-**Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới đích và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
+**Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Cú lao dừng tại vòng đáp, trước rào, tường hoặc trụ đầu tiên trên đường. Vòng cập nhật khi bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới điểm đáp và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
 
-**Năng lượng.** Thanh dưới chữ Mjölnir hiển thị 70/70. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Dưới 35, thả chuột không lao và không mất điểm. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
+**Năng lượng.** Thanh dưới chữ Mjölnir hiển thị 70/70. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Khi thiếu năng lượng hoặc đã áp sát vật cản theo hướng ngắm, vòng đáp ẩn và thả chuột không mất điểm. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
 
 Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Quái trong các vùng này đều nhiễm điện 2 giây, có vòng cam nhấp nháy quanh chân. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 
@@ -92,7 +96,7 @@ Thử trên sân: đặt lại sân, giữ chuột trái, ngắm thẳng vào gi
 1. Đứng ở một bên rào gỗ để quái đi vòng tới. Giữ chuột trái, ngắm vào giữa quái rồi thả. Quái mất 40 HP, hiện sao choáng 1 giây và vòng cam. Nếu quái chỉ nằm ở rìa hoặc vành ngoài, nó mất 20 HP và không choáng.
 2. Lao trúng lúc quái đang húc vẫn trừ máu nhưng không làm nó choáng, giống Dash Strike.
 3. Đứng yên hoặc giữ chuột trái khi vệt húc chuyển đỏ. Cú húc trừ 20 HP, Keneji khựng và lần giữ bị hủy, năng lượng giữ nguyên. Thử lại nhưng thả chuột để lao ngay khi quái phóng tới. Nếu trúng, Keneji chỉ mất 6 HP và vẫn tới đích. Lướt né đúng lúc thì không mất máu.
-4. Sau hai cú lao năng lượng về 0 và không tự hồi trong trận. Nhấn `R` để nạp lại. Cú lao bị rào và tường chặn như khi đi bộ nên có thể đáp trước điểm ngắm.
+4. Từ vị trí đầu trận `(0, 0)`, ngắm `X 0 · Z 7` qua rào gỗ. Tâm vòng vàng và điểm đáp đều nằm trước rào ở `Z ≈ 1,19`. Giữ rồi thả lần nữa cùng hướng khi đang áp sát rào để kiểm tra năng lượng còn 35. Nhấn `R` để nạp lại.
 
 ## Trận thử Gai Nhãn
 
@@ -132,6 +136,7 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 ## Giới hạn bản thử
 
 - Chưa có âm thanh, boon, giao diện nâng cấp Dash hay nâng cấp hồi năng lượng.
+- Tải lại trang sẽ mở trận từ đầu. Tiến độ phòng và nâng cấp vĩnh viễn đang ở bước thiết kế cho Phase 2–3.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. Chưa đo hiệu năng.
 - Góc camera cuối chờ ảnh tham khảo.

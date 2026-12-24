@@ -3,10 +3,11 @@ import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import type { GameEntity } from './game/contracts';
+import { getObstacles } from './game/obstacles';
 import { shooterMaxHp } from './game/shooter';
 import type { Shooter } from './game/shooter';
 import { createSimulation, startFrameLoop } from './game/simulation';
-import { specialConfig } from './game/special';
+import { getSpecialTrajectory, specialConfig } from './game/special';
 import { createArena, parseArenaWave } from './modules/arena';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
 import { createBossEncounter } from './modules/boss';
@@ -295,7 +296,10 @@ function initializeArena() {
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
       else if (melee) strikeLabel = strikeNames[melee.kind];
       else if (player.primaryHeld) {
-        strikeLabel = player.energy >= specialConfig.cost ? 'Thả trái để lao' : 'Cần 35 năng lượng để lao';
+        if (player.energy < specialConfig.cost) strikeLabel = 'Cần 35 năng lượng để lao';
+        else if (boss && (!state.aim || !getSpecialTrajectory(player, state.aim, getObstacles(state)))) {
+          strikeLabel = 'Chọn điểm đáp hợp lệ';
+        } else strikeLabel = 'Thả trái để lao';
       } else if (hasPress) strikeLabel = 'Đang nhấn chuột';
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
