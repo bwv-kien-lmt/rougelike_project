@@ -22,7 +22,12 @@ export function createArenaCamera(canvas: HTMLCanvasElement) {
     camera.lookAt(0, 0, 0);
     camera.updateMatrixWorld();
 
-    const halfSpan = 14.7 * Math.max(1, 1.34 / aspect) * (100 / settings.zoom);
+    const { halfWidth, halfDepth } = arenaConfig;
+    const cos = Math.abs(Math.cos(azimuth));
+    const sin = Math.abs(Math.sin(azimuth));
+    const spanX = halfWidth * cos + halfDepth * sin + 2.1;
+    const spanY = (halfWidth * sin + halfDepth * cos) * Math.sin(elevation) + 1.9;
+    const halfSpan = Math.max(spanX / aspect, spanY) * (100 / settings.zoom);
     camera.left = -halfSpan * aspect;
     camera.right = halfSpan * aspect;
     camera.top = halfSpan;

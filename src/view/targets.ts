@@ -12,8 +12,8 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
   root.add(body);
 
   const metal = new MeshStandardMaterial({ color: 0x435966, roughness: 0.64 });
-  const armor = new MeshStandardMaterial({ color: 0xba773f, roughness: 0.54 });
-  const core = new MeshBasicMaterial({ color: 0xffb879 });
+  const armor = new MeshStandardMaterial({ color: 0xa0533d, roughness: 0.64 });
+  const core = new MeshBasicMaterial({ color: 0xffae80 });
   const outline = new MeshBasicMaterial({ color: 0xb7cbd1 });
   const hitTint = new MeshBasicMaterial({ transparent: true, depthWrite: false });
   const sparksTint = new MeshBasicMaterial({ color: 0xffe57b });
@@ -36,6 +36,15 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
   const band = new Mesh(new CylinderGeometry(0.49, 0.51, 0.12, 8), core);
   band.position.y = 1.16;
   body.add(band);
+
+  // The painted head reads as a target from the overhead camera.
+  const bullseye = new Mesh(new RingGeometry(0.245, 0.341, 32), outline);
+  bullseye.rotation.x = -Math.PI / 2;
+  bullseye.position.y = 1.664;
+  body.add(bullseye);
+  const center = new Mesh(new CylinderGeometry(0.125, 0.125, 0.025, 16), core);
+  center.position.y = 1.666;
+  body.add(center);
 
   const boundary = new Mesh(new RingGeometry(entity.radius - 0.065, entity.radius, 32), outline);
   boundary.rotation.x = -Math.PI / 2;
@@ -89,8 +98,8 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
 
       body.scale.y = defeated ? 0.22 : 1;
       body.rotation.x = stunned ? 0.15 : (heavy ? 0.24 : 0.09) * flashLeft;
-      armor.color.setHex(flashLeft > 0 ? (heavy ? 0xff9256 : 0xffe0b2) : 0xba773f);
-      core.color.setHex(defeated ? 0x536568 : stunned ? 0xffe57b : interrupted ? 0xfc8052 : 0xffb879);
+      armor.color.setHex(flashLeft > 0 ? (heavy ? 0xff9256 : 0xffe0b2) : 0xa0533d);
+      core.color.setHex(defeated ? 0x536568 : stunned ? 0xffe57b : interrupted ? 0xfc8052 : 0xffae80);
       band.scale.setScalar(defeated || stunned || interrupted ? 1 : 1 + 0.06 * pulse);
       outline.color.setHex(defeated ? 0x6d858c : stunned ? 0xffe57b : 0xb7cbd1);
 

@@ -1,9 +1,10 @@
 import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
-import { arenaConfig, cameraControls, defaultCamera } from './game/config';
+import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import { createSimulation, startFrameLoop } from './game/simulation';
-import { attacksModule } from './modules/attacks';
-import { getPlayer, playerModule } from './modules/player';
+import { attacksModule, canStartDashStrike } from './modules/attacks';
+import { dashRechargeTicks, getPlayer, playerModule } from './modules/player';
+import type { PlayerEntity } from './modules/player';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
@@ -24,9 +25,56 @@ const cameraReset = document.querySelector<HTMLButtonElement>('#camera-reset')!;
 const sliders = document.querySelector<HTMLElement>('#camera-sliders')!;
 const aimReadout = document.querySelector<HTMLOutputElement>('#aim-readout')!;
 const dashReadout = document.querySelector<HTMLOutputElement>('#dash-readout')!;
+const dashSlots = document.querySelector<HTMLElement>('#dash-slots')!;
+const strikeReadout = document.querySelector<HTMLOutputElement>('#strike-readout')!;
 const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
+
+const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
+const dashBars: Array<{ slot: HTMLDivElement; value: HTMLOutputElement; bar: HTMLProgressElement }> = [];
+
+function seconds(ticks: number) {
+  const tenths = Math.ceil(ticks * simulationConfig.stepSeconds * 10);
+  return `${(tenths / 10).toFixed(1).replace('.', ',')} s`;
+}
+
+function setOutput(output: HTMLOutputElement, value: string) {
+  if (output.value !== value) output.value = value;
+}
+
+function updateDashHud(player: PlayerEntity, tick: number) {
+  const { dash } = player;
+  while (dashBars.length > dash.readyTicks.length) dashBars.pop()?.slot.remove();
+  while (dashBars.length < dash.readyTicks.length) {
+    const slot = document.createElement('div');
+    slot.className = 'dash-slot';
+    const label = document.createElement('span');
+    label.textContent = `Lượt ${dashBars.length + 1}`;
+    const value = document.createElement('output');
+    value.setAttribute('aria-live', 'off');
+    const bar = document.createElement('progress');
+    bar.setAttribute('aria-label', label.textContent);
+    bar.max = dashRechargeTicks;
+    slot.append(label, value, bar);
+    dashSlots.append(slot);
+    dashBars.push({ slot, value, bar });
+  }
+
+  let ready = 0;
+  for (const [index, readyTick] of dash.readyTicks.entries()) {
+    const remaining = Math.max(0, readyTick - tick);
+    const { slot, value, bar } = dashBars[index];
+    if (!remaining) ready += 1;
+    slot.toggleAttribute('data-ready', remaining === 0);
+    if (bar.value !== dashRechargeTicks - remaining) bar.value = dashRechargeTicks - remaining;
+    setOutput(value, remaining ? seconds(remaining) : 'Sẵn sàng');
+  }
+
+  const interval = dash.lastStartTick + dash.intervalTicks - tick;
+  const availability = dash.blocked ? ' · Khóa khi bổ' : interval > 0 ? ` · Chờ ${seconds(interval)}` : '';
+  setOutput(dashReadout, `${ready}/${dash.readyTicks.length}${availability}`);
+}
 
 function initializeArena() {
   let renderer: WebGLRenderer;
@@ -49,7 +97,7 @@ function initializeArena() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
 
   const scene = new Scene();
-  scene.background = new Color(0x0b1017);
+  scene.background = new Color(0x10181a);
   buildArena(scene);
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
@@ -90,9 +138,13 @@ function initializeArena() {
     if (state.paused && !needsRender) return;
     const player = getPlayer(state);
     if (player) {
-      const ready = player.dash.readyTicks.filter((tick) => tick <= state.tick).length;
-      const dashLabel = `Dash ${ready}/${player.dash.readyTicks.length}`;
-      if (dashReadout.value !== dashLabel) dashReadout.value = dashLabel;
+      updateDashHud(player, state.tick);
+      const strikeReady = !player.primaryHeld && canStartDashStrike(state, player);
+      const melee = player.melee;
+      const strikeLabel = melee ? strikeNames[melee.kind]
+        : strikeReady ? 'Chạm trái để đập' : player.primaryHeld ? 'Đang giữ chuột' : 'Chạm trái để đánh';
+      strikeReadout.toggleAttribute('data-strike-ready', strikeReady && !melee);
+      setOutput(strikeReadout, strikeLabel);
     }
     entityViews.sync(state);
     renderer.render(scene, arenaCamera.camera);

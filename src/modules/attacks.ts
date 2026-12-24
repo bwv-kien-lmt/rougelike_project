@@ -49,6 +49,7 @@ interface PrimaryPress {
 }
 
 interface MeleeState {
+  active: ActiveMelee | null;
   nextHit: ComboHit;
   press: PrimaryPress | null;
   bufferedAim: { aim: GroundPoint | null } | null;
@@ -59,22 +60,33 @@ interface MeleeState {
 const combatBySimulation = new WeakMap<GameState, MeleeState>();
 let attackSequence = 0;
 
+function isDashStrikeWindow(player: PlayerEntity, combat: MeleeState, tick: number) {
+  // Commands at the end tick run before the player publishes dash-ended.
+  const dashEnd = player.dash.endTick ?? combat.dashEndedTick;
+  return !combat.dashStrikeSpent && dashEnd !== null && tick >= dashEnd && tick < dashEnd + dashStrikeWindow;
+}
+
+export function canStartDashStrike(state: GameState, player: PlayerEntity) {
+  const combat = combatBySimulation.get(state);
+  return !!combat && !combat.active && isDashStrikeWindow(player, combat, state.tick);
+}
+
 function startAttack(player: PlayerEntity, combat: MeleeState, aim: GroundPoint | null,
   tick: number, dashStrike = false) {
   const kind = dashStrike ? 'dash-strike' : combat.nextHit;
   const dx = aim ? aim.x - player.position.x : 0;
   const dz = aim ? aim.z - player.position.z : 0;
   const facing = dx !== 0 || dz !== 0 ? Math.atan2(dx, dz) : player.facing;
-  player.melee = { id: `keneji-melee-${++attackSequence}`, kind, facing, startTick: tick, profile: profiles[kind] };
+  combat.active = { id: `keneji-melee-${++attackSequence}`, kind, facing, startTick: tick, profile: profiles[kind] };
   if (kind === 3) player.dash.blocked = true;
   if (kind === 'dash-strike') combat.dashStrikeSpent = true;
   combat.nextHit = kind === 1 ? 2 : kind === 2 ? 3 : 1;
 }
 
-function endAttack(player: PlayerEntity, context: GameContext) {
-  const melee = player.melee;
+function endAttack(player: PlayerEntity, combat: MeleeState, context: GameContext) {
+  const melee = combat.active;
   if (!melee) return;
-  player.melee = null;
+  combat.active = null;
   if (melee.kind === 3) player.dash.blocked = false;
   context.dispatch({ type: 'attack-ended', attackId: melee.id });
 }
@@ -101,7 +113,7 @@ export const attacksModule: ArenaModule = {
   simulation: {
     reset({ state }) {
       combatBySimulation.set(state, {
-        nextHit: 1, press: null, bufferedAim: null, dashEndedTick: null, dashStrikeSpent: false,
+        active: null, nextHit: 1, press: null, bufferedAim: null, dashEndedTick: null, dashStrikeSpent: false,
       });
     },
     command(command, { state }) {
@@ -119,30 +131,29 @@ export const attacksModule: ArenaModule = {
       combat.press = null;
       if (!press || command.phase !== 'released' || command.gesture !== 'tap') return;
       const aim = command.aim ?? press.aim;
-      if (player.melee) {
+      if (combat.active) {
         combat.bufferedAim ??= { aim };
         return;
       }
 
-      // Commands at the end tick run before the player publishes dash-ended.
-      const dashEnd = player.dash.endTick ?? combat.dashEndedTick;
-      const dashStrike = !combat.dashStrikeSpent && dashEnd !== null &&
-        press.tick >= dashEnd && press.tick < dashEnd + dashStrikeWindow;
-      startAttack(player, combat, aim, state.tick, dashStrike);
+      startAttack(player, combat, aim, state.tick, isDashStrikeWindow(player, combat, press.tick));
     },
     step(_dt, context) {
       const { state } = context;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
       // Dash marks the player immediately. Its event arrives after this step.
-      if (!player || !combat || player.damageTakenMultiplier === 0 || !player.melee) return;
-      const melee = player.melee;
+      if (!player || !combat || player.damageTakenMultiplier === 0) return;
+      const melee = combat.active;
+      player.melee = melee;
+      if (!melee) return;
       const elapsed = state.tick - melee.startTick;
       if (elapsed >= melee.profile.impactTick && elapsed <= melee.profile.lastSampleTick) {
         sampleAttack(player, melee, context);
       }
       if (elapsed + 1 < melee.profile.durationTicks) return;
-      endAttack(player, context);
+      // The outgoing recovery pose wins the shared tick. Combat still chains on this tick.
+      endAttack(player, combat, context);
       const buffered = combat.bufferedAim;
       combat.bufferedAim = null;
       if (buffered) startAttack(player, combat, buffered.aim, state.tick);
@@ -164,7 +175,8 @@ export const attacksModule: ArenaModule = {
         combat.bufferedAim = null;
         combat.dashEndedTick = null;
         combat.dashStrikeSpent = false;
-        endAttack(player, context);
+        endAttack(player, combat, context);
+        player.melee = null;
       } else {
         combat.dashEndedTick = state.tick;
       }

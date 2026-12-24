@@ -11,7 +11,7 @@ const walkSpeed = 5;
 const dashSpeed = 18;
 const { stepSeconds } = simulationConfig;
 const dashDurationTicks = Math.round(0.2 / stepSeconds);
-const dashRechargeTicks = Math.round(1.5 / stepSeconds);
+export const dashRechargeTicks = Math.round(1.5 / stepSeconds);
 const initialDashIntervalTicks = Math.round(0.5 / stepSeconds);
 const primaryHoldTicks = Math.ceil(primaryHoldSeconds / stepSeconds);
 
@@ -21,6 +21,7 @@ export interface PlayerEntity extends GameEntity {
   movement: GroundPoint;
   primaryPressedTick: number | null;
   primaryHeld: boolean;
+  // The melee pose published for this simulation tick, including the final recovery frame.
   melee: ActiveMelee | null;
   dash: {
     direction: GroundPoint;

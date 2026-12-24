@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#10151b">
+    <meta name="theme-color" content="#111719">
     <title>Keneji · Sân tập</title>
     <script type="module" src="/src/main.ts"></script>
   </head>
@@ -14,7 +14,7 @@
           <span class="wordmark-icon" aria-hidden="true"></span>
           <div>
             <h1>Keneji</h1>
-            <p>Sân tập</p>
+            <p>Sân tập · Phase 1A</p>
           </div>
         </div>
         <p class="status" id="status" role="status">Đang mở sân</p>
@@ -30,24 +30,50 @@
               <button class="primary-button" id="resume" type="button">Tiếp tục</button>
             </div>
           </div>
+          <div class="combat-hud">
+            <section class="hud-dash" aria-labelledby="dash-heading">
+              <div class="hud-heading">
+                <h2 id="dash-heading">Dash</h2>
+                <output id="dash-readout" aria-live="off">—</output>
+              </div>
+              <div class="dash-slots" id="dash-slots"></div>
+            </section>
+            <section class="hud-strike" aria-labelledby="strike-heading">
+              <h2 id="strike-heading">Mjölnir</h2>
+              <output id="strike-readout" aria-live="off">—</output>
+            </section>
+          </div>
           <div class="stage-footer">
             <span class="aim-caption"><i aria-hidden="true"></i>Điểm ngắm <output id="aim-readout" aria-live="off">—</output></span>
-            <output id="dash-readout" aria-live="off">Dash —</output>
             <span id="ground-size"></span>
           </div>
         </section>
 
-        <aside class="panel" aria-labelledby="camera-heading">
-          <div class="panel-heading">
-            <h2 id="camera-heading">Camera</h2>
-            <button class="text-button" id="camera-reset" type="button">Đặt lại</button>
-          </div>
-          <div class="camera-sliders" id="camera-sliders"></div>
+        <aside class="panel" aria-labelledby="controls-heading">
+          <section>
+            <h2 id="controls-heading">Điều khiển</h2>
+            <dl class="controls">
+              <dt><kbd>WASD</kbd></dt><dd>Di chuyển</dd>
+              <dt>Rê chuột</dt><dd>Ngắm</dd>
+              <dt>Chạm trái</dt><dd>Đánh combo</dd>
+              <dt><kbd>Space</kbd></dt><dd>Lướt · Hủy đòn 1–2</dd>
+            </dl>
+            <div class="tip">
+              <h3>Thử Dash Strike</h3>
+              <p>Từ vị trí đầu, ngắm giữa hai đích đứng cạnh nhau. Nhấn <kbd>Space</kbd> khi đứng yên, rồi chạm trái ngay khi dừng.</p>
+            </div>
+          </section>
+          <section class="camera-panel" aria-labelledby="camera-heading">
+            <div class="panel-heading">
+              <h2 id="camera-heading">Camera</h2>
+              <button class="text-button" id="camera-reset" type="button">Đặt lại</button>
+            </div>
+            <div class="camera-sliders" id="camera-sliders"></div>
+          </section>
           <div class="actions">
             <button class="action-button" id="pause" type="button"><span id="pause-label">Tạm dừng</span><kbd>Esc</kbd></button>
             <button class="action-button" id="reset" type="button">Đặt lại sân <kbd>R</kbd></button>
           </div>
-          <p class="hint"><kbd>WASD</kbd> di chuyển, rê chuột để ngắm, <kbd>Space</kbd> lướt né.</p>
         </aside>
       </div>
     </main>
