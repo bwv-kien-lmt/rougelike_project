@@ -61,6 +61,8 @@ Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, d
 
 Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. `Esc` tạm dừng trận. Nếu búa đang nằm đất, lời nhắc thu búa hiện lại khi tiếp tục. `R` dựng lại rào, hồi máu hai bên, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.
 
+Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
+
 ## Lao theo búa
 
 **Lao theo búa.** Khi cầm búa, giữ chuột trái để xoay búa, rê chuột chọn hướng rồi thả trên mặt sân. Đường ngắm vàng và hai vòng đáp cho biết điểm tới, tối đa 8 m. Bạn đi chậm trong lúc xoay. Nhấn `Space` để hủy miễn phí. Đòn nặng có thể ngắt lúc xoay, nhưng khi đã lao, bạn vẫn tới đích và giảm 70% sát thương nhận vào. Đích tập không đánh trả, hãy mở trận Húc Giáp để thử phần này.
@@ -116,6 +118,7 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 ## Giới hạn bản thử
 
 - Chưa có âm thanh, boon, giao diện nâng cấp Dash hay nâng cấp hồi năng lượng.
+- Tải lại trang sẽ mở trận từ đầu. Tiến độ phòng và nâng cấp vĩnh viễn đang ở bước thiết kế cho Phase 2–3.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. Chưa đo hiệu năng.
 - Góc camera cuối chờ ảnh tham khảo.
