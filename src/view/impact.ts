@@ -135,7 +135,7 @@ export function createCombatImpacts(reducedMotion: () => boolean) {
       const sample = attack?.id === event.attackId && attack.sourceId === event.sourceId ? attack : undefined;
       const incoming = state.entities.get(event.attackId)?.position ?? source?.position;
       const contact = impactContact(target, sample, incoming);
-      const height = kind === 'stun' ? 0.08 : kind === 'electric' ? 0.65 : target.kind === 'target' ? 0.94 : 0.62;
+      const height = kind === 'stun' ? 0.08 : kind === 'electric' ? 0.65 : target.kind === 'target' ? 0.94 : target.kind === 'boss' ? 1.18 : 0.62;
       const strength = kind === 'electric' || kind === 'stun' ? 1 : 0.63 + 0.37 * Math.min(1, event.damage / 20);
       emit(kind, contact, contact.yaw, height, state.timeSeconds, strength);
       if (kind === 'hurt') {

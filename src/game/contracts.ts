@@ -1,6 +1,6 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
-export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
+export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'boss' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
   'electric-field' | 'special-landing';
 
 export interface GameEntity {
@@ -34,6 +34,7 @@ export interface Attack {
   readonly area: HitArea;
   readonly damage: number;
   readonly impact: 'light' | 'heavy';
+  readonly delivery?: 'thrown-hammer';
   readonly stunSeconds?: number;
 }
 

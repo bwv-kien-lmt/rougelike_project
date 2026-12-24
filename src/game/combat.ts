@@ -47,7 +47,7 @@ export function attackOverlaps(area: HitArea, target: Readonly<AttackTarget>): b
 
 // Callers select their opposing receiver. An enemy attack may outlive its source entity.
 export function resolveAttackHit(attack: Attack, target: GameEntity, hits: AttackHits,
-  context: GameContext): HitEvent | undefined {
+  context: GameContext, damageScale = 1): HitEvent | undefined {
   const source = context.state.entities.get(attack.sourceId);
   const fromPlayer = source?.kind === 'player';
   const toPlayer = target.kind === 'player';
@@ -55,9 +55,10 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
   if (fromPlayer && getCombatHealth(source)?.hp === 0) return;
 
   const health = getCombatHealth(target);
-  const multiplier = target.damageTakenMultiplier ?? 1;
+  const targetMultiplier = target.damageTakenMultiplier ?? 1;
+  const multiplier = targetMultiplier * damageScale;
   const stunSeconds = attack.stunSeconds ?? 0;
-  const values = [attack.area.radius, attack.damage, multiplier, stunSeconds];
+  const values = [attack.area.radius, attack.damage, targetMultiplier, damageScale, multiplier, stunSeconds];
   if (!health || health.hp <= 0 || values.some((value) => !Number.isFinite(value) || value < 0)) return;
 
   let targets = hits.get(attack.id);
@@ -67,7 +68,7 @@ export function resolveAttackHit(attack: Attack, target: GameEntity, hits: Attac
     hits.set(attack.id, targets);
   }
   targets.add(target.id);
-  // An immune contact consumes this attack's sample for the target without emitting an impact.
+  // Immunity or a zero damage scale consumes the contact without emitting an impact.
   if (multiplier === 0) return;
 
   const damage = Math.min(health.hp, attack.damage * multiplier);

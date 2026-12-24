@@ -6,6 +6,20 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Lượt chơi thử Phase 1 đánh giá tốt cách nối combo với Dash, nhịp chiến đấu, điều khiển và cách quái ngắm. [#21](https://github.com/bwv-kien-lmt/rougelike_project/issues/21) tập trung vào ném và thu Mjölnir bằng chuột phải. Lượt đi gây 28 sát thương, lượt về gây 14. Mỗi chiều chỉ trúng một lần trên từng mục tiêu. Tận dụng bãi điện để ngắt Húc Giáp lúc lấy đà, rồi chuẩn bị né cú húc tiếp theo trong lúc bãi còn tồn tại.
 
+### #23 · Điểm đáp khi lao theo búa
+
+Giữ chuột trái khi cầm búa để xem đường lao và hai vòng đáp, rồi thả trên mặt sân. Cả dự báo và cú lao dùng cùng phép quét theo bán kính Keneji. Cú lao dừng ở vật cản đầu tiên, tối đa 8 m và trong biên sân. Nếu không có chỗ để lao, vòng đáp ẩn và lần thả giữ nguyên năng lượng. Trong trận Húc Giáp, từ vị trí đầu `(0, 0)` ngắm `(0, 7)` để thấy Keneji đáp trước rào gỗ ở `Z ≈ 1,19`. [Issue #23](https://github.com/bwv-kien-lmt/rougelike_project/issues/23)
+
+Đường lao khóa lúc thả chuột, kể cả khi Húc Giáp phá rào sau đó. Các vòng sát thương có thể phủ qua vật cản.
+
+### #25 · Varkha, Mẫu Chúa Khe Nứt
+
+Chọn **Varkha · Trận trùm** trong bảng **Chế độ** hoặc mở `?encounter=boss`. Keneji có 100 HP và 70 năng lượng. Varkha có 1.650 HP, vỡ giáp ở mốc 50% và thêm đòn nổ trễ sau cú húc. Đọc vùng báo trên sân để né húc, vết nứt và sóng chấn động, rồi phản công khi lõi mở. `Esc` tạm dừng, `R` quay về màn giới thiệu, **Tái đấu** bắt đầu ngay một trận mới sau khi thắng hoặc thua. Xem [hướng dẫn trận Varkha](HUONG-DAN-CHOI.md#trận-varkha-mẫu-chúa-khe-nứt).
+
+Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ cho một lượt đi và một lượt về. Hạn mức hồi một lần mỗi 0,32 giây mô phỏng, tích tối đa hai lần và nạp đầy khi tái đấu. Lúc hết hạn mức, búa vẫn ném và thu được. Lõi mở vẫn tăng sát thương cho những lượt trúng còn hạn mức.
+
+**Bàn giao #27.** Có thể thay mô hình trong [src/view/varkha.ts](src/view/varkha.ts). `createVarkhaView(): EntityView` nhận `BossEntity` trong `update(entity, state)`. Root được đặt theo `entity.position` và xoay theo `entity.facing` bởi bộ view chung. `getBossPose(boss): BossPose` trong [src/game/boss.ts](src/game/boss.ts) cung cấp `phase`, `stage`, `attack`, `direction` XZ, `stageStartedAt`, `stageEndsAt`, `attackStartedAt`, `hurtUntil`, `electrifiedUntil`, `moving`, `interruptible`, `guarded` và `exposedCore`. Các thời điểm dùng giây mô phỏng theo `state.timeSeconds`, trạng thái choáng là `stage === 'staggered'`. `BossEntity.telegraphs` công bố vùng báo theo tọa độ thế giới và được [view vùng báo](src/view/boss-telegraphs.ts) dựng riêng. Phần #25 dùng sinh vật dựng hình trực tiếp trong mã và nền sân hiện tại. Hoàn thiện ngoại hình và cảnh quan thuộc #27.
+
 ### #26 · Va chạm Mjölnir, camera và HUD chiến đấu
 
 Đòn bổ thứ ba có vệt búa dọc, tia cam và bụi tại điểm trúng. Dash Strike có tia tím và hai vòng đứt đoạn tại chỗ va chạm. Cú lao để lại tia điện tỏa ở điểm đáp và tia xanh trên từng mục tiêu chịu sát thương. Dấu vàng báo choáng. Viền xanh báo nhiễm điện, kèm một nhịp tia cho mỗi lần trừ máu. Khi Keneji bị thương, giáp sáng đỏ và HUD hiện lượng HP vừa mất.
@@ -13,6 +27,20 @@ Lượt chơi thử Phase 1 đánh giá tốt cách nối combo với Dash, nh�
 Ở 1366×768, hàng dưới sân gom máu, Dash, năng lượng và báo đòn. Góc mặc định xoay 22°, nghiêng 55° và chừa khoảng trên cho đầu búa. Camera đứng yên khi trúng đòn. Các thanh trượt vẫn dùng để chỉnh góc và thu phóng. Bật **Giảm chuyển động** trong hệ điều hành để ẩn vệt búa, vệt Dash và bụi mới, đồng thời giữ tín hiệu trúng đòn và báo nguy.
 
 Trong sân tập 1A, đi tới gần một đích và chạm trái ba lần để thử đòn bổ. Nhấn Space rồi chạm trái khi HUD báo **Chạm trái để đập** để thử Dash Strike. Đặt lại sân, ngắm đích, giữ rồi thả chuột trái để xem cú đáp và hai nhịp điện. HUD báo đòn ưu tiên tín hiệu khẩn nhất. Các mode có thể truyền thêm cảnh báo qua tham số `extraWarning` của `combatHud.update`. Hiệu ứng dùng vùng va chạm 2D của mô phỏng để đặt điểm trúng, với độ cao theo nhóm mục tiêu. Chưa có số đo hiệu năng trên máy cấu hình thấp.
+
+**Tích hợp với #23 và #25.** Trong trận Varkha, máu Keneji chỉ còn ở ô **Máu Keneji** dưới sân. Thanh trên sân dành cho Varkha, gồm tên, đòn đang ra, HP và pha trên một hàng cùng vạch vỡ giáp, nên sân cao hơn ở 1366×768 và 1280×820. Ô **Báo đòn** đọc vùng báo của Varkha: vàng khi lấy đà húc còn ngắt được, đỏ khi đã khóa hướng, khi vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới và khi đòn đang diễn ra. Varkha trúng đòn có tia và vệt ở ngang thân, chớp sáng khi trúng trực tiếp, vòng xanh dưới chân khi nhiễm điện và dấu vàng khi bị ngắt đòn hoặc vỡ giáp. Khi bật giảm chuyển động, Varkha không rung và dấu choáng đứng yên.
+
+Khi giữ chuột trái, HUD Mjölnir dùng cùng quyết định `getSpecialAim` với vòng đáp và cú lao ở mọi chế độ. HUD hiện **Cần 35 năng lượng để lao**, **Rê chuột lên sân để chọn điểm đáp** hoặc **Vật cản chặn đường lao · Đổi hướng**, và chỉ hiện **Thả trái để lao** khi vòng đáp đang hiện. Trong trận Gai Nhãn, từ vị trí đầu ngắm `X 2 · Z -8` qua tường che rồi thả để đáp sát tường. Giữ lại cùng hướng để thấy vòng đáp ẩn, HUD báo bị chặn và năng lượng giữ 35.
+
+## Phase 1.5 · Kiểm thử chiến đấu và thiết kế bản lưu (#24)
+
+Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
+
+Bộ kiểm thử có 42 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 3 ca kiểm tra lời nhắc lao khi bị chặn, bị cắt ngắn, đường trống, thiếu năng lượng và thiếu điểm ngắm, ô báo đòn theo vùng báo Varkha và hiệu ứng trúng trên thân Varkha.
+
+Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
+
+Kiểm thử này đo trạng thái mô phỏng, chưa kiểm tra hình ảnh, HUD hoặc thao tác thiết bị. Thiết kế Phase 2–3 mô tả mốc phục hồi, thưởng một lần và nâng cấp. Bản thử hiện tại chưa ghi tiến độ qua lần tải lại trang. [Thiết kế bản lưu](SAVE-DESIGN.md)
 
 ## Phase 1 · Bản thử chiến đấu
 
@@ -73,7 +101,7 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 - Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. HUD có thanh và thời gian hồi riêng cho từng lượt. Hai cú cách nhau ít nhất 0,5 giây. Mỗi lượt tự hồi sau 1,5 giây tính từ lúc dùng.
 - Chạm nhanh chuột trái trên sân rồi nhả để đánh theo chuỗi 1–2–3. Đòn 1 quét ngang vùng cam, đòn 2 quét rộng ngược chiều trong vùng xanh, đòn 3 nhấc búa lên rồi bổ thẳng trong vùng đỏ. Sát thương thử lần lượt là 20, 25 và 35. Sân nhớ tối đa một lần chạm trong lúc đang vung. Nhấn `Space` để ngắt ngay đòn 1 hoặc 2. Với đòn 3, nhấn lại sau khi vùng đỏ tắt.
 - Khi Dash vừa dừng, chạm nhanh chuột trái để kích hoạt Dash Strike. Bạn có 0,25 giây sau khi Dash kết thúc để bắt đầu nhấn. Vòng tím đánh dấu vùng đập, gây 20 sát thương và choáng 0,5 giây. Lần đánh tiếp theo trở về đòn 1.
-- Giữ chuột trái từ 180 ms khi cầm búa để xoay búa. Keneji đi chậm, đường ngắm và hai vòng đáp hiện tới điểm ngắm, tối đa 8 m. Thả chuột trên sân để lao theo búa, tốn 35 năng lượng. Nhấn `Space` trong lúc xoay để hủy miễn phí. Cấu hình thử gây 40 sát thương và choáng 1 giây cho đích trên đường lao hoặc trong vòng trong, 20 sát thương cho đích ở rìa hoặc vành ngoài. Cả hai vùng nhiễm điện 2 giây, mỗi giây trừ 0,05% HP tối đa. Mỗi đích chỉ nhận vùng mạnh nhất trong một cú lao.
+- Giữ chuột trái từ 180 ms khi cầm búa để xoay búa. Keneji đi chậm, đường ngắm và hai vòng đáp hiện tới điểm đáp dự kiến, tối đa 8 m. Thả chuột trên sân để lao theo búa, tốn 35 năng lượng. Nhấn `Space` trong lúc xoay để hủy miễn phí. Cấu hình thử gây 40 sát thương và choáng 1 giây cho đích trên đường lao hoặc trong vòng trong, 20 sát thương cho đích ở rìa hoặc vành ngoài. Cả hai vùng nhiễm điện 2 giây, mỗi giây trừ 0,05% HP tối đa. Mỗi đích chỉ nhận vùng mạnh nhất trong một cú lao.
 - HUD Mjölnir hiển thị năng lượng 70 → 35 → 0. Dưới 35, thả chuột sau khi giữ không lao và không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được ở 0. Năng lượng không tự hồi trên sân tập, nhấn `R` để nạp lại.
 - Bấm chuột phải để ném Mjölnir về điểm ngắm, tối đa 8 m. Trong các trận có tường bê tông, búa đáp tại tường nếu đường ném chạm tường. Chờ búa đáp và bấm phải lần nữa để gọi về. Đi bộ hoặc Dash khi búa đang về để bẻ đường bay. Hai thao tác không tốn năng lượng. Mỗi đích trúng đường bay chịu 28 sát thương ở lượt đi và 14 ở lượt về, tối đa một lần mỗi chiều.
 - Khi búa rời tay, dùng `WASD` và `Space` để di chuyển hoặc né. Bãi điện xanh đứng yên đúng 3 giây mô phỏng kể từ lúc tạo. Trong thời gian đó vẫn ném, gây sát thương theo đường bay và thu búa bình thường. Bãi tiếp theo chỉ xuất hiện khi có lần đáp mới đúng lúc bãi cũ tắt hoặc muộn hơn. Búa đang nằm đất sẽ chờ thu về.
@@ -92,7 +120,7 @@ Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=
 
 Bấm chuột phải để ném hoặc thu Mjölnir. Lần đầu Húc Giáp chạm bãi điện có thể ngắt lúc lấy đà hoặc khóa hướng. Lần chạm đầu khi đang lao chỉ làm chậm, kể cả khi cú húc kết thúc ngay sau đó. Húc Giáp cũng miễn choáng từ Dash Strike khi đang lao. `Esc` tạm dừng hoặc tiếp tục. `R` hoặc **Đặt lại sân** đưa búa về tay, dọn bãi điện, khôi phục Keneji, Húc Giáp và rào gỗ rồi quay về màn **Bắt đầu**. Địa chỉ gốc mở sân tập.
 
-Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh gây 40 sát thương và choáng 1 giây, trừ khi quái đang húc. Vùng yếu gây 20. Cả hai vùng nhiễm điện 2 lần, mỗi lần trừ 0,06 HP với 120 HP tối đa. Nếu cú húc trúng Keneji lúc đứng, đi hoặc xoay búa, Keneji mất 20 HP và khựng. Trúng khi đang lao chỉ mất 6 HP và vẫn tới đích. Trúng trong Dash không mất máu. Trận thử là một phòng nên năng lượng không hồi giữa chừng, `R` nạp lại. Cú lao bị rào và tường chặn như khi đi bộ nên có thể đáp trước điểm ngắm.
+Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh gây 40 sát thương và choáng 1 giây, trừ khi quái đang húc. Vùng yếu gây 20. Cả hai vùng nhiễm điện 2 lần, mỗi lần trừ 0,06 HP với 120 HP tối đa. Nếu cú húc trúng Keneji lúc đứng, đi hoặc xoay búa, Keneji mất 20 HP và khựng. Trúng khi đang lao chỉ mất 6 HP và vẫn tới điểm đáp. Trúng trong Dash không mất máu. Trận thử là một phòng nên năng lượng không hồi giữa chừng, `R` nạp lại.
 
 ## Chơi thử Gai Nhãn
 

@@ -1,4 +1,5 @@
 import { getCombatHealth, playerMaxHp } from '../game/combat';
+import type { BossAttack, BossEntity, BossTelegraph } from '../game/boss';
 import type { GameState } from '../game/contracts';
 import type { Shooter } from '../game/shooter';
 import type { ChargerEntity } from '../modules/charger';
@@ -22,7 +23,33 @@ const shooterWarnings = {
   volley: { text: 'Gai Nhãn đang bắn', phase: 'active' },
 } satisfies Record<string, CombatWarning>;
 
-function getWarning(state: GameState, extra?: CombatWarning) {
+const bossWarnings: Record<BossAttack, Record<BossTelegraph['state'], string>> = {
+  charge: { interruptible: 'Varkha lấy đà húc · Có thể ngắt', warning: 'Varkha đã khóa hướng húc', active: 'Varkha đang húc' },
+  fissures: { interruptible: 'Varkha sắp xé nứt', warning: 'Vết nứt sắp bùng', active: 'Vết nứt đang bùng' },
+  quake: { interruptible: 'Varkha giơ lưỡi hái', warning: 'Varkha sắp bổ chấn động', active: 'Sóng chấn động đang lan' },
+};
+const telegraphPhases = { interruptible: 'preparing', warning: 'locked', active: 'active' } as const;
+
+/** Boss danger comes from the published telegraphs, so lingering fissures and the delayed blast still warn. */
+export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | undefined {
+  let warning: CombatWarning | undefined;
+  for (const telegraph of boss.telegraphs) {
+    const phase = telegraphPhases[telegraph.state];
+    if (warning && warningPriority[phase] <= warningPriority[warning.phase]) continue;
+    const echo = telegraph.attack === 'charge' && telegraph.id.endsWith('-echo');
+    const text = echo ? (phase === 'active' ? 'Vòng nổ trễ đang nổ' : 'Vòng nổ trễ sắp nổ') : bossWarnings[telegraph.attack][telegraph.state];
+    warning = { text, phase };
+  }
+  // Fissures leave short gaps between rings while the attack is still running.
+  const { stage, attack, interruptible } = boss.pose;
+  if (!warning && attack && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
+    const state = stage === 'striking' ? 'active' : interruptible ? 'interruptible' : 'warning';
+    warning = { text: bossWarnings[attack][state], phase: telegraphPhases[state] };
+  }
+  return warning;
+}
+
+export function getWarning(state: GameState, extra?: CombatWarning) {
   let warning = extra;
   for (const enemy of state.entities.values()) {
     let candidate: CombatWarning | undefined;
@@ -32,6 +59,8 @@ function getWarning(state: GameState, extra?: CombatWarning) {
     } else if (enemy.kind === 'shooter') {
       const { phase } = enemy as Shooter;
       if (phase === 'aiming' || phase === 'locked' || phase === 'volley') candidate = shooterWarnings[phase];
+    } else if (enemy.kind === 'boss') {
+      candidate = getBossWarning(enemy as BossEntity);
     }
     if (candidate && (!warning || warningPriority[candidate.phase] > warningPriority[warning.phase])) warning = candidate;
   }
