@@ -7,6 +7,7 @@ import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
 import { isPracticeTarget } from '../game/practice-target';
 import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
+import { getCharger } from './charger';
 import type { ArenaModule } from './extension';
 import { getPlayer, isSpecialFlying } from './player';
 import type { PlayerEntity } from './player';
@@ -123,6 +124,8 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
     if (contact === 'inside') continue;
     field.contacts.set(target.id, 'inside');
 
+    // A charge can end before the queued impact resolves on the next tick.
+    const stunSeconds = getCharger(state, target.id)?.phase.kind === 'charging' ? 0 : fieldStunSeconds;
     const attackId = `${field.id}-${target.id}`;
     context.dispatch({
       type: 'attack',
@@ -134,7 +137,7 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
         area: { shape: 'circle', center: target.position, radius: 0 },
         damage: 0,
         impact: 'light',
-        stunSeconds: fieldStunSeconds,
+        stunSeconds,
       },
     });
     context.dispatch({ type: 'attack-ended', attackId });

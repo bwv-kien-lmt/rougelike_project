@@ -56,7 +56,7 @@ Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, d
 
 1. Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=charger` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji bắt đầu với 100 HP và Húc Giáp có 120 HP. [Mở trận Húc Giáp](http://localhost:5173/?encounter=charger)
 2. Đứng gần giữa sân để nhìn thấy vệt vàng xoay theo bạn. Khi vệt chuyển đỏ, hướng đã khóa. Dùng `WASD` hoặc `Space` để né sang bên. Nếu rào gỗ và tường bê tông nằm trên đường húc, rào sẽ biến mất và quái sẽ choáng 1,2 giây ở tường. Nếu nó lao hụt và đi hết tầm, hãy phản công lúc nó hồi thế.
-3. Để ngắt cú húc, dùng Dash Strike khi quái còn chuẩn bị hoặc cho nó chạm bãi điện mới lúc đang lấy đà. Từ giữa sân, thử ném sớm tới khoảng `X 1,6 · Z -5,5` để bãi chạm quái mà búa bay lệch sang bên. Khi quái đã lao, bãi điện vẫn có thể làm chậm nhưng không ngắt cú húc. Dash Strike vẫn trừ máu và cú húc tiếp tục nếu quái còn sống.
+3. Để ngắt cú húc, dùng Dash Strike khi quái còn chuẩn bị hoặc cho nó chạm bãi điện mới lúc đang lấy đà. Từ giữa sân, thử ném sớm tới khoảng `X 1,6 · Z -5,5` để bãi chạm quái mà búa bay lệch sang bên. Lần chạm đầu khi Húc Giáp đã lao chỉ làm chậm, kể cả khi cú húc kết thúc ngay sau đó. Dash Strike vẫn trừ máu và cú húc tiếp tục nếu quái còn sống.
 4. Để kiểm tra sát thương, quan sát HP của Húc Giáp sau từng chiều bay qua nó. Từ 120 HP, nếu cả ba lượt đi và về đều trúng và quái chưa chịu nguồn sát thương khác, HP lần lượt là `92 → 78 → 50 → 36 → 8 → 0`.
 
 Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. `Esc` tạm dừng trận. Nếu búa đang nằm đất, lời nhắc thu búa hiện lại khi tiếp tục. `R` dựng lại rào, hồi máu hai bên, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.

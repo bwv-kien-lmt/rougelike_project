@@ -23,7 +23,7 @@
 | Ngắt đòn địch | Dash Strike ngắt quái thường đang chuẩn bị ra đòn. Với tinh anh và boss, xác định khả năng bị ngắt riêng cho từng chiêu. |
 | Bị đánh khi đánh thường hoặc vận chiêu | Đòn nhẹ chỉ làm mất máu. Đòn nặng làm khựng và ngắt động tác, kể cả đòn 3. Nếu bị ngắt trước khi lao, không trừ 35 năng lượng. |
 | Cầm búa, nhấn chuột phải | Ném thẳng tới điểm trỏ, giới hạn ở tầm tối đa. Chỉ gây sát thương cho mục tiêu trên đường búa bay đi. |
-| Búa đáp đất | Tạo bãi điện tròn gây choáng ngắn và làm chậm. Không gây sát thương bổ sung khi đáp hoặc theo thời gian trong bãi. Bãi tồn tại tối đa 3 giây kể từ khi búa chạm đất. |
+| Búa đáp đất | Theo #21, lần đáp tạo bãi điện tròn khi sân đã hết bãi cũ. Bãi đứng yên 3 giây mô phỏng và gây hiệu ứng ở lần chạm đầu của từng mục tiêu. Sát thương chỉ đến từ đường bay của búa. |
 | Búa nằm đất | Chỉ di chuyển né đòn và nhấn chuột phải để thu búa. Khóa cả chạm và giữ chuột trái. Hết bãi điện không tự thu búa. |
 | Thu búa | Mỗi bước di chuyển của búa đều cập nhật hướng về vị trí hiện tại của Keneji. Đi bộ hoặc Dash khi búa đang về sẽ đổi đường bay. Mục tiêu trúng lượt về chịu 50% sát thương lượt đi. Thu sớm không xóa ngay bãi điện và không đặt lại thời hạn 3 giây. |
 | Năng lượng | Khởi đầu 70/70. Chỉ trừ 35 một lần khi cú lao thực sự bắt đầu, HUD hiển thị 70 → 35 → 0. Dưới 35 không thể lao. Hủy bằng Dash, bị ngắt trước khi lao hoặc thiếu điểm đều không mất năng lượng. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được ở 0 theo điều kiện vốn có. Không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt 1B là một phòng nên năng lượng giữ nguyên giữa các đợt. Boon hồi năng lượng và nâng cấp cho hồi một lượng nhỏ để sau Phase 1. |
@@ -54,7 +54,7 @@
 
 **Chạm và giữ.** Bắt đầu hoạt ảnh chuẩn bị ngay khi nhấn chuột trái. Nhả trước ngưỡng thử 180 ms thì ra đòn thường ngay lúc nhả. Nếu giữ đủ lâu, chuyển sang xoay và ngắm, không gây đòn thường hay tăng bước combo. Mỗi lần nhấn chỉ có một kết quả. Hủy lệnh đang giữ khi đổi tab, mất tiêu điểm, reset hoặc lướt hủy. Bỏ qua thao tác trái khi búa nằm đất, kể cả khi người chơi giữ nút cho đến lúc búa về tay.
 
-**Bãi điện.** Thử choáng một lần khi búa đáp, làm chậm khi đứng trong bãi. Hiệu ứng hiển thị và khống chế dùng chung thời điểm hết hạn. Đề xuất mỗi lần ném tạo bãi có thời hạn riêng, không cộng dồn mức làm chậm khi hai bãi chồng nhau.
+**Bãi điện, cập nhật Phase 1.5 theo #21.** Sân có tối đa một bãi điện, tồn tại đúng 3 giây mô phỏng tại điểm đáp. Trong lúc bãi còn hiệu lực, búa vẫn ném và thu bình thường. Chỉ một lần đáp mới từ tick hết hạn trở đi mới tạo bãi tiếp theo. Búa đã nằm đất tiếp tục chờ thu về. Mỗi mục tiêu bị choáng 0,35 giây ở lần chạm đầu, kể cả khi vào bãi muộn. Giảm tốc kết thúc ở lần rời đầu hoặc khi bãi tắt, tùy mốc nào đến trước. Cùng bãi chỉ tác động một lần trên từng mục tiêu. Nếu Húc Giáp đang lao ở lần chạm đầu, nó chỉ bị làm chậm, kể cả khi cú húc kết thúc ngay sau đó. Bãi điện không trừ máu hay gây nhiễm điện.
 
 **Dash Strike.** Thử cho người chơi 0,25 giây sau khi Dash kết thúc để nhấn chuột trái. Xét lúc nhấn để tránh mất cơ hội vì thời gian nhả chuột. Chạm nhanh kích hoạt cú đập, giữ lâu vẫn vận chiêu. Mỗi Dash chỉ mở một lần đánh. Đề xuất phạm vi bán kính 1,5 lần bề rộng vai Keneji quanh điểm đập, choáng 0,5 giây. Hiển thị vòng tác động nhỏ, dễ phân biệt với bãi điện và trường điện từ. Chưa gán thêm nhiễm điện cho Dash Strike.
 
