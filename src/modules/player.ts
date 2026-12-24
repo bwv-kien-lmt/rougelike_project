@@ -1,5 +1,7 @@
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
+import { getHammer } from '../game/hammer';
+import type { HammerPhase } from '../game/hammer';
 import { createPlayerView } from '../view/player';
 import type { ActiveMelee } from './attacks';
 import type { ArenaModule } from './extension';
@@ -18,6 +20,7 @@ const primaryHoldTicks = Math.ceil(primaryHoldSeconds / stepSeconds);
 export interface PlayerEntity extends GameEntity {
   readonly kind: 'player';
   readonly damageTakenMultiplier: 0 | 1;
+  readonly hammerState: 'held' | HammerPhase;
   movement: GroundPoint;
   primaryPressedTick: number | null;
   primaryHeld: boolean;
@@ -35,6 +38,15 @@ export interface PlayerEntity extends GameEntity {
 
 export function getPlayer(state: GameState): PlayerEntity | undefined {
   return state.entities.get(playerId) as PlayerEntity | undefined;
+}
+
+function isDashing(player: PlayerEntity, tick: number) {
+  const { endTick } = player.dash;
+  return endTick !== null && tick < endTick;
+}
+
+export function canUsePrimary(player: PlayerEntity, tick: number) {
+  return player.hammerState === 'held' && !isDashing(player, tick);
 }
 
 export function upgradePlayerDash(
@@ -70,8 +82,10 @@ function createPlayer(state: GameState): PlayerEntity {
       blocked: false,
     },
     get damageTakenMultiplier() {
-      const endTick = this.dash.endTick;
-      return endTick !== null && state.tick < endTick ? 0 : 1;
+      return isDashing(this, state.tick) ? 0 : 1;
+    },
+    get hammerState() {
+      return getHammer(state)?.phase ?? 'held';
     },
   };
 }
@@ -160,7 +174,7 @@ function createPlayerModule(): ArenaModule {
           case 'primary':
             if (command.phase !== 'pressed') {
               clearPrimary(player);
-            } else if (player.damageTakenMultiplier === 0) {
+            } else if (!canUsePrimary(player, context.state.tick)) {
               controls?.cancelPrimary();
             } else {
               player.primaryPressedTick = context.state.tick;
@@ -175,7 +189,10 @@ function createPlayerModule(): ArenaModule {
         finishDash(player, context);
         movePlayer(player, dt);
         aimPlayer(player, context.state.aim);
-        if (player.primaryPressedTick !== null) {
+        if (player.hammerState !== 'held') {
+          clearPrimary(player);
+          controls?.cancelPrimary();
+        } else if (player.primaryPressedTick !== null) {
           player.primaryHeld = context.state.tick - player.primaryPressedTick >= primaryHoldTicks;
         }
       },

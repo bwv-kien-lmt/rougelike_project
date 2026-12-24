@@ -38,18 +38,20 @@ function resolveAttack(attack: Attack, context: GameContext) {
       !Number.isFinite(attack.damage) || attack.damage < 0 ||
       !Number.isFinite(stunSeconds) || stunSeconds < 0) return;
 
+  if (context.state.entities.get(attack.sourceId)?.kind !== 'player') return;
   const now = context.state.timeSeconds;
   for (const entity of context.state.entities.values()) {
-    if (!isPracticeTarget(entity) || entity.id === attack.sourceId) continue;
+    if (!isPracticeTarget(entity)) continue;
     const target = entity.practice;
-    if (target.hp === 0 || target.hitAttackIds.has(attack.id) || !overlaps(attack.area, entity)) continue;
+    const multiplier = entity.damageTakenMultiplier ?? 1;
+    if (multiplier <= 0 || target.hp === 0 || target.hitAttackIds.has(attack.id) || !overlaps(attack.area, entity)) continue;
 
     target.hitAttackIds.add(attack.id);
     const preparing = now >= target.stunUntil && now >= target.interruptUntil;
     if (attack.impact === 'heavy' && preparing) target.interruptUntil = now + interruptSeconds;
     if (stunSeconds > 0) target.stunUntil = Math.max(target.stunUntil, now + stunSeconds);
     target.flash = { impact: attack.impact, until: now + targetFlashSeconds };
-    const damage = Math.min(target.hp, attack.damage);
+    const damage = Math.min(target.hp, attack.damage * multiplier);
     target.hp -= damage;
 
     context.emit({

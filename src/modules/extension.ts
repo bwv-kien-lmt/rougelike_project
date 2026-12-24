@@ -6,6 +6,7 @@ export interface ArenaInput {
   dispatch(command: GameCommand): void;
   getAim(pointer?: Pick<MouseEvent, 'clientX' | 'clientY'>): GroundPoint | null;
   isPaused(): boolean;
+  canPressPrimary(): boolean;
   screenToWorldDirection(right: number, down: number): GroundPoint;
 }
 

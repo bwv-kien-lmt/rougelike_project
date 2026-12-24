@@ -5,7 +5,8 @@ import type { CameraSettings } from './game/config';
 import { createSimulation, startFrameLoop } from './game/simulation';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
 import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modules/charger';
-import { dashRechargeTicks, getPlayer, playerModule } from './modules/player';
+import { hammerModule } from './modules/hammer';
+import { canUsePrimary, dashRechargeTicks, getPlayer, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -47,6 +48,7 @@ if (isChargerEncounter) {
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
+const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
 const dashBars: Array<{ slot: HTMLDivElement; value: HTMLOutputElement; bar: HTMLProgressElement }> = [];
 
 function seconds(ticks: number) {
@@ -118,8 +120,8 @@ function initializeArena() {
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
   const modules = isChargerEncounter
-    ? [playerModule, chargerEncounterObstacles, attacksModule, chargerEncounter]
-    : [playerModule, attacksModule, targetsModule];
+    ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, chargerEncounter]
+    : [playerModule, attacksModule, hammerModule, targetsModule];
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
@@ -155,15 +157,6 @@ function initializeArena() {
   function render() {
     if (state.paused && !needsRender) return;
     const player = getPlayer(state);
-    if (player) {
-      updateDashHud(player, state.tick);
-      const strikeReady = !player.primaryHeld && canStartDashStrike(state, player);
-      const melee = player.melee;
-      const strikeLabel = melee ? strikeNames[melee.kind]
-        : strikeReady ? 'Chạm trái để đập' : player.primaryHeld ? 'Đang giữ chuột' : 'Chạm trái để đánh';
-      strikeReadout.toggleAttribute('data-strike-ready', strikeReady && !melee);
-      setOutput(strikeReadout, strikeLabel);
-    }
     if (isChargerEncounter) {
       const charger = getCharger(state);
       const playerHealth = getCombatHealth(player);
@@ -177,6 +170,23 @@ function initializeArena() {
           refreshPause();
         }
       }
+    }
+    if (player) {
+      updateDashHud(player, state.tick);
+      const inputTick = state.tick + 1;
+      const hasPress = player.primaryPressedTick !== null;
+      const strikeReady = !state.paused && !hasPress && canStartDashStrike(state, player, inputTick);
+      const hammerState = player.hammerState;
+      const melee = player.melee;
+      let strikeLabel = 'Chạm trái để đánh';
+      if (state.paused) strikeLabel = 'Tạm dừng';
+      else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
+      else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
+      else if (strikeReady) strikeLabel = 'Chạm trái để đập';
+      else if (melee) strikeLabel = strikeNames[melee.kind];
+      else if (hasPress) strikeLabel = player.primaryHeld ? 'Đang giữ chuột' : 'Đang nhấn chuột';
+      strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
+      setOutput(strikeReadout, strikeLabel);
     }
     entityViews.sync(state);
     renderer.render(scene, arenaCamera.camera);
@@ -310,6 +320,10 @@ function initializeArena() {
     dispatch: simulation.dispatch,
     getAim: (event) => event ? arenaCamera.projectPointer(event.clientX, event.clientY) : state.aim,
     isPaused: () => state.paused,
+    canPressPrimary: () => {
+      const player = getPlayer(state);
+      return !!player && canUsePrimary(player, state.tick + 1);
+    },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
   resize();

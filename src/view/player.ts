@@ -147,10 +147,11 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       dashRing.visible = trail.visible = dashing;
       const dashYaw = Math.atan2(player.dash.direction.x, player.dash.direction.z) - player.facing;
       trail.rotation.y = dashYaw;
-      primaryRing.visible = player.primaryPressedTick !== null;
+      const hasHammer = player.hammerState === 'held';
+      primaryRing.visible = hasHammer && player.primaryPressedTick !== null;
       primaryInk.opacity = player.primaryHeld ? 0.94 : 0.46;
 
-      const melee = player.melee;
+      const melee = hasHammer ? player.melee : null;
       stance.rotation.y = melee ? melee.facing - player.facing : dashing ? dashYaw : 0;
       meleeMarker.visible = melee !== null;
       let pose = dashing ? dash : ready;
@@ -185,7 +186,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         }
       }
       head.set(pose[0], pose[1] + (melee || dashing ? 0 : stride * 0.036), pose[2]);
-      keneji.pose(head, pose[3], pose[4], pose[5], stride);
+      keneji.pose(head, pose[3], pose[4], pose[5], stride, hasHammer);
     },
     dispose() {
       keneji.dispose();
