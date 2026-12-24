@@ -23,7 +23,8 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu**. Keneji vào sâ
 | Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
 | Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
-- Giáp hấp thụ thêm sát thương khi Mjölnir bay đi hoặc về. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Cú lao trúng vẫn gây nhiễm điện.
+- Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn điểm né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân, phế tích và khe nứt xanh nằm ở phía ngoài.
+- Lõi hồng đập sau khi giáp vỡ ở pha 2. Đợi lõi chuyển xanh sau sóng để dồn đòn. Giáp hấp thụ thêm sát thương khi Mjölnir bay đi hoặc về. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Cú lao trúng vẫn gây nhiễm điện.
 - Hai cú lao tiêu hết 70 năng lượng. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Năng lượng giữ nguyên khi vỡ giáp.
 - Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
 

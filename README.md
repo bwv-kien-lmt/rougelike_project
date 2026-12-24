@@ -12,6 +12,12 @@ Chọn **Varkha · Trận trùm** trong bảng **Chế độ** hoặc mở `?enc
 
 **Bàn giao #27.** Có thể thay mô hình trong [src/view/varkha.ts](src/view/varkha.ts). `createVarkhaView(): EntityView` nhận `BossEntity` trong `update(entity, state)`. Root được đặt theo `entity.position` và xoay theo `entity.facing` bởi bộ view chung. `getBossPose(boss): BossPose` trong [src/game/boss.ts](src/game/boss.ts) cung cấp `phase`, `stage`, `attack`, `direction` XZ, `stageStartedAt`, `stageEndsAt`, `attackStartedAt`, `hurtUntil`, `electrifiedUntil`, `moving`, `interruptible`, `guarded` và `exposedCore`. Các thời điểm dùng giây mô phỏng theo `state.timeSeconds`, trạng thái choáng là `stage === 'staggered'`. `BossEntity.telegraphs` công bố vùng báo theo tọa độ thế giới và được [view vùng báo](src/view/boss-telegraphs.ts) dựng riêng. Phần #25 dùng sinh vật dựng hình trực tiếp trong mã và nền sân hiện tại. Hoàn thiện ngoại hình và cảnh quan thuộc #27.
 
+### #27 · Tạo hình Varkha và Giao lộ Khe Nứt
+
+Mở **Varkha · Trận trùm** hoặc `?encounter=boss` để xem sáu chân có khớp, cặp lưỡi hái và giáp nhiều lớp của Varkha. Giáp tách và lõi hồng lộ ra khi sang pha 2. Lõi chuyển xanh khi Varkha hở sau cú bổ. Giao lộ có vạch qua đường bạc màu, các lớp nhựa vá và phế tích bao quanh khe nứt. Vùng báo và mép vàng xác định nơi né đòn.
+
+[Ảnh pha 1](docs/anh-27/pha-1-huc.jpg) · [Ảnh vỡ giáp](docs/anh-27/pha-2-vo-giap.jpg) · [Ảnh lõi mở](docs/anh-27/pha-2-loi-mo.jpg). Độ rõ đã được kiểm tra trên Chromium. Số đo hiệu năng dùng kết xuất phần mềm, còn thiếu số đo trên GPU thật.
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.

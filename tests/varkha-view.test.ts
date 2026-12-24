@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { InstancedMesh, Matrix4, Mesh, Vector3 } from 'three';
+import type { BufferGeometry, Material } from 'three';
+import { createBossSimulation, getBoss } from '../src/game/boss';
+import { createSimulation } from '../src/game/simulation';
+import { createEntityViews } from '../src/view/entities';
+import { createVarkhaView } from '../src/view/varkha';
+
+test('chân Varkha đặt lại thế khi bỏ qua khung hình và giải phóng mô hình cũ khi tái đấu', () => {
+  const { simulation } = createBossSimulation(() => undefined);
+  const game = createSimulation([simulation], false);
+  const scene = createEntityViews({ boss: createVarkhaView });
+  game.reset();
+  scene.sync(game.state);
+  const boss = getBoss(game.state)!;
+  const oldModel = scene.root.children[0];
+
+  const allocated = new Set<BufferGeometry | Material | InstancedMesh>();
+  const legs: InstancedMesh[] = [];
+  oldModel.traverse((node) => {
+    if (!(node instanceof Mesh)) return;
+    allocated.add(node.geometry);
+    if (!Array.isArray(node.material)) allocated.add(node.material);
+    if (node instanceof InstancedMesh) {
+      allocated.add(node);
+      legs.push(node);
+    }
+  });
+  assert.ok(legs.length > 0);
+  for (const resource of allocated) resource.addEventListener('dispose', () => allocated.delete(resource));
+
+  boss.position = { x: 7, z: 3 };
+  boss.facing = Math.PI * 0.8;
+  for (let tick = 0; tick < 31; tick += 1) game.step();
+  scene.sync(game.state);
+  const sample = new Matrix4();
+  const center = new Vector3();
+  for (const group of legs) {
+    assert.equal(group.count, 6);
+    for (let i = 0; i < group.count; i += 1) {
+      group.getMatrixAt(i, sample);
+      center.setFromMatrixPosition(sample);
+      assert.ok(Math.hypot(center.x, center.z) < 2.3, 'Chân phải theo gốc mô hình sau khi bỏ qua khung hình');
+      assert.ok(center.y > 0, 'Khớp chân phải nằm trên mặt sân');
+    }
+  }
+
+  game.reset();
+  scene.sync(game.state);
+  assert.equal(scene.root.children.length, 1);
+  assert.notEqual(scene.root.children[0], oldModel);
+  assert.equal(allocated.size, 0);
+});

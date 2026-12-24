@@ -22,6 +22,7 @@ import { bossOverlay, mountBossHud } from './ui/boss';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
 import { createEntityViews } from './view/entities';
+import { buildVarkhaArena } from './view/varkha-arena';
 import './style.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#arena')!;
@@ -171,7 +172,8 @@ function initializeArena() {
 
   const scene = new Scene();
   scene.background = new Color(0x10181a);
-  buildArena(scene);
+  const varkhaArena = isBoss ? buildVarkhaArena(scene) : undefined;
+  if (!varkhaArena) buildArena(scene);
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
@@ -301,6 +303,7 @@ function initializeArena() {
       setOutput(strikeReadout, strikeLabel);
     }
     entityViews.sync(state);
+    varkhaArena?.update(state.timeSeconds, arenaCamera.camera);
     renderer.render(scene, arenaCamera.camera);
     needsRender = false;
   }
