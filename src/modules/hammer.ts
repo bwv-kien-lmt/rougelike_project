@@ -5,7 +5,7 @@ import type { ElectricFieldEntity, HammerEntity, HammerPhase } from '../game/ham
 import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
 import type { ArenaModule } from './extension';
-import { getPlayer } from './player';
+import { getPlayer, isSpecialFlying } from './player';
 import type { PlayerEntity } from './player';
 
 const throwRange = 8;
@@ -136,7 +136,10 @@ export const hammerModule: ArenaModule = {
       if (!player) return;
       const hammer = getHammer(state);
       if (hammer?.phase === 'grounded') setPhase(hammer, 'returning', state.timeSeconds);
-      else if (!hammer && command.aim && !isMeleeActive(state)) launchHammer(player, command.aim, context);
+      else if (!hammer && command.aim && !isMeleeActive(state) && player.primaryPressedTick === null &&
+          !isSpecialFlying(player, state.tick) && state.tick >= player.staggerUntilTick) {
+        launchHammer(player, command.aim, context);
+      }
     },
     step(dt, context) {
       const hammer = getHammer(context.state);

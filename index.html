@@ -14,7 +14,7 @@
           <span class="wordmark-icon" aria-hidden="true"></span>
           <div>
             <h1>Keneji</h1>
-            <p>Sân tập · Phase 1A</p>
+            <p>Sân tập · Phase 1</p>
           </div>
         </div>
         <p class="status" id="status" role="status">Đang mở sân</p>
@@ -39,7 +39,11 @@
               <div class="dash-slots" id="dash-slots"></div>
             </section>
             <section class="hud-strike" aria-labelledby="strike-heading">
-              <h2 id="strike-heading">Mjölnir</h2>
+              <div class="hud-heading">
+                <h2 id="strike-heading">Mjölnir</h2>
+                <span class="energy" id="energy-label">Năng lượng <output id="energy-readout" aria-live="off">70/70</output></span>
+              </div>
+              <progress class="energy-bar" id="energy-bar" aria-labelledby="energy-label" max="70" value="70"></progress>
               <output id="strike-readout" aria-live="off">—</output>
             </section>
           </div>
@@ -56,8 +60,9 @@
               <dt><kbd>WASD</kbd></dt><dd>Di chuyển</dd>
               <dt>Rê chuột</dt><dd>Ngắm</dd>
               <dt>Chạm trái</dt><dd>Đánh combo khi cầm búa</dd>
+              <dt>Giữ trái, thả</dt><dd>Lao theo búa · 35 năng lượng</dd>
               <dt>Bấm phải</dt><dd>Ném hoặc thu búa</dd>
-              <dt><kbd>Space</kbd></dt><dd>Lướt · Hủy đòn 1–2</dd>
+              <dt><kbd>Space</kbd></dt><dd>Lướt · Hủy đòn 1–2 hoặc vận chiêu</dd>
             </dl>
             <div class="tip">
               <h3>Thử Dash Strike</h3>

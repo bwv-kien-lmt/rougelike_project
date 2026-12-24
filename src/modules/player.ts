@@ -2,7 +2,10 @@ import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { getHammer } from '../game/hammer';
 import type { HammerPhase } from '../game/hammer';
+import { getSpecialDestination, specialConfig } from '../game/special';
+import type { SpecialFlight } from '../game/special';
 import { createPlayerView } from '../view/player';
+import { isMeleeActive } from './attacks';
 import type { ActiveMelee } from './attacks';
 import type { ArenaModule } from './extension';
 import { mountPlayerInput, primaryHoldSeconds } from './player-input';
@@ -16,11 +19,16 @@ const dashDurationTicks = Math.round(0.2 / stepSeconds);
 export const dashRechargeTicks = Math.round(1.5 / stepSeconds);
 const initialDashIntervalTicks = Math.round(0.5 / stepSeconds);
 const primaryHoldTicks = Math.ceil(primaryHoldSeconds / stepSeconds);
+const staggerTicks = Math.ceil(0.32 / stepSeconds);
 
 export interface PlayerEntity extends GameEntity {
   readonly kind: 'player';
-  readonly damageTakenMultiplier: 0 | 1;
+  readonly damageTakenMultiplier: 0 | 0.3 | 1;
   readonly hammerState: 'held' | HammerPhase;
+  energy: number;
+  energyRoomId: string;
+  specialFlight: SpecialFlight | null;
+  staggerUntilTick: number;
   movement: GroundPoint;
   primaryPressedTick: number | null;
   primaryHeld: boolean;
@@ -45,8 +53,20 @@ function isDashing(player: PlayerEntity, tick: number) {
   return endTick !== null && tick < endTick;
 }
 
+export function isSpecialFlying(player: PlayerEntity, tick: number) {
+  return player.specialFlight !== null && tick <= player.specialFlight.landingTick;
+}
+
 export function canUsePrimary(player: PlayerEntity, tick: number) {
-  return player.hammerState === 'held' && !isDashing(player, tick);
+  return player.hammerState === 'held' && !isDashing(player, tick) &&
+    !isSpecialFlying(player, tick) && tick >= player.staggerUntilTick;
+}
+
+export function enterPlayerRoom(state: GameState, roomId: string) {
+  const player = getPlayer(state);
+  if (!player || player.energyRoomId === roomId) return;
+  player.energyRoomId = roomId;
+  player.energy = specialConfig.maxEnergy;
 }
 
 export function upgradePlayerDash(
@@ -72,6 +92,10 @@ function createPlayer(state: GameState): PlayerEntity {
     movement: stop,
     primaryPressedTick: null,
     primaryHeld: false,
+    energy: specialConfig.maxEnergy,
+    energyRoomId: 'training',
+    specialFlight: null,
+    staggerUntilTick: 0,
     melee: null,
     dash: {
       direction: stop,
@@ -82,7 +106,8 @@ function createPlayer(state: GameState): PlayerEntity {
       blocked: false,
     },
     get damageTakenMultiplier() {
-      return isDashing(this, state.tick) ? 0 : 1;
+      if (isDashing(this, state.tick)) return 0;
+      return isSpecialFlying(this, state.tick) ? 0.3 : 1;
     },
     get hammerState() {
       return getHammer(state)?.phase ?? 'held';
@@ -116,7 +141,8 @@ function finishDash(player: PlayerEntity, context: GameContext) {
 function startDash(player: PlayerEntity, context: GameContext): boolean {
   const { tick, aim } = context.state;
   const { dash } = player;
-  if (dash.blocked || player.damageTakenMultiplier === 0 || tick - dash.lastStartTick < dash.intervalTicks) return false;
+  if (dash.blocked || player.damageTakenMultiplier !== 1 || tick < player.staggerUntilTick ||
+      tick - dash.lastStartTick < dash.intervalTicks) return false;
   const slot = dash.readyTicks.findIndex((readyTick) => readyTick <= tick);
   if (slot === -1) return false;
 
@@ -133,12 +159,47 @@ function startDash(player: PlayerEntity, context: GameContext): boolean {
   return true;
 }
 
-function movePlayer(player: PlayerEntity, dt: number) {
+function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: GameState) {
+  if (!aim || player.energy < specialConfig.cost || !canUsePrimary(player, state.tick) ||
+      isMeleeActive(state)) return;
+  const destination = getSpecialDestination(player, aim);
+  if (!destination) return;
+  const x = destination.x - player.position.x;
+  const z = destination.z - player.position.z;
+  const flightTicks = Math.ceil(Math.hypot(x, z) / (specialConfig.speed * stepSeconds));
+  player.specialFlight = {
+    id: `${player.id}-special-${state.tick}`,
+    destination,
+    landingTick: state.tick + flightTicks - 1,
+    facing: Math.atan2(x, z),
+    sampledPosition: player.position,
+    targets: new Map(),
+  };
+  player.energy -= specialConfig.cost;
+}
+
+function movePlayer(player: PlayerEntity, dt: number, tick: number) {
+  const flight = player.specialFlight;
+  if (flight) {
+    const x = flight.destination.x - player.position.x;
+    const z = flight.destination.z - player.position.z;
+    const distance = Math.hypot(x, z);
+    if (distance > 0) {
+      const reach = Math.min(1, specialConfig.speed * dt / distance);
+      player.position = reach === 1 ? flight.destination : {
+        x: player.position.x + x * reach, z: player.position.z + z * reach,
+      };
+    }
+    player.facing = flight.facing;
+    return;
+  }
+  if (tick < player.staggerUntilTick) return;
   const dashing = player.damageTakenMultiplier === 0;
   const direction = dashing ? player.dash.direction : player.movement;
   if (direction === stop) return;
 
-  const distance = (dashing ? dashSpeed : walkSpeed) * dt;
+  const speed = dashing ? dashSpeed : player.primaryHeld ? specialConfig.windupSpeed : walkSpeed;
+  const distance = speed * dt;
   const limitX = arenaConfig.halfWidth - player.radius;
   const limitZ = arenaConfig.halfDepth - player.radius;
   player.position = {
@@ -173,11 +234,14 @@ function createPlayerModule(): ArenaModule {
             break;
           case 'primary':
             if (command.phase !== 'pressed') {
+              if (command.phase === 'released' && command.gesture === 'hold' && player.primaryPressedTick !== null) {
+                startSpecial(player, command.aim, context.state);
+              }
               clearPrimary(player);
             } else if (!canUsePrimary(player, context.state.tick)) {
               controls?.cancelPrimary();
             } else {
-              player.primaryPressedTick = context.state.tick;
+              player.primaryPressedTick ??= context.state.tick;
             }
             break;
         }
@@ -187,22 +251,30 @@ function createPlayerModule(): ArenaModule {
         if (!player) return;
 
         finishDash(player, context);
-        movePlayer(player, dt);
-        aimPlayer(player, context.state.aim);
-        if (player.hammerState !== 'held') {
+        const { state } = context;
+        if (!isSpecialFlying(player, state.tick)) player.specialFlight = null;
+        if (player.hammerState !== 'held' || player.specialFlight) {
           clearPrimary(player);
           controls?.cancelPrimary();
         } else if (player.primaryPressedTick !== null) {
-          player.primaryHeld = context.state.tick - player.primaryPressedTick >= primaryHoldTicks;
+          player.primaryHeld = state.tick - player.primaryPressedTick >= primaryHoldTicks && !isMeleeActive(state);
         }
+        movePlayer(player, dt, state.tick);
+        if (!player.specialFlight && state.tick >= player.staggerUntilTick) aimPlayer(player, state.aim);
       },
       event(event, { state }) {
-        if (event.type !== 'input-cancelled') return;
-        controls?.cancel();
         const player = getPlayer(state);
-        if (player) {
-          player.movement = stop;
+        if (event.type === 'input-cancelled') {
+          controls?.cancel();
+          if (player) {
+            player.movement = stop;
+            clearPrimary(player);
+          }
+        } else if (player && event.type === 'hit' && event.targetId === player.id &&
+            event.impact === 'heavy' && player.damageTakenMultiplier === 1) {
+          player.staggerUntilTick = state.tick + staggerTicks;
           clearPrimary(player);
+          controls?.cancelPrimary();
         }
       },
     },

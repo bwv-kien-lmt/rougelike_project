@@ -156,6 +156,9 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .dash-slot progress::-moz-progress-bar { background: var(--mint); }
 .hud-strike output { font-size: 0.83rem; color: var(--gold); }
 .hud-strike output[data-strike-ready] { color: #e8c4ff; font-weight: 700; }
+.energy { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+.energy output { margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
+.energy-bar { width: 100%; height: 5px; accent-color: var(--gold); }
 
 .stage-footer {
   display: flex;
@@ -264,6 +267,6 @@ kbd {
   .stage-footer { padding-inline: 10px; }
   .aim-caption { flex-wrap: wrap; }
   .combat-hud { grid-template-columns: 1fr; }
-  .hud-strike { flex-direction: row; justify-content: space-between; border-left: 0; border-top: 1px solid var(--line); }
+  .hud-strike { border-left: 0; border-top: 1px solid var(--line); }
   .dash-slot { white-space: normal; }
 }

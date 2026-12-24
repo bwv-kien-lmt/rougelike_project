@@ -67,6 +67,12 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
   sparks.position.y = 1.96;
   root.add(sparks);
 
+  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
+  const electric = new Mesh(new RingGeometry(entity.radius + 0.09, entity.radius + 0.18, 8), electricInk);
+  electric.rotation.x = -Math.PI / 2;
+  electric.position.y = 0.049;
+  root.add(electric);
+
   const barCanvas = document.createElement('canvas');
   barCanvas.width = 128;
   barCanvas.height = 20;
@@ -109,6 +115,9 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
       hitTint.opacity = flashLeft;
       sparks.visible = stunned;
       sparks.rotation.y = time * 6;
+      electric.visible = !defeated && (current.electrifiedUntil ?? 0) > time;
+      electric.rotation.z = time * 5;
+      electricInk.opacity = 0.52 + 0.4 * Math.sin(time * 22) ** 2;
 
       health.position.y = defeated ? 0.68 : 2.32;
       if (hp !== lastHp) {
@@ -127,7 +136,7 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
         if (part instanceof Mesh && part.geometry !== sparkGeometry) part.geometry.dispose();
       });
       sparkGeometry.dispose();
-      for (const material of [metal, armor, core, outline, hitTint, sparksTint, barMaterial]) material.dispose();
+      for (const material of [metal, armor, core, outline, hitTint, sparksTint, barMaterial, electricInk]) material.dispose();
       barTexture.dispose();
     },
   };

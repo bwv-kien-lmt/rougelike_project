@@ -124,16 +124,17 @@ export const attacksModule: ArenaModule = {
       if (command.type !== 'primary') return;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
-      if (!player || !combat || !canUsePrimary(player, state.tick)) return;
+      if (!player || !combat) return;
 
       if (command.phase === 'pressed') {
-        combat.press ??= { tick: state.tick, aim: command.aim };
+        if (canUsePrimary(player, state.tick)) combat.press ??= { tick: state.tick, aim: command.aim };
         return;
       }
 
       const press = combat.press;
       combat.press = null;
-      if (!press || command.phase !== 'released' || command.gesture !== 'tap') return;
+      if (!press || command.phase !== 'released' || command.gesture !== 'tap' ||
+          !canUsePrimary(player, state.tick)) return;
       const aim = command.aim ?? press.aim;
       if (combat.active) {
         combat.bufferedAim ??= { aim };
@@ -147,7 +148,7 @@ export const attacksModule: ArenaModule = {
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
       // Dash marks the player immediately. Its event arrives after this step.
-      if (!player || !combat || player.damageTakenMultiplier === 0) return;
+      if (!player || !combat || player.damageTakenMultiplier !== 1) return;
       if (player.hammerState !== 'held') {
         combat.press = null;
         player.melee = null;
@@ -175,6 +176,15 @@ export const attacksModule: ArenaModule = {
       if (event.type === 'input-cancelled') {
         combat.press = null;
         combat.bufferedAim = null;
+        return;
+      }
+      if (event.type === 'hit' && event.targetId === player.id && event.impact === 'heavy' &&
+          player.damageTakenMultiplier === 1) {
+        combat.press = null;
+        combat.bufferedAim = null;
+        combat.dashEndedTick = null;
+        endAttack(player, combat, context);
+        player.melee = null;
         return;
       }
       if (event.type !== 'dash-started' && event.type !== 'dash-ended') return;

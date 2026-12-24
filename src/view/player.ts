@@ -7,6 +7,7 @@ import type { ActiveMelee } from '../modules/attacks';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
 import { createKeneji } from './keneji';
+import { createSpecialPlayerEffects } from './special';
 
 const meleeColors = { 1: 0xffb75e, 2: 0x79e5ff, 3: 0xff7662, 'dash-strike': 0xdbabff };
 type Pose = [x: number, y: number, z: number, yaw: number, lean: number, drop: number];
@@ -79,7 +80,8 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const stance = new Group();
   const keneji = createKeneji();
   const trail = new Group();
-  root.add(stance, trail);
+  const special = createSpecialPlayerEffects();
+  root.add(stance, trail, special.root);
   stance.add(keneji.root);
 
   const gold = new MeshBasicMaterial({ color: 0xffe6ae });
@@ -144,6 +146,9 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     root,
     update(_entity, state) {
       const dashing = player.damageTakenMultiplier === 0;
+      const flying = player.specialFlight !== null;
+      const staggered = state.tick < player.staggerUntilTick;
+      special.update(player, state);
       dashRing.visible = trail.visible = dashing;
       const dashYaw = Math.atan2(player.dash.direction.x, player.dash.direction.z) - player.facing;
       trail.rotation.y = dashYaw;
@@ -154,9 +159,16 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const melee = hasHammer ? player.melee : null;
       stance.rotation.y = melee ? melee.facing - player.facing : dashing ? dashYaw : 0;
       meleeMarker.visible = melee !== null;
-      let pose = dashing ? dash : ready;
+      let pose: Pose = dashing || flying ? dash : ready;
       const moving = player.movement.x !== 0 || player.movement.z !== 0;
-      const stride = dashing ? 0.85 : moving && !melee ? Math.sin(state.timeSeconds * 14) : 0;
+      const stride = dashing || flying ? 0.85 : moving && !melee && !staggered
+        ? Math.sin(state.timeSeconds * (player.primaryHeld ? 8 : 14)) : 0;
+      if (player.primaryHeld) {
+        const spin = state.timeSeconds * 17;
+        pose = [0.26 + Math.cos(spin) * 0.91, 1.82, Math.sin(spin) * 0.91, 0.06, 0.04, 0.08];
+      } else if (staggered) {
+        pose = [0.72, 0.86, -0.25, -0.16, -0.22, 0.19];
+      }
       if (melee) {
         const { area, impactTick, lastSampleTick, durationTicks } = melee.profile;
         let shape = shapes.get(area);
@@ -185,11 +197,12 @@ export function createPlayerView(player: PlayerEntity): EntityView {
           rippleInk.opacity = 0.86 * (1 - progress);
         }
       }
-      head.set(pose[0], pose[1] + (melee || dashing ? 0 : stride * 0.036), pose[2]);
-      keneji.pose(head, pose[3], pose[4], pose[5], stride, hasHammer);
+      head.set(pose[0], pose[1] + (melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
+      keneji.pose(head, pose[3], pose[4], pose[5], stride, hasHammer && !flying);
     },
     dispose() {
       keneji.dispose();
+      special.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const { fill, border } of shapes.values()) {
         fill.dispose();

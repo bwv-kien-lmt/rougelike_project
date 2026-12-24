@@ -10,7 +10,7 @@
 | Camera | Góc cố định từ trên cao. Chờ ảnh tham khảo từ chủ dự án. |
 | Kế hoạch | [10 phần, mỗi Sol 2 issue](PHASE-01-PARTS.md). [Tiến độ chính thức](README.md) và [hướng dẫn chơi](HUONG-DAN-CHOI.md). |
 | Mốc lập kế hoạch | Đã tạo 10 issue trên GitHub. Trạng thái mã và PR theo README và GitHub. |
-| Tiếp theo | Ưu tiên sân tập 1A. Sạc năng lượng sẽ thảo luận riêng. |
+| Tiếp theo | Ưu tiên sân tập 1A. Năng lượng đã chốt: 70/70, mỗi cú lao trừ 35, hồi đầy khi sang phòng mới. |
 
 ## Bộ đòn đã chốt
 
@@ -26,7 +26,7 @@
 | Búa đáp đất | Tạo bãi điện tròn gây choáng ngắn và làm chậm. Không gây sát thương bổ sung khi đáp hoặc theo thời gian trong bãi. Bãi tồn tại tối đa 3 giây kể từ khi búa chạm đất. |
 | Búa nằm đất | Chỉ di chuyển né đòn và nhấn chuột phải để thu búa. Khóa cả chạm và giữ chuột trái. Hết bãi điện không tự thu búa. |
 | Thu búa | Mỗi bước di chuyển của búa đều cập nhật hướng về vị trí hiện tại của Keneji. Đi bộ hoặc Dash khi búa đang về sẽ đổi đường bay. Mục tiêu trúng lượt về chịu 50% sát thương lượt đi. Thu sớm không xóa ngay bãi điện và không đặt lại thời hạn 3 giây. |
-| Năng lượng | Chỉ trừ 35 một lần khi cú lao thực sự bắt đầu. Đánh thường, ném, thu và né đều không tốn năng lượng. Cơ chế sạc sẽ bàn riêng. |
+| Năng lượng | Khởi đầu 70/70. Chỉ trừ 35 một lần khi cú lao thực sự bắt đầu, HUD hiển thị 70 → 35 → 0. Dưới 35 không thể lao. Hủy bằng Dash, bị ngắt trước khi lao hoặc thiếu điểm đều không mất năng lượng. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được ở 0 theo điều kiện vốn có. Không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt 1B là một phòng nên năng lượng giữ nguyên giữa các đợt. Boon hồi năng lượng và nâng cấp cho hồi một lượng nhỏ để sau Phase 1. |
 
 ## Sát thương và hiệu ứng điện
 
@@ -97,7 +97,7 @@ Cho phép chọn lại từng đợt trong sân thử để so sánh. Mục tiê
 | Người phụ trách | 1A • Sân tập | 1B • Trận thử |
 | --- | --- | --- |
 | Sol A • Nền tảng và tích hợp | Khung web, vòng lặp, cấu hình chung, camera, chiếu chuột xuống sân và tích hợp. | Tạm dừng, reset, phối hợp các hệ thống, bàn giao bản chạy. |
-| Sol B • Điều khiển | Hồi độc lập 1,5 giây mỗi lượt, tối đa 2–3 lượt, khoảng chờ ban đầu 0,5 giây. Chỉ dùng lượt khi Dash thực sự bắt đầu. Tách chạm sau Dash và giữ để vận chiêu. | Đi chậm, xử lý hủy khi né hoặc bị đòn nặng ngắt trong lúc vận. Đã lao thì tiếp tục tới đích. Trừ 35 khi bắt đầu lao. Ném, thu ở 0 năng lượng. |
+| Sol B • Điều khiển | Hồi độc lập 1,5 giây mỗi lượt, tối đa 2–3 lượt, khoảng chờ ban đầu 0,5 giây. Chỉ dùng lượt khi Dash thực sự bắt đầu. Tách chạm sau Dash và giữ để vận chiêu. | Đi chậm, xử lý hủy khi né hoặc bị đòn nặng ngắt trong lúc vận. Đã lao thì tiếp tục tới đích. Khởi đầu 70/70, trừ 35 khi bắt đầu lao, chặn lao dưới 35. Ném, thu ở 0 năng lượng. Hồi đầy khi vào phòng mới, tách khỏi việc tạo đợt quái. |
 | Sol C • Mjölnir | Combo, thời điểm ngắt đòn 1–2, mốc vung xong đòn 3, Dash Strike dùng sát thương đòn 1, vùng đập nhỏ và đặt lại combo. | Dùng vị trí hiện tại của Keneji để cập nhật hướng thu kể cả khi Dash. Ghi nhận mục tiêu theo quỹ đạo thực của từng chiều. Cung cấp thời điểm búa đáp, mã cú lao, đường lao, hai rìa, tâm và vành ngoài vùng đáp. |
 | Sol D • Mục tiêu và quái | Đích tập có phản hồi choáng trong và ngoài phạm vi Dash Strike, một lần trúng mỗi nhát trên mỗi mục tiêu. | Húc Giáp phá rào, choáng tường cứng, Gai Nhãn bắn ba viên, xử lý choáng khi chuẩn bị ra đòn, bãi điện tối đa 3 giây, sát thương lượt về × 0,5. Chọn vùng mạnh nhất theo từng cú lao và mục tiêu. Sát thương nhận vào × 0 khi Dash, × 0,3 khi lao theo búa. Nhiễm điện 2 lần theo HP tối đa và choáng 1 giây khi tê liệt. |
 | Sol E • Hình ảnh và giao diện | Mô hình sân, Keneji, búa, ba hoạt ảnh thường, cú đập Dash Strike, báo choáng và hiển thị hồi từng lượt Dash. | Hiển thị máu, năng lượng, vệt lao hình nêm và đường ngắm mảnh, xóa tín hiệu khi bị ngắt. Phân biệt bãi điện khi ném với trường điện khi lao, tín hiệu choáng và nhiễm điện. |
