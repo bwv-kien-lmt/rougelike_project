@@ -4,7 +4,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## Phase 1 · Bản thử chiến đấu
 
-**5/10 phần đã tích hợp, gồm #1–#5.** Mốc 1A có sân tập 3D, Keneji và Mjölnir, combo ba đòn, Dash Strike và ba đích tập. Bạn có thể thử hủy đòn và quan sát hai lượt Dash hồi riêng. Các phần #6, #8 và #9 đã đủ phụ thuộc để bắt đầu 1B.
+**6/10 phần đã tích hợp, gồm #1–#6.** Sân tập 1A có combo ba đòn, Dash Strike và ba đích tập. Phần #6 bổ sung ném, thu Mjölnir và bãi điện để thử trên sân. #7 có thể nối trạng thái búa từ #6. #8 và #9 triển khai quái song song. #10 cần #7, #8 và #9 để ghép trận ba đợt.
 
 | Issue | Phần việc | Phụ trách | Tiến độ |
 | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 | [#3](https://github.com/bwv-kien-lmt/rougelike_project/issues/3) | Combo ba đòn và Dash Strike | Sol C | Hoàn thành |
 | [#4](https://github.com/bwv-kien-lmt/rougelike_project/issues/4) | Đích tập và xử lý sát thương, choáng | Sol D | Hoàn thành |
 | [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Hoàn thành |
-| [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Sẵn sàng |
+| [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Hoàn thành |
 | [#7](https://github.com/bwv-kien-lmt/rougelike_project/issues/7) | Lao theo búa, trường điện và phản ứng khi trúng đòn | Sol B | Chờ #6 |
 | [#8](https://github.com/bwv-kien-lmt/rougelike_project/issues/8) | Húc Giáp, tường cứng và vật cản yếu | Sol D | Sẵn sàng |
 | [#9](https://github.com/bwv-kien-lmt/rougelike_project/issues/9) | Gai Nhãn và loạt ba viên đạn nhẹ | Sol E | Sẵn sàng |
@@ -26,6 +26,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 - Phần #2 đưa hình mẫu Keneji, điều khiển và Dash vào sân. Đầu vào chuột và sự kiện Dash của phần này được #3 dùng để ra đòn.
 - Phần #3 nối điều khiển từ #2 với xử lý trúng đích của #4, gồm cả tiếp xúc đúng biên vùng đánh. Ba đòn và Dash Strike có dấu vùng tác động riêng trên sân. Mô hình Keneji, búa và hoạt ảnh hoàn chỉnh thuộc #5. Lượt triển khai #3 chưa chạy kiểm thử hoặc chơi thử trong trình duyệt.
 - Phần #5 hoàn thiện sân tập 1A với Keneji bọc giáp, đầu búa phát sáng, phế tích quanh mép sân và các đích có dấu trúng, dấu choáng và thanh máu. Bản bàn giao ghi cách tái hiện Dash Strike và hủy đòn. Chưa có số đo hiệu năng hoặc phản hồi chơi thử của chủ dự án. [PR #15](https://github.com/bwv-kien-lmt/rougelike_project/pull/15)
+- Phần #6 thêm búa hiện trên sân, sát thương riêng cho từng chiều bay và bãi điện dùng chung đồng hồ với mô phỏng. Khi búa rời tay, HUD báo lượt bay hoặc nhắc thu búa. Gợi ý Dash Strike dựa trên bước nhận lệnh kế tiếp. Lượt triển khai chưa chơi thử trong trình duyệt. [Issue #6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6)
 
 Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và giới hạn còn lại. Phần #10 sẽ tổng kết 1B và Phase 1. GPT-6.3-Astra review trước khi điều phối merge.
 
@@ -46,23 +47,26 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 - Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. HUD có thanh và thời gian hồi riêng cho từng lượt. Hai cú cách nhau ít nhất 0,5 giây. Mỗi lượt tự hồi sau 1,5 giây tính từ lúc dùng.
 - Chạm nhanh chuột trái trên sân rồi nhả để đánh theo chuỗi 1–2–3. Đòn 1 quét ngang vùng cam, đòn 2 quét rộng ngược chiều trong vùng xanh, đòn 3 nhấc búa lên rồi bổ thẳng trong vùng đỏ. Sát thương thử lần lượt là 20, 25 và 35. Sân nhớ tối đa một lần chạm trong lúc đang vung. Nhấn `Space` để ngắt ngay đòn 1 hoặc 2. Với đòn 3, nhấn lại sau khi vùng đỏ tắt.
 - Khi Dash vừa dừng, chạm nhanh chuột trái để kích hoạt Dash Strike. Bạn có 0,25 giây sau khi Dash kết thúc để bắt đầu nhấn. Vòng tím đánh dấu vùng đập, gây 20 sát thương và choáng 0,5 giây. Lần đánh tiếp theo trở về đòn 1.
-- Giữ chuột trái từ 180 ms làm vòng vàng sáng hơn. Thả sau khi giữ sẽ kết thúc tín hiệu chuẩn bị. Chiêu lao khi giữ thuộc phần sau. Chuột phải trên sân gửi lệnh phụ và khóa menu trình duyệt.
+- Giữ chuột trái từ 180 ms khi cầm búa làm vòng vàng sáng hơn. Thả sau khi giữ sẽ kết thúc tín hiệu chuẩn bị. Chiêu lao khi giữ thuộc phần #7.
+- Bấm chuột phải để ném Mjölnir về điểm ngắm, tối đa 8 m. Chờ búa đáp và bấm phải lần nữa để gọi về. Đi bộ hoặc Dash khi búa đang về để bẻ đường bay. Hai thao tác không tốn năng lượng. Mỗi chiều gây một lần sát thương trên mỗi đích trúng đường bay. Cấu hình thử là 30 ở lượt đi và 15 ở lượt về.
+- Khi búa rời tay, dùng `WASD` và `Space` để di chuyển hoặc né, rồi bấm phải khi búa đã đáp để thu. Bãi xanh tồn tại 3 giây kể từ lúc đáp, choáng 0,35 giây một lần lúc tạo bãi và làm chậm mục tiêu đứng trong vùng. Bãi không làm mất máu. Bạn có thể thu búa trong khi bãi còn sáng hoặc sau khi bãi đã tắt.
 - Dùng thanh **Xoay**, **Độ nghiêng**, **Thu phóng** để đổi góc nhìn trực giao. Nút **Đặt lại** trong mục Camera khôi phục góc ban đầu.
 - Nhấn `Esc` để tạm dừng hoặc tiếp tục. Đổi tab hay chuyển sang cửa sổ khác sẽ dừng mô phỏng và hủy đầu vào đang giữ. Khi quay lại, nhấn **Tiếp tục** hoặc `Esc`.
-- Nhấn `R` hoặc **Đặt lại sân** để đưa Keneji về giữa sân, nạp lại lượt né và khôi phục ba đích tập. Camera có nút đặt lại riêng.
+- Nhấn `R` hoặc **Đặt lại sân** để đưa Keneji về giữa sân, đưa búa về tay, dọn bãi điện, nạp lại lượt né và khôi phục ba đích tập. Camera có nút đặt lại riêng.
 
 Để mở bản đóng gói trên máy, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) để thử camera và đặt lại các đích tập.
 
-**Giới hạn 1A.** Đích tập đứng yên. Phế tích nằm ngoài rìa sân và chỉ là cảnh nền. Sân chưa có nguồn sát thương lên Keneji để thử miễn sát thương hoặc bị ngắt chiêu. Ném, thu và lao theo búa, quái và vật cản có va chạm thuộc 1B. Sân dùng cấu hình hai lượt Dash ban đầu và chưa có giao diện nâng cấp.
+**Giới hạn sân tập.** Đích tập đứng yên nên có thể thấy choáng và sát thương, còn hiệu ứng giảm tốc cần quái biết di chuyển. Tính năng lao theo búa và phản ứng khi trúng đòn thuộc #7. Quái, vật cản có va chạm và trận ba đợt thuộc các phần #8–#10. Sân dùng cấu hình hai lượt Dash ban đầu và chưa có giao diện nâng cấp.
 
 ## Tích hợp module
 
 [Cấu hình chung](src/game/config.ts) khai báo nửa chiều rộng, nửa chiều sâu, điểm xuất phát, bước mô phỏng và thông số camera. Độ dài tính bằng mét, thời gian tính bằng giây, `facing` dùng radian quay quanh Y, góc 0 hướng `+Z`. Thực thể và vùng đánh nằm trên XZ tại `Y = 0`. [Kiểu dữ liệu chung](src/game/contracts.ts) độc lập với Three.js.
 
-- [Vòng mô phỏng](src/game/simulation.ts) bước cố định 60 Hz. Mỗi bước xử lý lô lệnh đang chờ, chạy `step(dt)`, rồi chuyển sự kiện tới các module. Thứ tự trong từng lượt là người chơi, đòn đánh, đích tập. Lệnh phát trong một lượt được xử lý ở bước kế tiếp. Sự kiện phát từ `event()` cũng đợi lượt chuyển tiếp kế tiếp. Khi tạm dừng hoặc mất tiêu điểm, runtime bỏ điều khiển đang chờ và chuyển `input-cancelled` ngay. Các lệnh `attack` và `attack-ended` còn chờ, kể cả lệnh module gửi qua `GameContext` khi xử lý việc hủy đầu vào, giữ thứ tự và đợi mô phỏng chạy tiếp. Khi đặt lại sân, runtime hủy đầu vào, xóa toàn bộ lệnh và sự kiện còn chờ, xóa thực thể và đồng hồ rồi gọi `reset()` của mỗi module.
+- Vòng mô phỏng bước cố định 60 Hz. Mỗi bước xử lý lô lệnh đang chờ, chạy `step(dt)`, rồi chuyển sự kiện tới các module. Thứ tự trong từng lượt là người chơi, đòn đánh, Mjölnir, đích tập. Lệnh phát trong một lượt được xử lý ở bước kế tiếp. Sự kiện phát từ `event()` cũng đợi lượt chuyển tiếp kế tiếp. Khi tạm dừng hoặc mất tiêu điểm, runtime bỏ điều khiển đang chờ và chuyển `input-cancelled` ngay. Các lệnh `attack` và `attack-ended` còn chờ, kể cả lệnh module gửi qua `GameContext` khi xử lý việc hủy đầu vào, giữ thứ tự và đợi mô phỏng chạy tiếp. Khi đặt lại sân, runtime hủy đầu vào, xóa toàn bộ lệnh và sự kiện còn chờ, xóa thực thể và đồng hồ rồi gọi `reset()` của mỗi module. [Vòng mô phỏng](src/game/simulation.ts)
 - **#2 · Người chơi và đầu vào.** Lấy Keneji bằng `getPlayer(state)`. `move.direction` là hướng trên XZ đã đổi từ trục màn hình và được module người chơi chuẩn hóa. `primary` gửi `pressed` và `released` với điểm ngắm tại từng cạnh, kèm `gesture` là `tap` hoặc `hold` khi nhả. `pressed` chuyển tiếp trong Dash có thể thiếu `released` hoặc `cancelled`. Module nhận bỏ qua mọi lệnh `primary` khi `damageTakenMultiplier === 0` và chỉ nhận lần nhả có lần nhấn hợp lệ tương ứng. Xóa lần nhấn đang chờ khi nhận `primary` với `phase: 'cancelled'`, `input-cancelled`, `dash-started` hoặc khi reset. `dash-started` và `dash-ended` mang ID Keneji. `upgradePlayerDash()` mở lượt thứ ba hoặc giảm khoảng chờ, giữ thời điểm hồi của các lượt đã dùng. [Module người chơi](src/modules/player.ts)
 - **#3 và #5 · Đòn đánh.** Chỉ `released` với `gesture: 'tap'` mới ra đòn. Hướng đánh khóa theo điểm ngắm lúc nhả, dùng điểm nhấn hoặc hướng nhìn khi thiếu điểm đó. Cửa sổ Dash Strike tính lúc nhấn, nhận cả lần chạm mới ở tick Dash kết thúc, trước khi `dash-ended` được chuyển. `player.dash.blocked` khóa Dash khi đòn 3 đang vung. Mỗi đòn có một mã riêng dùng cho mọi mẫu `attack`, kèm `attack-ended` sau mẫu cuối hoặc khi Dash ngắt đòn. Đặt lại sân xóa cả đòn và lịch sử trúng. Hoạt ảnh và dấu vùng đọc `player.melee`, giữ thế hồi cuối khi mô phỏng dọn đòn hoặc bắt đầu đòn nối. [Module đòn đánh](src/modules/attacks.ts) · [Hiển thị Keneji](src/view/player.ts)
 - **#4 · Đích tập và xử lý trúng.** Xét giao nhau giữa bán kính đích và vùng tròn hoặc capsule của `attack` trên XZ, với dung sai 10⁻⁹ m tại biên. Mỗi đích chỉ nhận một lần trúng theo mã đòn, kể cả khi nhận mẫu ở các bước khác nhau hoặc hồi sinh lúc đòn còn hiệu lực. `hit` báo lượng HP thực mất, loại tác động và thời lượng choáng từ đòn. Khi cạn máu, đích phát thêm `entity-defeated`. Đòn nặng ngắt tư thế lấy đà mô phỏng của đích, và cả hai loại tác động có thể truyền `stunSeconds`. Đích nháy sáng khi trúng, có dấu vàng xoay khi choáng và hạ xuống khi cạn máu. [Module đích tập](src/modules/targets.ts)
+- **#6 · Mjölnir.** `player.hammerState` báo `held`, `outbound`, `grounded` hoặc `returning`. `getHammer(state)` trả thực thể XZ khi búa rời tay. Mỗi chiều bay phát mẫu capsule với `sourceId` của Keneji và một mã đòn dùng đến `attack-ended`. Lúc đáp phát đòn tròn có `damage: 0` và `stunSeconds`. Trong mỗi bước, bãi điện cập nhật `slowUntil` cho đích tập, Húc Giáp và Gai Nhãn đang chạm vùng. Đặt module búa sau bước di chuyển của Keneji và trước bước di chuyển của quái. Quái đọc `state.timeSeconds < slowUntil` để giảm tốc, với giá trị mặc định là 0 khi thiếu thuộc tính. [Module Mjölnir](src/modules/hammer.ts)
 - **Hiển thị thực thể.** [Bộ gắn view](src/view/entities.ts) nhận factory theo `EntityKind`. View trả `root` dạng `Object3D`, có thể triển khai `update()` và `dispose()`. Runtime tự đồng bộ vị trí, hướng và vòng đời theo `state.entities`. Đặt hiệu ứng, độ cao và các mesh con dưới `root`. Module giữ trạng thái riêng theo ID khi cần thêm dữ liệu ngoài kiểu `GameEntity` chung.
 
 ## Tài liệu thiết kế

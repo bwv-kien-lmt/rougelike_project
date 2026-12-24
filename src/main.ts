@@ -3,7 +3,8 @@ import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './
 import type { CameraSettings } from './game/config';
 import { createSimulation, startFrameLoop } from './game/simulation';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
-import { dashRechargeTicks, getPlayer, playerModule } from './modules/player';
+import { hammerModule } from './modules/hammer';
+import { canUsePrimary, dashRechargeTicks, getPlayer, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
@@ -32,6 +33,7 @@ const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
+const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
 const dashBars: Array<{ slot: HTMLDivElement; value: HTMLOutputElement; bar: HTMLProgressElement }> = [];
 
 function seconds(ticks: number) {
@@ -102,8 +104,10 @@ function initializeArena() {
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
-  const modules = [playerModule, attacksModule, targetsModule];
-  const entityViews = createEntityViews({ ...playerModule.views, ...attacksModule.views, ...targetsModule.views });
+  const modules = [playerModule, attacksModule, hammerModule, targetsModule];
+  const entityViews = createEntityViews({
+    ...playerModule.views, ...attacksModule.views, ...hammerModule.views, ...targetsModule.views,
+  });
   scene.add(entityViews.root);
 
   const canPlay = () => !document.hidden && document.hasFocus();
@@ -139,11 +143,19 @@ function initializeArena() {
     const player = getPlayer(state);
     if (player) {
       updateDashHud(player, state.tick);
-      const strikeReady = !player.primaryHeld && canStartDashStrike(state, player);
+      const inputTick = state.tick + 1;
+      const hasPress = player.primaryPressedTick !== null;
+      const strikeReady = !state.paused && !hasPress && canStartDashStrike(state, player, inputTick);
+      const hammerState = player.hammerState;
       const melee = player.melee;
-      const strikeLabel = melee ? strikeNames[melee.kind]
-        : strikeReady ? 'Chạm trái để đập' : player.primaryHeld ? 'Đang giữ chuột' : 'Chạm trái để đánh';
-      strikeReadout.toggleAttribute('data-strike-ready', strikeReady && !melee);
+      let strikeLabel = 'Chạm trái để đánh';
+      if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
+      else if (state.paused) strikeLabel = 'Tạm dừng';
+      else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
+      else if (strikeReady) strikeLabel = 'Chạm trái để đập';
+      else if (melee) strikeLabel = strikeNames[melee.kind];
+      else if (hasPress) strikeLabel = player.primaryHeld ? 'Đang giữ chuột' : 'Đang nhấn chuột';
+      strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }
     entityViews.sync(state);
@@ -266,6 +278,10 @@ function initializeArena() {
     dispatch: simulation.dispatch,
     getAim: (event) => event ? arenaCamera.projectPointer(event.clientX, event.clientY) : state.aim,
     isPaused: () => state.paused,
+    canPressPrimary: () => {
+      const player = getPlayer(state);
+      return !!player && canUsePrimary(player, state.tick + 1);
+    },
     screenToWorldDirection: arenaCamera.screenToWorldDirection,
   }));
   resize();
