@@ -1,8 +1,10 @@
+import { attackOverlaps, getCombatHealth } from '../game/combat';
 import { arenaConfig, simulationConfig } from '../game/config';
-import type { GameContext, GroundPoint } from '../game/contracts';
-import { getHammer, hammerId } from '../game/hammer';
-import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
+import type { GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
+import { getElectricField, getHammer, hammerId } from '../game/hammer';
 import type { ElectricFieldEntity, HammerEntity, HammerPhase } from '../game/hammer';
+import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
+import { isPracticeTarget } from '../game/practice-target';
 import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
 import type { ArenaModule } from './extension';
@@ -12,11 +14,12 @@ import type { PlayerEntity } from './player';
 const throwRange = 8;
 const throwSpeed = 17;
 const returnSpeed = 15;
-const throwDamage = 30;
+const throwDamage = 28;
+const returnDamage = 14;
 const flightRadius = 0.34;
 const fieldRadius = 2.2;
 const fieldDurationTicks = Math.round(3 / simulationConfig.stepSeconds);
-const landingStunSeconds = 0.35;
+const fieldStunSeconds = 0.35;
 const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter']);
 
 function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameContext) {
@@ -47,36 +50,23 @@ function setPhase(hammer: HammerEntity, phase: HammerPhase, now: number) {
   hammer.phaseStartedAt = now;
 }
 
-function landHammer(hammer: HammerEntity, sourceId: string, context: GameContext) {
-  const { state } = context;
-  const now = state.timeSeconds;
-  setPhase(hammer, 'grounded', now);
+function createField(hammer: HammerEntity, state: GameState) {
   const field: ElectricFieldEntity = {
     id: `${hammer.throwId}-field`,
     kind: 'electric-field',
     position: hammer.position,
     radius: fieldRadius,
     facing: 0,
-    createdAt: now,
+    createdAt: state.timeSeconds,
     expiresAt: (state.tick + fieldDurationTicks) * simulationConfig.stepSeconds,
+    contacts: new Map(),
   };
   state.entities.set(field.id, field);
-  context.dispatch({
-    type: 'attack',
-    attack: {
-      id: field.id,
-      sourceId,
-      area: { shape: 'circle', center: field.position, radius: field.radius },
-      damage: 0,
-      impact: 'light',
-      stunSeconds: landingStunSeconds,
-    },
-  });
-  context.dispatch({ type: 'attack-ended', attackId: field.id });
+  return field;
 }
 
-function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, context: GameContext) {
-  if (hammer.phase === 'grounded') return;
+function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, context: GameContext): boolean {
+  if (hammer.phase === 'grounded') return false;
 
   const outbound = hammer.phase === 'outbound';
   const goal = outbound ? hammer.landingPoint : player.position;
@@ -98,36 +88,56 @@ function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, c
         id: attackId,
         sourceId: player.id,
         area: { shape: 'capsule', from, to, radius: hammer.radius },
-        damage: outbound ? throwDamage : throwDamage / 2,
+        damage: outbound ? throwDamage : returnDamage,
         impact: 'light',
       },
     });
   }
-  if (!arrived) return;
+  if (!arrived) return false;
 
   context.dispatch({ type: 'attack-ended', attackId });
-  if (outbound) landHammer(hammer, player.id, context);
-  else context.state.entities.delete(hammer.id);
+  if (outbound) {
+    setPhase(hammer, 'grounded', context.state.timeSeconds);
+    return true;
+  }
+  context.state.entities.delete(hammer.id);
+  return false;
 }
 
-function updateFields(dt: number, { state }: GameContext) {
-  const now = state.timeSeconds;
-  for (const entity of state.entities.values()) {
-    if (entity.kind !== 'electric-field') continue;
-    const field = entity as ElectricFieldEntity;
-    if (now >= field.expiresAt) {
-      state.entities.delete(field.id);
+function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: number, context: GameContext) {
+  const { state } = context;
+  const area: HitArea = { shape: 'circle', center: field.position, radius: field.radius };
+  const slowUntil = Math.min((state.tick + 1) * dt, field.expiresAt);
+  for (const target of state.entities.values()) {
+    if (!slowableKinds.has(target.kind)) continue;
+    const contact = field.contacts.get(target.id);
+    if (contact === 'exited') continue;
+    const health = isPracticeTarget(target) ? target.practice : getCombatHealth(target);
+    if (!health || health.hp <= 0 || !attackOverlaps(area, target)) {
+      if (contact === 'inside') field.contacts.set(target.id, 'exited');
       continue;
     }
-    // Refresh while inside, using the same expiry as the visible field.
-    const slowUntil = Math.min((state.tick + 1) * dt, field.expiresAt);
-    for (const target of state.entities.values()) {
-      if (!slowableKinds.has(target.kind)) continue;
-      const distance = Math.hypot(target.position.x - field.position.x, target.position.z - field.position.z);
-      if (distance <= field.radius + target.radius + 1e-9) {
-        target.slowUntil = Math.max(target.slowUntil ?? 0, slowUntil);
-      }
-    }
+
+    // The slow expires on the next tick unless this first visit continues.
+    target.slowUntil = Math.max(target.slowUntil ?? 0, slowUntil);
+    if (contact === 'inside') continue;
+    field.contacts.set(target.id, 'inside');
+
+    const attackId = `${field.id}-${target.id}`;
+    context.dispatch({
+      type: 'attack',
+      attack: {
+        id: attackId,
+        sourceId: player.id,
+        targetId: target.id,
+        // Contact was sampled above. Use that target's position for the queued impact.
+        area: { shape: 'circle', center: target.position, radius: 0 },
+        damage: 0,
+        impact: 'light',
+        stunSeconds: fieldStunSeconds,
+      },
+    });
+    context.dispatch({ type: 'attack-ended', attackId });
   }
 }
 
@@ -146,10 +156,19 @@ export const hammerModule: ArenaModule = {
       }
     },
     step(dt, context) {
-      const hammer = getHammer(context.state);
-      const player = getPlayer(context.state);
-      if (hammer && player) advanceHammer(hammer, player, dt, context);
-      updateFields(dt, context);
+      const { state } = context;
+      let field = getElectricField(state);
+      // A landing on the expiration tick can create a new field.
+      if (field && state.timeSeconds >= field.expiresAt) {
+        state.entities.delete(field.id);
+        field = undefined;
+      }
+
+      const player = getPlayer(state);
+      if (!player) return;
+      const hammer = getHammer(state);
+      if (hammer && advanceHammer(hammer, player, dt, context) && !field) field = createField(hammer, state);
+      if (field) updateField(field, player, dt, context);
     },
   },
   views: { hammer: createHammerView, 'electric-field': createElectricFieldView },

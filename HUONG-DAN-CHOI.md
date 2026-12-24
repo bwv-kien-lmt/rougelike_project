@@ -1,6 +1,6 @@
 # Hướng dẫn chơi Keneji
 
-Bản hướng dẫn cho Phase 1 trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
+Bản hướng dẫn Phase 1.5 trên máy tính, cập nhật ném, thu và bãi điện Mjölnir theo phản hồi chơi thử Phase 1. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |
 | --- | --- |
@@ -47,15 +47,17 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 
 1. Rê chuột lên mặt sân và bấm chuột phải để ném, tối đa 8 m tính từ Keneji. Tường và trụ bê tông chặn lượt ném, búa đáp ngay tại tường. Lượt bay về đi xuyên vật cản. Nếu đang đánh cận chiến, đợi hết đòn rồi bấm phải. Búa đang bay đi sẽ giữ điểm đáp ban đầu.
 2. Khi HUD báo **Bấm phải để thu búa**, bấm chuột phải lần nữa. Đi bộ hoặc nhấn `Space` theo hướng ngang trong lúc búa bay về để đổi quỹ đạo. Khi búa rời tay, bạn vẫn có thể đi và né. Muốn đánh hoặc giữ chuột trái để chuẩn bị, hãy đợi búa về tay rồi nhấn lại.
-3. Thử ném xuyên qua một đích. Mỗi đích mất 30 máu ở lượt đi và 15 ở lượt về nếu nằm trên cả hai đường bay. Để thấy riêng hiệu ứng của bãi điện, đặt lại sân và từ giữa sân ném đến khoảng `X 0 · Z -2.3`. Hai đích gần nằm trong bãi và hiện dấu choáng mà không mất máu.
+3. Thử ném xuyên qua một đích. Mỗi chiều bay tính tối đa một lần trên mỗi đích, trừ 28 HP ở lượt đi và 14 HP ở lượt về. Để thấy riêng hiệu ứng của bãi điện, đặt lại sân và từ giữa sân ném đến khoảng `X 0 · Z -2.3`. Hai đích gần nằm trong bãi và hiện dấu choáng mà không mất máu.
+4. Thu búa ngay rồi ném sang một bên khi bãi xanh còn sáng. Bãi đầu vẫn nằm ở điểm cũ cho tới khi đủ 3 giây mô phỏng. Nếu búa đã đáp lần hai trước khi bãi tắt, búa vẫn nằm chờ thu về. Hãy thu rồi ném lại để lần đáp kế tiếp tạo bãi mới.
 
-Bãi xanh choáng một lần lúc đáp trong 0,35 giây và làm chậm mục tiêu khi đứng trong vùng. Đích tập đứng yên nên chỉ thấy dấu choáng. Thu búa sớm vẫn giữ nguyên thời điểm bãi tắt, sau 3 giây mô phỏng tính từ lúc đáp. Khi bãi đã tắt, búa vẫn nằm chờ gọi về. Ném và thu không tốn năng lượng. Nhấn `R` để dọn bãi và đưa búa về tay.
+Lần đầu mỗi mục tiêu chạm một bãi sẽ bị choáng 0,35 giây, dù đứng sẵn lúc búa đáp hay đi vào sau. Giảm tốc chỉ kéo dài đến lần đầu rời bãi hoặc lúc bãi tắt. Nếu mục tiêu quay lại cùng bãi, nó tiếp tục di chuyển bình thường. Bãi mới có thể làm choáng và làm chậm mục tiêu đó lần nữa. Đích tập đứng yên nên chỉ thấy dấu choáng. Bãi điện không trừ máu hay gây nhiễm điện như chiêu lao chuột trái. Ném và thu không tốn năng lượng. Tạm dừng cũng dừng đồng hồ của bãi. Nhấn `R` để dọn bãi và đưa búa về tay.
 
 ## Trận thử Húc Giáp
 
 1. Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=charger` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji bắt đầu với 100 HP và Húc Giáp có 120 HP. [Mở trận Húc Giáp](http://localhost:5173/?encounter=charger)
 2. Đứng gần giữa sân để nhìn thấy vệt vàng xoay theo bạn. Khi vệt chuyển đỏ, hướng đã khóa. Dùng `WASD` hoặc `Space` để né sang bên. Nếu rào gỗ và tường bê tông nằm trên đường húc, rào sẽ biến mất và quái sẽ choáng 1,2 giây ở tường. Nếu nó lao hụt và đi hết tầm, hãy phản công lúc nó hồi thế.
-3. Để ngắt cú húc, dùng Dash Strike khi quái còn chuẩn bị hoặc ném búa đáp cạnh nó lúc đang lấy đà. Từ giữa sân, thử ném sớm tới khoảng `X 1,6 · Z -5,5` để bãi chạm quái mà búa bay lệch sang bên. Bãi làm chậm quái khi còn chạm vùng. Sau khi quái bắt đầu lao, Dash Strike vẫn trừ máu và cú húc tiếp tục nếu quái còn sống.
+3. Để ngắt cú húc, dùng Dash Strike khi quái còn chuẩn bị hoặc cho nó chạm bãi điện mới lúc đang lấy đà. Từ giữa sân, thử ném sớm tới khoảng `X 1,6 · Z -5,5` để bãi chạm quái mà búa bay lệch sang bên. Khi quái đã lao, bãi điện vẫn có thể làm chậm nhưng không ngắt cú húc. Dash Strike vẫn trừ máu và cú húc tiếp tục nếu quái còn sống.
+4. Để kiểm tra sát thương, quan sát HP của Húc Giáp sau từng chiều bay qua nó. Từ 120 HP, nếu cả ba lượt đi và về đều trúng và quái chưa chịu nguồn sát thương khác, HP lần lượt là `92 → 78 → 50 → 36 → 8 → 0`.
 
 Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. `Esc` tạm dừng trận. Nếu búa đang nằm đất, lời nhắc thu búa hiện lại khi tiếp tục. `R` dựng lại rào, hồi máu hai bên, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.
 
@@ -82,7 +84,7 @@ Thử trên sân: đặt lại sân, giữ chuột trái, ngắm thẳng vào gi
 2. Quan sát mắt sáng, ba gai lưng bật lên và vệt vàng bám theo Keneji. Khi vệt chuyển đỏ, Gai Nhãn đã khóa hướng và bắn ba viên cách nhau 0,2 giây theo cùng hướng. Dùng `WASD` đi ngang hoặc `Space` để lướt qua đường đạn. Đợi cả ba viên bay qua rồi mới quay lại. Mỗi viên gây 6 sát thương nhẹ, không làm Keneji khựng. Lướt xuyên viên đạn thì không mất máu và viên đó không trúng lại sau khi lướt xong.
 3. Núp sau khối bê tông. Tường cứng chặn đạn, cản cả đi bộ lẫn Dash. Khi bạn khuất sau tường, Gai Nhãn đi vòng sang bên để tìm góc bắn.
 4. Áp sát trong 2,4 giây hồi thế sau viên thứ ba. Chạm trái để đánh combo. Dash Strike gây choáng 0,5 giây và hủy lần ngắm đang chuẩn bị. Nếu quái bị choáng giữa loạt, các viên chưa bắn bị hủy, đạn đã bắn vẫn bay tiếp. Khi bạn đứng gần, Gai Nhãn lùi tối đa 1,2 giây rồi ngắm bắn tại chỗ.
-5. Bấm phải để ném Mjölnir xuyên qua Gai Nhãn. Lượt đi trừ 30 HP, lượt về trừ 15 HP. Bãi điện lúc đáp gây choáng ngắn, hủy lần ngắm và làm Gai Nhãn đi chậm khi còn chạm vùng.
+5. Bấm phải để ném Mjölnir xuyên qua Gai Nhãn. Lượt đi trừ 28 HP, lượt về trừ 14 HP. Lần đầu chạm bãi điện, Gai Nhãn bị choáng 0,35 giây và hủy lần ngắm. Giảm tốc kết thúc lần đầu nó rời bãi hoặc khi bãi tắt.
 6. Giữ chuột trái, ngắm vào giữa Gai Nhãn rồi thả để lao theo búa. Vùng mạnh trừ 40 HP, choáng 1 giây và hủy lần ngắm. Rìa và vành ngoài trừ 20 HP. Sau đó quái nhiễm điện 2 lần, có vòng cam quanh chân. Nếu đạn trúng Keneji khi đang lao, mỗi viên chỉ trừ 1,8 HP và Keneji vẫn tới đích. Trận là một phòng nên năng lượng không tự hồi, `R` nạp lại.
 
 Trận kết thúc khi Keneji gục hoặc Gai Nhãn gục và các viên đạn đã bắn bay hết. `Esc` tạm dừng. `R` hoặc **Đặt lại sân** hồi máu hai bên, dọn đạn, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.
@@ -97,7 +99,7 @@ Mở `?encounter=arena`. Mỗi đợt mở bằng màn giới thiệu. Đọc g�
 
 **Năng lượng trong võ đài.** Cả ba đợt là một phòng. Vào võ đài có 70/70 năng lượng. Năng lượng không hồi khi chờ, tạm dừng, dọn quái hay sang đợt. Nếu lao một lần ở đợt 1 và một lần ở đợt 2, bạn vào đợt 3 với 0 điểm và vẫn đánh thường, Dash, Dash Strike, ném và thu búa được. Nếu giữ cả hai cú, bạn vào đợt 3 với đủ 70. HP cũng giữ nguyên qua các đợt.
 
-**Sang đợt.** Đợt kết thúc khi mọi quái của đợt còn 0 HP và không còn viên đạn nào đang bay. Màn **Đã qua đợt** cho biết năng lượng và HP mang sang. Chọn **Sang đợt** để xem màn mở đầu của đợt kế. Khi đợt mới bắt đầu, Keneji về giữa sân, búa về tay, đủ lượt Dash, rào gỗ được dựng lại.
+**Sang đợt.** Đợt kết thúc khi mọi quái của đợt còn 0 HP và không còn viên đạn nào đang bay. Màn **Đã qua đợt** cho biết năng lượng và HP mang sang. Chọn **Sang đợt** để xem màn mở đầu của đợt kế. Khi đợt mới bắt đầu, Keneji về giữa sân, búa về tay, đủ lượt Dash, rào gỗ được dựng lại và bãi điện cũ được dọn.
 
 **Tạm dừng, chơi lại và thắng thua.**
 
@@ -111,11 +113,11 @@ Mở `?encounter=arena`. Mỗi đợt mở bằng màn giới thiệu. Đọc g�
 
 Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `?encounter=arena&wave=3`. Mở bằng địa chỉ này là vào phòng mới nên có đủ 70 năng lượng. Khi đó `R` và **Chơi lại từ đầu** đưa về đợt ghi trong địa chỉ. Bỏ `&wave=` để quay về đợt 1.
 
-## Chưa hoàn thành trong Phase 1
+## Giới hạn bản thử
 
 - Chưa có âm thanh, boon, giao diện nâng cấp Dash hay nâng cấp hồi năng lượng.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
-- Thông số quái, sát thương và nhịp đợt vẫn là bản thử. Chưa đo hiệu năng và chưa chơi thử trong trình duyệt.
+- Thông số quái, sát thương và nhịp đợt vẫn là bản thử. Chưa đo hiệu năng.
 - Góc camera cuối chờ ảnh tham khảo.
 
 ## Phản hồi cần từ chủ dự án
