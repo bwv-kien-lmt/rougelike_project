@@ -51,14 +51,16 @@ export function mountPlayerInput(input: ArenaInput) {
   // A press from the canvas can end outside it, including over another control.
   window.addEventListener('mouseup', (event) => {
     if (event.button !== 0 || primaryPressedAt === null) return;
-    const heldSeconds = (event.timeStamp - primaryPressedAt) / 1000;
+    const gesture = (event.timeStamp - primaryPressedAt) / 1000 >= primaryHoldSeconds ? 'hold' : 'tap';
     cancelPrimary();
     if (!isPaused()) {
+      // Pointer tracking keeps the preview's precision. Mouseup can round client coordinates.
+      const aim = event.target === canvas ? getAim(gesture === 'tap' ? event : undefined) : null;
       dispatch({
         type: 'primary',
         phase: 'released',
-        aim: event.target === canvas ? getAim(event) : null,
-        gesture: heldSeconds >= primaryHoldSeconds ? 'hold' : 'tap',
+        aim,
+        gesture,
       });
     }
   });

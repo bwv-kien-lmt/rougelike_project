@@ -1,6 +1,7 @@
 import { BoxGeometry, CircleGeometry, Group, Mesh, MeshBasicMaterial, RingGeometry, Shape, ShapeGeometry } from 'three';
 import type { GameEntity, GameState } from '../game/contracts';
-import { getSpecialDestination, specialConfig } from '../game/special';
+import { getObstacles } from '../game/obstacles';
+import { getSpecialTrajectory, specialConfig } from '../game/special';
 import type { SpecialLanding } from '../game/special';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
@@ -49,15 +50,13 @@ export function createSpecialPlayerEffects() {
         hammer.root.rotation.x = -Math.PI / 2 + state.timeSeconds * 19;
       }
 
-      const destination = player.primaryHeld && player.energy >= specialConfig.cost && state.aim
-        ? getSpecialDestination(player, state.aim)
+      const trajectory = player.primaryHeld && player.energy >= specialConfig.cost && state.aim
+        ? getSpecialTrajectory(player, state.aim, getObstacles(state))
         : null;
-      preview.visible = destination !== null;
-      if (!destination) return;
-      const x = destination.x - player.position.x;
-      const z = destination.z - player.position.z;
-      const distance = Math.hypot(x, z);
-      preview.rotation.y = Math.atan2(x, z) - player.facing;
+      preview.visible = trajectory !== null;
+      if (!trajectory) return;
+      const { distance, facing } = trajectory;
+      preview.rotation.y = facing - player.facing;
       guide.position.set(0, 0.062, distance / 2);
       guide.scale.z = distance;
       goal.position.z = distance;

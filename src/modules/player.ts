@@ -2,7 +2,8 @@ import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { getHammer } from '../game/hammer';
 import type { HammerPhase } from '../game/hammer';
-import { getSpecialDestination, specialConfig } from '../game/special';
+import { getObstacles } from '../game/obstacles';
+import { getSpecialTrajectory, specialConfig } from '../game/special';
 import type { SpecialFlight } from '../game/special';
 import { createPlayerView } from '../view/player';
 import { isMeleeActive } from './attacks';
@@ -162,16 +163,15 @@ function startDash(player: PlayerEntity, context: GameContext): boolean {
 function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: GameState) {
   if (!aim || player.energy < specialConfig.cost || !canUsePrimary(player, state.tick) ||
       isMeleeActive(state)) return;
-  const destination = getSpecialDestination(player, aim);
-  if (!destination) return;
-  const x = destination.x - player.position.x;
-  const z = destination.z - player.position.z;
-  const flightTicks = Math.ceil(Math.hypot(x, z) / (specialConfig.speed * stepSeconds));
+  const trajectory = getSpecialTrajectory(player, aim, getObstacles(state));
+  if (!trajectory) return;
+  const { destination, distance, facing } = trajectory;
+  const flightTicks = Math.ceil(distance / (specialConfig.speed * stepSeconds));
   player.specialFlight = {
     id: `${player.id}-special-${state.tick}`,
     destination,
     landingTick: state.tick + flightTicks - 1,
-    facing: Math.atan2(x, z),
+    facing,
     sampledPosition: player.position,
     targets: new Map(),
   };
@@ -181,13 +181,15 @@ function startSpecial(player: PlayerEntity, aim: GroundPoint | null, state: Game
 function movePlayer(player: PlayerEntity, dt: number, tick: number) {
   const flight = player.specialFlight;
   if (flight) {
-    const x = flight.destination.x - player.position.x;
-    const z = flight.destination.z - player.position.z;
-    const distance = Math.hypot(x, z);
-    if (distance > 0) {
-      const reach = Math.min(1, specialConfig.speed * dt / distance);
-      player.position = reach === 1 ? flight.destination : {
-        x: player.position.x + x * reach, z: player.position.z + z * reach,
+    if (tick === flight.landingTick) {
+      player.position = flight.destination;
+    } else {
+      const x = flight.destination.x - player.position.x;
+      const z = flight.destination.z - player.position.z;
+      const distance = Math.hypot(x, z);
+      const travel = specialConfig.speed * dt;
+      player.position = travel >= distance ? flight.destination : {
+        x: player.position.x + x * travel / distance, z: player.position.z + z * travel / distance,
       };
     }
     player.facing = flight.facing;

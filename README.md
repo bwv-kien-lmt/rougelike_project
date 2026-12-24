@@ -6,6 +6,12 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Lượt chơi thử Phase 1 đánh giá tốt cách nối combo với Dash, nhịp chiến đấu, điều khiển và cách quái ngắm. [#21](https://github.com/bwv-kien-lmt/rougelike_project/issues/21) tập trung vào ném và thu Mjölnir bằng chuột phải. Lượt đi gây 28 sát thương, lượt về gây 14. Mỗi chiều chỉ trúng một lần trên từng mục tiêu. Tận dụng bãi điện để ngắt Húc Giáp lúc lấy đà, rồi chuẩn bị né cú húc tiếp theo trong lúc bãi còn tồn tại.
 
+### #23 · Điểm đáp khi lao theo búa
+
+Giữ chuột trái khi cầm búa để xem đường lao và hai vòng đáp, rồi thả trên mặt sân. Cả dự báo và cú lao dùng cùng phép quét theo bán kính Keneji. Cú lao dừng ở vật cản đầu tiên, tối đa 8 m và trong biên sân. Nếu không có chỗ để lao, vòng đáp ẩn và lần thả giữ nguyên năng lượng. Trong trận Húc Giáp, từ vị trí đầu `(0, 0)` ngắm `(0, 7)` để thấy Keneji đáp trước rào gỗ ở `Z ≈ 1,19`. [Issue #23](https://github.com/bwv-kien-lmt/rougelike_project/issues/23)
+
+Đường lao khóa lúc thả chuột, kể cả khi Húc Giáp phá rào sau đó. Các vòng sát thương có thể phủ qua vật cản.
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
@@ -65,7 +71,7 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 - Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. HUD có thanh và thời gian hồi riêng cho từng lượt. Hai cú cách nhau ít nhất 0,5 giây. Mỗi lượt tự hồi sau 1,5 giây tính từ lúc dùng.
 - Chạm nhanh chuột trái trên sân rồi nhả để đánh theo chuỗi 1–2–3. Đòn 1 quét ngang vùng cam, đòn 2 quét rộng ngược chiều trong vùng xanh, đòn 3 nhấc búa lên rồi bổ thẳng trong vùng đỏ. Sát thương thử lần lượt là 20, 25 và 35. Sân nhớ tối đa một lần chạm trong lúc đang vung. Nhấn `Space` để ngắt ngay đòn 1 hoặc 2. Với đòn 3, nhấn lại sau khi vùng đỏ tắt.
 - Khi Dash vừa dừng, chạm nhanh chuột trái để kích hoạt Dash Strike. Bạn có 0,25 giây sau khi Dash kết thúc để bắt đầu nhấn. Vòng tím đánh dấu vùng đập, gây 20 sát thương và choáng 0,5 giây. Lần đánh tiếp theo trở về đòn 1.
-- Giữ chuột trái từ 180 ms khi cầm búa để xoay búa. Keneji đi chậm, đường ngắm và hai vòng đáp hiện tới điểm ngắm, tối đa 8 m. Thả chuột trên sân để lao theo búa, tốn 35 năng lượng. Nhấn `Space` trong lúc xoay để hủy miễn phí. Cấu hình thử gây 40 sát thương và choáng 1 giây cho đích trên đường lao hoặc trong vòng trong, 20 sát thương cho đích ở rìa hoặc vành ngoài. Cả hai vùng nhiễm điện 2 giây, mỗi giây trừ 0,05% HP tối đa. Mỗi đích chỉ nhận vùng mạnh nhất trong một cú lao.
+- Giữ chuột trái từ 180 ms khi cầm búa để xoay búa. Keneji đi chậm, đường ngắm và hai vòng đáp hiện tới điểm đáp dự kiến, tối đa 8 m. Thả chuột trên sân để lao theo búa, tốn 35 năng lượng. Nhấn `Space` trong lúc xoay để hủy miễn phí. Cấu hình thử gây 40 sát thương và choáng 1 giây cho đích trên đường lao hoặc trong vòng trong, 20 sát thương cho đích ở rìa hoặc vành ngoài. Cả hai vùng nhiễm điện 2 giây, mỗi giây trừ 0,05% HP tối đa. Mỗi đích chỉ nhận vùng mạnh nhất trong một cú lao.
 - HUD Mjölnir hiển thị năng lượng 70 → 35 → 0. Dưới 35, thả chuột sau khi giữ không lao và không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được ở 0. Năng lượng không tự hồi trên sân tập, nhấn `R` để nạp lại.
 - Bấm chuột phải để ném Mjölnir về điểm ngắm, tối đa 8 m. Trong các trận có tường bê tông, búa đáp tại tường nếu đường ném chạm tường. Chờ búa đáp và bấm phải lần nữa để gọi về. Đi bộ hoặc Dash khi búa đang về để bẻ đường bay. Hai thao tác không tốn năng lượng. Mỗi đích trúng đường bay chịu 28 sát thương ở lượt đi và 14 ở lượt về, tối đa một lần mỗi chiều.
 - Khi búa rời tay, dùng `WASD` và `Space` để di chuyển hoặc né. Bãi điện xanh đứng yên đúng 3 giây mô phỏng kể từ lúc tạo. Trong thời gian đó vẫn ném, gây sát thương theo đường bay và thu búa bình thường. Bãi tiếp theo chỉ xuất hiện khi có lần đáp mới đúng lúc bãi cũ tắt hoặc muộn hơn. Búa đang nằm đất sẽ chờ thu về.
@@ -84,7 +90,7 @@ Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=
 
 Bấm chuột phải để ném hoặc thu Mjölnir. Lần đầu Húc Giáp chạm bãi điện có thể ngắt lúc lấy đà hoặc khóa hướng. Lần chạm đầu khi đang lao chỉ làm chậm, kể cả khi cú húc kết thúc ngay sau đó. Húc Giáp cũng miễn choáng từ Dash Strike khi đang lao. `Esc` tạm dừng hoặc tiếp tục. `R` hoặc **Đặt lại sân** đưa búa về tay, dọn bãi điện, khôi phục Keneji, Húc Giáp và rào gỗ rồi quay về màn **Bắt đầu**. Địa chỉ gốc mở sân tập.
 
-Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh gây 40 sát thương và choáng 1 giây, trừ khi quái đang húc. Vùng yếu gây 20. Cả hai vùng nhiễm điện 2 lần, mỗi lần trừ 0,06 HP với 120 HP tối đa. Nếu cú húc trúng Keneji lúc đứng, đi hoặc xoay búa, Keneji mất 20 HP và khựng. Trúng khi đang lao chỉ mất 6 HP và vẫn tới đích. Trúng trong Dash không mất máu. Trận thử là một phòng nên năng lượng không hồi giữa chừng, `R` nạp lại. Cú lao bị rào và tường chặn như khi đi bộ nên có thể đáp trước điểm ngắm.
+Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh gây 40 sát thương và choáng 1 giây, trừ khi quái đang húc. Vùng yếu gây 20. Cả hai vùng nhiễm điện 2 lần, mỗi lần trừ 0,06 HP với 120 HP tối đa. Nếu cú húc trúng Keneji lúc đứng, đi hoặc xoay búa, Keneji mất 20 HP và khựng. Trúng khi đang lao chỉ mất 6 HP và vẫn tới điểm đáp. Trúng trong Dash không mất máu. Trận thử là một phòng nên năng lượng không hồi giữa chừng, `R` nạp lại.
 
 ## Chơi thử Gai Nhãn
 

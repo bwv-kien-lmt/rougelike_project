@@ -1,5 +1,9 @@
 import { arenaConfig } from './config';
 import type { GameEntity, GroundPoint } from './contracts';
+import { moveAgainstObstacles } from './obstacles';
+import type { ObstacleEntity } from './obstacles';
+
+const minimumFlightDistance = 0.001;
 
 export const specialConfig = {
   maxEnergy: 70,
@@ -29,14 +33,18 @@ export interface SpecialLanding extends GameEntity {
   readonly createdAt: number;
 }
 
-export function getSpecialDestination(player: Pick<GameEntity, 'position' | 'radius'>, aim: GroundPoint) {
+export function getSpecialTrajectory(player: Pick<GameEntity, 'position' | 'radius'>, aim: GroundPoint,
+  obstacles: readonly ObstacleEntity[]) {
   const { position, radius } = player;
   const limitX = arenaConfig.halfWidth - radius;
   const limitZ = arenaConfig.halfDepth - radius;
   const x = Math.max(-limitX, Math.min(limitX, aim.x)) - position.x;
   const z = Math.max(-limitZ, Math.min(limitZ, aim.z)) - position.z;
-  const distance = Math.hypot(x, z);
-  if (!Number.isFinite(distance) || distance < 0.001) return null;
-  const reach = Math.min(1, specialConfig.range / distance);
-  return { x: position.x + x * reach, z: position.z + z * reach };
+  const aimedDistance = Math.hypot(x, z);
+  if (!Number.isFinite(aimedDistance) || aimedDistance < minimumFlightDistance) return null;
+  const reach = Math.min(1, specialConfig.range / aimedDistance);
+  const target = { x: position.x + x * reach, z: position.z + z * reach };
+  const destination = moveAgainstObstacles(position, target, radius, obstacles);
+  const distance = Math.hypot(destination.x - position.x, destination.z - position.z);
+  return distance < minimumFlightDistance ? null : { destination, distance, facing: Math.atan2(x, z) };
 }
