@@ -25,8 +25,8 @@ export function createObstaclesModule(layout: ReadonlyArray<Readonly<ObstacleEnt
       step(_dt, { state }) {
         const player = getPlayer(state);
         if (!player) return;
-        // Mounted after movement and before attack sampling, so strikes start at the clipped position.
-        if (previousPlayerPosition && previousPlayerPosition !== player.position) {
+        // Special flight already swept its whole route at launch. Only ground movement can slide.
+        if (!player.specialFlight && previousPlayerPosition && previousPlayerPosition !== player.position) {
           const from = previousPlayerPosition;
           const to = player.position;
           const obstacles = getObstacles(state);
