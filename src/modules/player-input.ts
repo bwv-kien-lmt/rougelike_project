@@ -5,7 +5,7 @@ export const primaryHoldSeconds = 0.18;
 const movementCodes = new Set(['KeyW', 'KeyA', 'KeyS', 'KeyD']);
 
 export function mountPlayerInput(input: ArenaInput) {
-  const { canvas, dispatch, getAim, isPaused, screenToWorldDirection } = input;
+  const { canvas, dispatch, getAim, isPaused, canPressPrimary, screenToWorldDirection } = input;
   const keys = new Set<string>();
   let primaryPressedAt: number | null = null;
 
@@ -40,7 +40,7 @@ export function mountPlayerInput(input: ArenaInput) {
   canvas.addEventListener('mousedown', (event) => {
     if (isPaused()) return;
     const aim = getAim(event);
-    if (event.button === 0 && primaryPressedAt === null) {
+    if (event.button === 0 && primaryPressedAt === null && canPressPrimary()) {
       primaryPressedAt = event.timeStamp;
       dispatch({ type: 'primary', phase: 'pressed', aim });
     } else if (event.button === 2) {

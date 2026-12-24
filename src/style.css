@@ -156,6 +156,9 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .dash-slot progress::-moz-progress-bar { background: var(--mint); }
 .hud-strike output { font-size: 0.83rem; color: var(--gold); }
 .hud-strike output[data-strike-ready] { color: #e8c4ff; font-weight: 700; }
+.energy { color: var(--muted); font-size: 0.74rem; white-space: nowrap; }
+.energy output { margin-left: 0.3rem; font-variant-numeric: tabular-nums; }
+.energy-bar { width: 100%; height: 5px; accent-color: var(--gold); }
 
 .stage-footer {
   display: flex;
@@ -194,6 +197,7 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .tip { padding: 8px 10px; border-left: 2px solid #b79ac6; background: #282632; }
 .tip h3 { margin: 0 0 4px; color: #e7c9f4; font-size: 0.8rem; }
 .tip p { margin: 0; color: #e0d9e5; font-size: 0.77rem; line-height: 1.5; }
+.tip output { display: block; margin-top: 6px; color: #e7c9f4; font-size: 0.77rem; }
 .camera-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .text-button {
   padding: 0;
@@ -264,6 +268,6 @@ kbd {
   .stage-footer { padding-inline: 10px; }
   .aim-caption { flex-wrap: wrap; }
   .combat-hud { grid-template-columns: 1fr; }
-  .hud-strike { flex-direction: row; justify-content: space-between; border-left: 0; border-top: 1px solid var(--line); }
+  .hud-strike { border-left: 0; border-top: 1px solid var(--line); }
   .dash-slot { white-space: normal; }
 }

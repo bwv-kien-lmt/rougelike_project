@@ -1,5 +1,6 @@
 import {
-  BoxGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, SphereGeometry, Vector3,
+  BoxGeometry, ConeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, RingGeometry, SphereGeometry,
+  Vector3,
 } from 'three';
 import type { Material } from 'three';
 import { shooterMuzzleHeight } from '../game/shooter';
@@ -21,7 +22,13 @@ export function createShooterView(): EntityView {
   const spineMaterial = new MeshStandardMaterial({ color: 0xe99647, emissive: 0xf96623, emissiveIntensity: 0.26 });
   const lineMaterial = new MeshBasicMaterial({ color: 0xffb343, transparent: true, opacity: 0.8, depthWrite: false });
   const halo = new MeshBasicMaterial({ color: 0xff6026, transparent: true, opacity: 0.33, depthWrite: false });
-  const materials = [shell, rim, chitin, eye, pupil, spineMaterial, lineMaterial, halo];
+  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
+  const materials = [shell, rim, chitin, eye, pupil, spineMaterial, lineMaterial, halo, electricInk];
+  const ring = new RingGeometry(0.75, 0.84, 8);
+  const electric = new Mesh(ring, electricInk);
+  electric.position.y = 0.049;
+  electric.rotation.x = -Math.PI / 2;
+  root.add(electric);
 
   function oval(parent: Group, material: Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
     const mesh = new Mesh(sphere, material);
@@ -103,6 +110,9 @@ export function createShooterView(): EntityView {
       const recoil = Math.max(0, 1 - (now - shooter.lastShotAt) / 0.14);
       const stunned = now < shooter.stunUntil;
       const hit = now < shooter.flashUntil;
+      electric.visible = (shooter.electrifiedUntil ?? 0) > now;
+      electric.rotation.z = now * 5;
+      electricInk.opacity = 0.52 + 0.4 * Math.sin(now * 22) ** 2;
 
       body.position.y = -0.05 * charge + 0.025 * Math.sin(now * 5);
       body.position.z = -0.14 * recoil;
@@ -145,6 +155,7 @@ export function createShooterView(): EntityView {
       sphere.dispose();
       box.dispose();
       cone.dispose();
+      ring.dispose();
       for (const material of materials) material.dispose();
     },
   };

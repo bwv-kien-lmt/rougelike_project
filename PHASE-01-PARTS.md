@@ -82,7 +82,7 @@ GPT-Sol B · Sau phần 6
 
 Giữ trái đi chậm và xoay, rê chuột ngắm, thả để lao. Hủy bằng Dash miễn phí, chỉ trừ 35 khi lao. Đường và tâm đáp gây 100% kèm choáng 1 giây và nhiễm điện. Hai rìa và vành ngoài gây 50% kèm nhiễm điện. Mỗi mục tiêu chỉ nhận vùng mạnh nhất.
 
-**Bàn giao.** Nhiễm điện trừ 0,05% HP tối đa mỗi giây, 2 lần. Đòn nhẹ không ngắt vận, đòn nặng ngắt trước khi lao. Khi đã lao giảm 70% sát thương và không bị ngắt. Để riêng phần sạc, không tự chốt cơ chế.
+**Bàn giao.** Nhiễm điện trừ 0,05% HP tối đa mỗi giây, 2 lần. Đòn nhẹ không ngắt vận, đòn nặng ngắt trước khi lao. Khi đã lao giảm 70% sát thương và không bị ngắt. Khởi đầu 70/70, mỗi cú lao thực sự trừ 35, HUD hiển thị 70 → 35 → 0. Dưới 35 không thể lao. Hủy, bị ngắt trước khi lao hoặc thiếu điểm không mất năng lượng. Ở 0 vẫn đánh thường, Dash, Dash Strike, ném và thu theo điều kiện vốn có. Không tự hồi trong phòng, hồi đầy khi sang phòng mới. Việc vào phòng tách khỏi việc tạo đợt quái. Boon và nâng cấp hồi năng lượng để sau Phase 1.
 
 ## P1.08 • Húc Giáp, tường cứng và vật cản yếu
 
@@ -104,6 +104,6 @@ Côn trùng nhiều chân, vỏ cứng, dáng hẹp khác Húc Giáp. Giữ kho�
 
 GPT-Sol A · Sau phần 7, 8, 9
 
-Tích hợp võ đài, Húc Giáp, Gai Nhãn và đợt phối hợp. Hoàn thiện tạm dừng, chơi lại từng đợt, thắng thua, reset trạng thái và hướng dẫn trong game. Dọn lỗi tích hợp.
+Tích hợp võ đài, Húc Giáp, Gai Nhãn và đợt phối hợp. Hoàn thiện tạm dừng, chơi lại từng đợt, thắng thua, reset trạng thái và hướng dẫn trong game. Dọn lỗi tích hợp. Cả ba đợt là một phòng, chỉ gọi hồi năng lượng khi vào phòng chứ không gọi khi tạo đợt, nên năng lượng giữ nguyên giữa các đợt.
 
 **Bàn giao.** Có đường dẫn hoặc cách khởi chạy rõ ràng. README tổng kết từng phần, mốc 1B và Phase 1. Hướng dẫn chơi khớp bản bàn giao, nêu việc chưa hoàn thành và phản hồi cần lấy từ chủ dự án.

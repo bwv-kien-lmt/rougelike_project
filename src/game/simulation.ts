@@ -24,7 +24,9 @@ export function createSimulation(modules: readonly GameModule[], initiallyPaused
       if (!state.paused || isAttackCommand(command)) commands.push(command);
     },
     emit(event) {
-      events.push(event);
+      // Let a resolved hit interrupt input before the next command can spend energy or start an attack.
+      if (event.type === 'hit') deliverEvent(event);
+      else events.push(event);
     },
   };
 

@@ -1,6 +1,9 @@
+import { ensureCombatHealth, getCombatHealth, resolveAttackHit } from './combat';
+import type { AttackHits } from './combat';
 import { arenaConfig } from './config';
 import type { Attack, EntityId, GameContext, GameEntity, GameModule, GameState, GroundPoint } from './contracts';
-import { areaHitsShooter, arenaExitDistance, circleContact, firstSolidCover } from './shooter-collision';
+import { firstObstacleContact, getObstacles, pointAlong } from './obstacles';
+import type { ObstacleEntity } from './obstacles';
 
 const dashLength = 3.6;
 const sightRange = 6 * dashLength;
@@ -9,6 +12,7 @@ const shootingRange = 4 * dashLength;
 const moveSpeed = 3.1;
 const projectileSpeed = dashLength / 0.35;
 const projectileRadius = 0.13;
+const projectileDamage = 6;
 const shotInterval = 0.2;
 const recoverySeconds = 2.4;
 const aimSeconds = 0.6;
@@ -21,8 +25,6 @@ export const shooterMuzzleHeight = 0.59;
 
 export interface Shooter extends GameEntity {
   readonly kind: 'shooter';
-  hp: number;
-  slowUntil?: number;
   stunUntil: number;
   flashUntil: number;
   phase: 'ready' | 'aiming' | 'locked' | 'volley' | 'recovery';
@@ -34,7 +36,6 @@ export interface Shooter extends GameEntity {
   stride: number;
   lastSeen: GroundPoint | null;
   flank: { obstacleId: EntityId; destination: GroundPoint } | null;
-  readonly hitAttackIds: Set<string>;
 }
 
 export interface ShooterProjectile extends GameEntity {
@@ -44,11 +45,29 @@ export interface ShooterProjectile extends GameEntity {
   distanceTravelled: number;
 }
 
-type ProjectileHit = Pick<Attack, 'id' | 'sourceId' | 'damage' | 'impact'>;
+// The player module lives above game/. Encounters pass its lookup in.
+export type ShooterPlayerLookup = (state: GameState) => GameEntity | undefined;
 
-export interface ShooterPlayerCombat {
-  getLivePlayer(state: GameState): GameEntity | undefined;
-  hitPlayer(context: GameContext, player: GameEntity, hit: ProjectileHit): void;
+export function getShooters(state: GameState): Shooter[] {
+  return [...state.entities.values()].filter((entity): entity is Shooter => entity.kind === 'shooter');
+}
+
+function isLive(entity: GameEntity | undefined): entity is GameEntity {
+  return !!entity && (getCombatHealth(entity)?.hp ?? 0) > 0;
+}
+
+// Only hard obstacles block sight and bullets. Slatted barriers can be seen and shot through.
+function hardCover(state: GameState, from: GroundPoint, to: GroundPoint, radius: number) {
+  const walls = getObstacles(state).filter((obstacle) => !obstacle.breakable);
+  const contact = firstObstacleContact(from, to, radius, walls);
+  return { fraction: contact?.fraction ?? Infinity, obstacle: contact?.obstacle as ObstacleEntity | undefined };
+}
+
+function arenaExitDistance(position: GroundPoint, direction: GroundPoint) {
+  const { halfWidth, halfDepth } = arenaConfig;
+  const x = direction.x === 0 ? Infinity : (Math.sign(direction.x) * halfWidth - position.x) / direction.x;
+  const z = direction.z === 0 ? Infinity : (Math.sign(direction.z) * halfDepth - position.z) / direction.z;
+  return Math.max(0, Math.min(x, z));
 }
 
 function offset(from: GroundPoint, direction: GroundPoint, distance: number): GroundPoint {
@@ -69,11 +88,12 @@ function directionAt(facing: number): GroundPoint {
 
 export function spawnShooter(state: GameState, id: EntityId, position: GroundPoint, facing = 0): Shooter {
   const shooter: Shooter = {
-    kind: 'shooter', id, position, facing, radius: 0.66, hp: shooterMaxHp,
+    kind: 'shooter', id, position, facing, radius: 0.66,
     stunUntil: 0, flashUntil: 0, phase: 'ready', phaseEndsAt: state.timeSeconds + 0.5,
     aimStartedAt: 0, aimLength: 0, shotsFired: 0, lastShotAt: -Infinity, stride: 0,
-    lastSeen: null, flank: null, hitAttackIds: new Set(),
+    lastSeen: null, flank: null,
   };
+  ensureCombatHealth(shooter, shooterMaxHp);
   state.entities.set(id, shooter);
   return shooter;
 }
@@ -91,7 +111,7 @@ function moveShooter(shooter: Shooter, facing: number, dt: number, state: GameSt
     const travelled = distance(shooter.position, next);
     if (travelled < 0.001) continue;
     if (awayFrom && distance(awayFrom, next) < distance(awayFrom, shooter.position) + travelled * 0.2) continue;
-    if (firstSolidCover(state, shooter.position, next, shooter.radius).obstacle) continue;
+    if (firstObstacleContact(shooter.position, next, shooter.radius, getObstacles(state))) continue;
     shooter.stride += travelled;
     shooter.position = next;
     return true;
@@ -103,38 +123,27 @@ function updateAimLength(shooter: Shooter, state: GameState) {
   const direction = directionAt(shooter.facing);
   const distanceToEdge = arenaExitDistance(shooter.position, direction);
   const end = offset(shooter.position, direction, distanceToEdge);
-  const cover = firstSolidCover(state, shooter.position, end, projectileRadius);
+  const cover = hardCover(state, shooter.position, end, projectileRadius);
   shooter.aimLength = distanceToEdge * Math.min(1, cover.fraction);
 }
 
-function receiveAttack(shooter: Shooter, attack: Attack, context: GameContext) {
-  const stunSeconds = attack.stunSeconds ?? 0;
-  if (shooter.hitAttackIds.has(attack.id) || !areaHitsShooter(attack.area, shooter) ||
-      !Number.isFinite(attack.damage) || attack.damage < 0 || !Number.isFinite(stunSeconds) || stunSeconds < 0) return;
-
-  const multiplier = shooter.damageTakenMultiplier ?? 1;
-  if (multiplier <= 0) return;
-  const damage = Math.min(shooter.hp, attack.damage * multiplier);
-  if (damage === 0 && stunSeconds === 0) return;
+function receiveAttack(shooter: Shooter, attack: Attack, hits: AttackHits, context: GameContext) {
+  if (attack.targetId !== undefined && attack.targetId !== shooter.id) return;
+  const hit = resolveAttackHit(attack, shooter, hits, context);
+  if (!hit) return;
 
   const now = context.state.timeSeconds;
-  shooter.hitAttackIds.add(attack.id);
-  shooter.hp -= damage;
   shooter.flashUntil = now + 0.16;
-  if (stunSeconds > 0) {
-    shooter.stunUntil = Math.max(shooter.stunUntil, now + stunSeconds);
+  if (getCombatHealth(shooter)?.hp === 0) {
+    context.state.entities.delete(shooter.id);
+    return;
+  }
+  if (hit.stunSeconds > 0) {
+    shooter.stunUntil = Math.max(shooter.stunUntil, now + hit.stunSeconds);
     if (shooter.phase === 'aiming' || shooter.phase === 'locked') {
       shooter.phase = 'ready';
       shooter.phaseEndsAt = shooter.stunUntil;
     }
-  }
-  context.emit({
-    type: 'hit', attackId: attack.id, sourceId: attack.sourceId, targetId: shooter.id,
-    damage, impact: attack.impact, stunSeconds,
-  });
-  if (shooter.hp === 0) {
-    context.state.entities.delete(shooter.id);
-    context.emit({ type: 'entity-defeated', entityId: shooter.id });
   }
 }
 
@@ -148,7 +157,7 @@ function seekFiringPosition(shooter: Shooter, player: GameEntity, dt: number, st
     return;
   }
 
-  const cover = firstSolidCover(state, shooter.position, player.position, projectileRadius).obstacle;
+  const cover = hardCover(state, shooter.position, player.position, projectileRadius).obstacle;
   if (cover) {
     if (!shooter.lastSeen) return;
     if (shooter.flank?.obstacleId !== cover.id || distance(shooter.position, shooter.flank.destination) < 0.1) {
@@ -198,7 +207,7 @@ function stepShooter(shooter: Shooter, player: GameEntity, dt: number, state: Ga
   }
   if (now < shooter.stunUntil) return;
   if (shooter.phase === 'aiming') {
-    if (firstSolidCover(state, shooter.position, player.position, projectileRadius).obstacle) {
+    if (hardCover(state, shooter.position, player.position, projectileRadius).obstacle) {
       shooter.phase = 'ready';
       shooter.phaseEndsAt = now;
       return;
@@ -218,80 +227,81 @@ function stepShooter(shooter: Shooter, player: GameEntity, dt: number, state: Ga
 }
 
 function stepProjectile(projectile: ShooterProjectile, player: GameEntity, previousPlayer: GroundPoint,
-    dt: number, context: GameContext, combat: ShooterPlayerCombat) {
+  dt: number, hits: AttackHits, context: GameContext) {
   const step = projectileSpeed * dt;
   const from = projectile.position;
   const to = offset(from, projectile.direction, step);
   const { state } = context;
   const boundary = arenaExitDistance(from, projectile.direction) / step;
-  const cover = firstSolidCover(state, from, to, projectile.radius).fraction;
-  const stop = Math.min(boundary, cover);
+  const stop = Math.min(boundary, hardCover(state, from, to, projectile.radius).fraction);
 
-  if ((player.damageTakenMultiplier ?? 1) > 0) {
-    // Sweep in the player's frame so moving across a shot between samples still counts.
-    const relativeFrom = { x: from.x - previousPlayer.x, z: from.z - previousPlayer.z };
-    const relativeTo = { x: to.x - player.position.x, z: to.z - player.position.z };
-    const hit = circleContact(relativeFrom, relativeTo, { x: 0, z: 0 }, player.radius + projectile.radius);
-    if (hit <= 1 && hit < stop) {
-      combat.hitPlayer(context, player, { id: projectile.id, sourceId: projectile.sourceId, damage: 6, impact: 'light' });
-      state.entities.delete(projectile.id);
-      return;
-    }
-  }
+  // Sweep in the player's frame so moving across a shot between samples still counts.
+  // Shifting the start by the player's motion keeps that sweep in the player's current frame.
+  const shiftedFrom = {
+    x: from.x + player.position.x - previousPlayer.x,
+    z: from.z + player.position.z - previousPlayer.z,
+  };
+  const hit = resolveAttackHit({
+    id: projectile.id, sourceId: projectile.sourceId, damage: projectileDamage, impact: 'light',
+    area: { shape: 'capsule', from: shiftedFrom, to: pointAlong(shiftedFrom, to, Math.min(1, stop)), radius: projectile.radius },
+  }, player, hits, context);
 
-  if (stop <= 1) {
+  // A dodged shot keeps flying. Its id is spent for the player, so it cannot hit after the Dash.
+  if (hit || stop <= 1) {
     state.entities.delete(projectile.id);
+    hits.delete(projectile.id);
   } else {
     projectile.position = to;
     projectile.distanceTravelled += step;
   }
 }
 
-export function createShooterSimulation(combat: ShooterPlayerCombat): GameModule {
+export function createShooterSimulation(getPlayer: ShooterPlayerLookup): GameModule {
+  const meleeHits: AttackHits = new Map();
+  const projectileHits: AttackHits = new Map();
   let previousPlayerPosition: GroundPoint | undefined;
   let projectileSequence = 0;
 
   return {
     reset({ state }) {
-      previousPlayerPosition = combat.getLivePlayer(state)?.position;
+      meleeHits.clear();
+      projectileHits.clear();
+      previousPlayerPosition = getPlayer(state)?.position;
       projectileSequence = 0;
     },
     command(command, context) {
-      const { state } = context;
-      if (command.type === 'attack' && command.attack.sourceId === combat.getLivePlayer(state)?.id) {
-        for (const entity of state.entities.values()) {
-          if (entity.kind === 'shooter') receiveAttack(entity as Shooter, command.attack, context);
-        }
-      } else if (command.type === 'attack-ended') {
-        for (const entity of state.entities.values()) {
-          if (entity.kind === 'shooter') (entity as Shooter).hitAttackIds.delete(command.attackId);
-        }
+      if (command.type === 'attack-ended') {
+        meleeHits.delete(command.attackId);
+      } else if (command.type === 'attack') {
+        for (const shooter of getShooters(context.state)) receiveAttack(shooter, command.attack, meleeHits, context);
       }
     },
     step(dt, context) {
       const { state } = context;
-      const player = combat.getLivePlayer(state);
-      const shooters: Shooter[] = [];
-      for (const entity of state.entities.values()) {
-        if (entity.kind === 'shooter') shooters.push(entity as Shooter);
-        if (entity.kind !== 'projectile' || !('distanceTravelled' in entity)) continue;
-        if (player && combat.getLivePlayer(state)) {
-          stepProjectile(entity as ShooterProjectile, player, previousPlayerPosition ?? player.position, dt, context, combat);
+      const player = getPlayer(state);
+      const live = isLive(player);
+      const projectiles = [...state.entities.values()].filter((entity): entity is ShooterProjectile =>
+        entity.kind === 'projectile' && 'distanceTravelled' in entity);
+      for (const projectile of projectiles) {
+        if (live && isLive(getPlayer(state))) {
+          stepProjectile(projectile, player, previousPlayerPosition ?? player.position, dt, projectileHits, context);
         } else {
-          state.entities.delete(entity.id);
+          state.entities.delete(projectile.id);
+          projectileHits.delete(projectile.id);
         }
       }
       previousPlayerPosition = player?.position;
-      if (!player || !combat.getLivePlayer(state)) {
+
+      const shooters = getShooters(state);
+      if (!live || !isLive(getPlayer(state))) {
         for (const shooter of shooters) shooter.phase = 'ready';
         return;
       }
-
       for (const shooter of shooters) {
         stepShooter(shooter, player, dt, state, () => {
           const direction = directionAt(shooter.facing);
           const position = offset(shooter.position, direction, muzzleOffset);
-          if (firstSolidCover(state, shooter.position, position, projectileRadius).obstacle) return;
+          if (hardCover(state, shooter.position, position, projectileRadius).obstacle) return;
           const projectile: ShooterProjectile = {
             id: `${shooter.id}-shot-${++projectileSequence}`, kind: 'projectile', sourceId: shooter.id,
             position, radius: projectileRadius, direction, facing: shooter.facing, distanceTravelled: 0,

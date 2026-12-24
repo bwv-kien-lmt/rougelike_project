@@ -1,6 +1,7 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
-export type EntityKind = 'player' | 'target' | 'obstacle' | 'shooter' | 'projectile' | 'effect';
+export type EntityKind = 'player' | 'target' | 'charger' | 'shooter' | 'obstacle' | 'projectile' | 'effect' | 'hammer' |
+  'electric-field' | 'special-landing';
 
 export interface GameEntity {
   readonly id: EntityId;
@@ -8,6 +9,8 @@ export interface GameEntity {
   position: GroundPoint;
   radius: number;
   facing: number;
+  slowUntil?: number; // Simulation seconds. Movement receivers choose their slow speed.
+  electrifiedUntil?: number; // Simulation seconds. Used by views.
   // Damage receivers use 1 when the entity has no modifier.
   readonly damageTakenMultiplier?: number;
 }
@@ -27,6 +30,7 @@ export type HitArea =
 export interface Attack {
   readonly id: string;
   readonly sourceId: EntityId;
+  readonly targetId?: EntityId; // Restrict an area attack to one receiver after selecting its zone.
   readonly area: HitArea;
   readonly damage: number;
   readonly impact: 'light' | 'heavy';

@@ -1,7 +1,7 @@
 import type { Attack, GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
 import { simulationConfig } from '../game/config';
 import type { ArenaModule } from './extension';
-import { getPlayer } from './player';
+import { canUsePrimary, getPlayer } from './player';
 import type { PlayerEntity } from './player';
 
 type ComboHit = 1 | 2 | 3;
@@ -66,9 +66,13 @@ function isDashStrikeWindow(player: PlayerEntity, combat: MeleeState, tick: numb
   return !combat.dashStrikeSpent && dashEnd !== null && tick >= dashEnd && tick < dashEnd + dashStrikeWindow;
 }
 
-export function canStartDashStrike(state: GameState, player: PlayerEntity) {
+export function isMeleeActive(state: GameState) {
+  return !!combatBySimulation.get(state)?.active;
+}
+
+export function canStartDashStrike(state: GameState, player: PlayerEntity, tick = state.tick) {
   const combat = combatBySimulation.get(state);
-  return !!combat && !combat.active && isDashStrikeWindow(player, combat, state.tick);
+  return !!combat && !combat.active && canUsePrimary(player, tick) && isDashStrikeWindow(player, combat, tick);
 }
 
 function startAttack(player: PlayerEntity, combat: MeleeState, aim: GroundPoint | null,
@@ -120,16 +124,17 @@ export const attacksModule: ArenaModule = {
       if (command.type !== 'primary') return;
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
-      if (!player || !combat || player.damageTakenMultiplier === 0) return;
+      if (!player || !combat) return;
 
       if (command.phase === 'pressed') {
-        combat.press ??= { tick: state.tick, aim: command.aim };
+        if (canUsePrimary(player, state.tick)) combat.press ??= { tick: state.tick, aim: command.aim };
         return;
       }
 
       const press = combat.press;
       combat.press = null;
-      if (!press || command.phase !== 'released' || command.gesture !== 'tap') return;
+      if (!press || command.phase !== 'released' || command.gesture !== 'tap' ||
+          !canUsePrimary(player, state.tick)) return;
       const aim = command.aim ?? press.aim;
       if (combat.active) {
         combat.bufferedAim ??= { aim };
@@ -143,7 +148,12 @@ export const attacksModule: ArenaModule = {
       const player = getPlayer(state);
       const combat = combatBySimulation.get(state);
       // Dash marks the player immediately. Its event arrives after this step.
-      if (!player || !combat || player.damageTakenMultiplier === 0) return;
+      if (!player || !combat || player.damageTakenMultiplier !== 1) return;
+      if (player.hammerState !== 'held') {
+        combat.press = null;
+        player.melee = null;
+        return;
+      }
       const melee = combat.active;
       player.melee = melee;
       if (!melee) return;
@@ -166,6 +176,15 @@ export const attacksModule: ArenaModule = {
       if (event.type === 'input-cancelled') {
         combat.press = null;
         combat.bufferedAim = null;
+        return;
+      }
+      if (event.type === 'hit' && event.targetId === player.id && event.impact === 'heavy' &&
+          player.damageTakenMultiplier === 1) {
+        combat.press = null;
+        combat.bufferedAim = null;
+        combat.dashEndedTick = null;
+        endAttack(player, combat, context);
+        player.melee = null;
         return;
       }
       if (event.type !== 'dash-started' && event.type !== 'dash-ended') return;

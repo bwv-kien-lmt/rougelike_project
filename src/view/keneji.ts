@@ -1,6 +1,6 @@
 import {
   BoxGeometry, CylinderGeometry, ExtrudeGeometry, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  Shape, Vector3,
+  Shape, SphereGeometry, Vector3,
 } from 'three';
 import type { BufferGeometry, Material } from 'three';
 
@@ -8,24 +8,13 @@ type Dimensions = [number, number, number];
 const up = new Vector3(0, 1, 0);
 const down = new Vector3(0, -1, 0);
 
-export function createKeneji() {
-  const root = new Group();
-  const torso = new Group();
-  const hammer = new Group();
-  root.add(torso, hammer);
-
-  const suit = new MeshStandardMaterial({ color: 0x28343d, roughness: 0.95 });
-  const armor = new MeshStandardMaterial({ color: 0xffa94f, roughness: 0.72 });
-  const trim = new MeshStandardMaterial({ color: 0xffdd98, roughness: 0.65 });
-  const leather = new MeshStandardMaterial({ color: 0x7e3b2b, roughness: 0.91 });
-  const steel = new MeshStandardMaterial({ color: 0x496b76, metalness: 0.4, roughness: 0.54 });
-  const silver = new MeshStandardMaterial({ color: 0xa0c8cc, metalness: 0.22, roughness: 0.53 });
-  const light = new MeshBasicMaterial({ color: 0x9bffee });
-  const materials = [suit, armor, trim, leather, steel, silver, light];
+function createModelParts() {
+  const materials = new Set<Material>();
   const geometries: BufferGeometry[] = [];
 
   function part(parent: Group, geometry: BufferGeometry, at: Dimensions, material: Material) {
     geometries.push(geometry);
+    materials.add(material);
     const mesh = new Mesh(geometry, material);
     mesh.position.set(...at);
     mesh.castShadow = true;
@@ -57,6 +46,60 @@ export function createKeneji() {
     geometry.translate(0, 0, -depth / 2);
     return part(parent, geometry, at, material);
   }
+
+  function dispose() {
+    for (const geometry of geometries) geometry.dispose();
+    for (const material of materials) material.dispose();
+  }
+
+  return { box, plate, part, dispose };
+}
+
+const suitFinish = { color: 0x28343d, roughness: 0.95 };
+const leatherFinish = { color: 0x7e3b2b, roughness: 0.91 };
+const steelFinish = { color: 0x496b76, metalness: 0.4, roughness: 0.54 };
+const silverFinish = { color: 0xa0c8cc, metalness: 0.22, roughness: 0.53 };
+const lightColor = 0x9bffee;
+
+export function createMjolnir() {
+  const root = new Group();
+  const { box, plate, part, dispose } = createModelParts();
+  const suit = new MeshStandardMaterial(suitFinish);
+  const leather = new MeshStandardMaterial(leatherFinish);
+  const steel = new MeshStandardMaterial(steelFinish);
+  const silver = new MeshStandardMaterial(silverFinish);
+  const light = new MeshBasicMaterial({ color: lightColor });
+
+  part(root, new CylinderGeometry(0.067, 0.057, 1.06, 8), [0, -0.48, 0], steel);
+  part(root, new CylinderGeometry(0.09, 0.09, 0.32, 8), [0, -0.79, 0], leather);
+  for (const y of [-0.99, -0.89, -0.69, -0.18]) {
+    part(root, new CylinderGeometry(0.099, 0.099, 0.044, 8), [0, y, 0], silver);
+  }
+  plate(root, [0.83, 0.32, 0.45], [0, 0, 0], steel);
+  plate(root, [0.36, 0.39, 0.5], [0, 0, 0], suit);
+  for (const side of [-1, 1]) {
+    plate(root, [0.15, 0.37, 0.53], [side * 0.43, 0, 0], silver);
+    box(root, [0.16, 0.051, 0.48], [side * 0.27, 0.18, 0], light);
+    box(root, [0.24, 0.055, 0.028], [side * 0.24, 0.015, 0.242], light);
+  }
+
+  return { root, dispose };
+}
+
+export function createKeneji() {
+  const root = new Group();
+  const torso = new Group();
+  const hammer = createMjolnir();
+  root.add(torso, hammer.root);
+
+  const { box, plate, part, dispose } = createModelParts();
+  const suit = new MeshStandardMaterial(suitFinish);
+  const armor = new MeshStandardMaterial({ color: 0xffa94f, roughness: 0.72 });
+  const trim = new MeshStandardMaterial({ color: 0xffdd98, roughness: 0.65 });
+  const leather = new MeshStandardMaterial(leatherFinish);
+  const steel = new MeshStandardMaterial(steelFinish);
+  const silver = new MeshStandardMaterial(silverFinish);
+  const light = new MeshBasicMaterial({ color: lightColor });
 
   plate(torso, [0.62, 0.68, 0.44], [0, 0.34, 0], suit);
   plate(torso, [0.6, 0.36, 0.12], [0, 0.49, 0.22], armor);
@@ -94,23 +137,12 @@ export function createKeneji() {
     root.add(sleeve, bracer);
     plate(sleeve, [side > 0 ? 0.37 : 0.29, 0.46, 0.34], [0, -0.26, 0], armor);
     box(sleeve, [0.24, 0.075, 0.355], [0, -0.18, 0], trim);
-    plate(bracer, [0.23, 0.56, 0.24], [0, -0.47, 0], steel);
+    box(sleeve, [0.2, 0.76, 0.2], [0, -0.62, 0], suit);
+    const joint = part(root, new SphereGeometry(0.108, 10, 6), [0, 0, 0], suit);
+    plate(bracer, [0.23, 0.7, 0.24], [0, -0.4, 0], steel);
     plate(bracer, [0.24, 0.24, 0.25], [0, -0.92, 0], suit);
-    return { side, sleeve, bracer };
+    return { side, sleeve, bracer, joint };
   });
-
-  part(hammer, new CylinderGeometry(0.067, 0.057, 1.06, 8), [0, -0.48, 0], steel);
-  part(hammer, new CylinderGeometry(0.09, 0.09, 0.32, 8), [0, -0.79, 0], leather);
-  for (const y of [-0.99, -0.89, -0.69, -0.18]) {
-    part(hammer, new CylinderGeometry(0.099, 0.099, 0.044, 8), [0, y, 0], silver);
-  }
-  plate(hammer, [0.83, 0.32, 0.45], [0, 0, 0], steel);
-  plate(hammer, [0.36, 0.39, 0.5], [0, 0, 0], suit);
-  for (const side of [-1, 1]) {
-    plate(hammer, [0.15, 0.37, 0.53], [side * 0.43, 0, 0], silver);
-    box(hammer, [0.16, 0.051, 0.48], [side * 0.27, 0.18, 0], light);
-    box(hammer, [0.24, 0.055, 0.028], [side * 0.24, 0.015, 0.242], light);
-  }
 
   const shoulder = new Vector3();
   const hammerAxis = new Vector3();
@@ -128,33 +160,37 @@ export function createKeneji() {
 
   return {
     root,
-    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number) {
+    pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean) {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
-      hammer.position.copy(head);
-      // Angle the handle towards Keneji's grip, including overhead and grounded poses.
-      hammerAxis.copy(head).sub(shoulder.set(0.29, 1.13 - drop, 0.045 + torso.position.z)).normalize();
-      hammer.quaternion.setFromUnitVectors(up, hammerAxis);
+      hammer.root.visible = hasHammer;
+      if (hasHammer) {
+        hammer.root.position.copy(head);
+        // Angle the handle towards Keneji's grip, including overhead and grounded poses.
+        hammerAxis.copy(head).sub(shoulder.set(0.29, 1.13 - drop, 0.045 + torso.position.z)).normalize();
+        hammer.root.quaternion.setFromUnitVectors(up, hammerAxis);
+      }
 
       for (const [index, leg] of legs.entries()) {
         leg.position.y = 0.69 - drop * 0.65 + Math.max(0, stride * (index === 0 ? 1 : -1)) * 0.11;
         leg.rotation.x = (index === 0 ? stride : -stride) * 0.54 - drop * 1.15;
       }
-      for (const { side, sleeve, bracer } of arms) {
+      for (const { side, sleeve, bracer, joint } of arms) {
         shoulder.set(side * 0.32, 0.55, 0.015).applyQuaternion(torso.quaternion).add(torso.position);
-        if (side > 0) {
+        if (side > 0 && hasHammer) {
           hand.copy(head).addScaledVector(hammerAxis, -0.78);
         } else {
-          hand.set(-0.36, 0.21, 0.2 - stride * 0.16).applyQuaternion(torso.quaternion).add(torso.position);
+          hand.set(side * 0.36, 0.21, 0.2 + side * stride * 0.16).applyQuaternion(torso.quaternion).add(torso.position);
         }
         elbow.copy(shoulder).lerp(hand, 0.52).add(limb.set(side * 0.13, -0.11, -0.13));
+        joint.position.copy(elbow);
         placeLimb(sleeve, shoulder, elbow);
         placeLimb(bracer, elbow, hand);
       }
     },
     dispose() {
-      for (const geometry of geometries) geometry.dispose();
-      for (const material of materials) material.dispose();
+      hammer.dispose();
+      dispose();
     },
   };
 }

@@ -1,0 +1,36 @@
+import type { GroundPoint } from '../game/contracts';
+import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
+import type { ObstacleEntity } from '../game/obstacles';
+import { createObstacleView } from '../view/obstacles';
+import type { ArenaModule } from './extension';
+import { getPlayer } from './player';
+
+export function createObstaclesModule(layout: ReadonlyArray<Readonly<ObstacleEntity>>): ArenaModule {
+  let previousPlayerPosition: GroundPoint | undefined;
+  return {
+    simulation: {
+      reset({ state }) {
+        for (const obstacle of layout) state.entities.set(obstacle.id, { ...obstacle });
+        previousPlayerPosition = getPlayer(state)?.position;
+      },
+      step(_dt, { state }) {
+        const player = getPlayer(state);
+        if (!player) return;
+        // Mounted after movement and before attack sampling, so strikes start at the clipped position.
+        if (previousPlayerPosition && previousPlayerPosition !== player.position) {
+          const from = previousPlayerPosition;
+          const to = player.position;
+          const obstacles = getObstacles(state);
+          const contact = moveAgainstObstacles(from, to, player.radius, obstacles);
+          if (contact !== to) {
+            const slideX = moveAgainstObstacles(contact, { x: to.x, z: contact.z }, player.radius, obstacles);
+            const slideZ = moveAgainstObstacles(contact, { x: contact.x, z: to.z }, player.radius, obstacles);
+            player.position = Math.abs(slideX.x - contact.x) > Math.abs(slideZ.z - contact.z) ? slideX : slideZ;
+          }
+        }
+        previousPlayerPosition = player.position;
+      },
+    },
+    views: { obstacle: (entity) => createObstacleView(entity as ObstacleEntity) },
+  };
+}
