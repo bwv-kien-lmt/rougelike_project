@@ -1,5 +1,5 @@
 import type { Attack, GameContext, GroundPoint } from '../game/contracts';
-import { attackOverlaps } from '../game/hit-area';
+import { attackOverlaps } from '../game/combat';
 import { isPracticeTarget, targetFlashSeconds } from '../game/practice-target';
 import type { PracticeTarget } from '../game/practice-target';
 import { createPracticeTargetView } from '../view/targets';

@@ -226,7 +226,7 @@ export function createChargerModule(spawns: readonly ChargerSpawn[]): ArenaModul
         const now = context.state.timeSeconds;
         for (const { id } of spawns) {
           const charger = getCharger(context.state, id);
-          if (!charger) continue;
+          if (!charger || (command.attack.targetId !== undefined && command.attack.targetId !== id)) continue;
           const phase = charger.phase;
           const attack: Attack = phase.kind === 'charging' ? { ...command.attack, stunSeconds: 0 } : command.attack;
           const hit = resolveAttackHit(attack, charger, hits, context);

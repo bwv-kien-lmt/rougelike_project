@@ -28,7 +28,8 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
     depthWrite: false, side: DoubleSide });
   const hpBack = new MeshBasicMaterial({ color: 0x1a1822 });
   const hpFill = new MeshBasicMaterial({ color: 0xeb8f45 });
-  const materials = [armor, edge, hide, eye, gold, warning, warningEdge, hpBack, hpFill];
+  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
+  const materials = [armor, edge, hide, eye, gold, warning, warningEdge, hpBack, hpFill, electricInk];
 
   function mesh(parent: Group, geometry: BufferGeometry, material: Material, x: number, y: number, z: number) {
     const part = new Mesh(geometry, material);
@@ -97,6 +98,8 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
     const star = mesh(stars, new BoxGeometry(0.12, 0.12, 0.12), gold, Math.sin(angle) * 0.62, 1.64, Math.cos(angle) * 0.62);
     star.rotation.set(0.36, 0.48, 0.75);
   }
+  const electric = mesh(root, new RingGeometry(initial.radius + 0.09, initial.radius + 0.18, 8), electricInk, 0, 0.049, 0);
+  electric.rotation.x = -Math.PI / 2;
   const bar = new Group();
   bar.position.set(0, 1.88, 0);
   bar.rotation.x = -Math.PI / 4;
@@ -127,6 +130,9 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       stars.visible = kind === 'stunned';
       stars.rotation.y = elapsed * 5.2;
       bar.visible = !down;
+      electric.visible = !down && (charger.electrifiedUntil ?? 0) > now;
+      electric.rotation.z = now * 5;
+      electricInk.opacity = 0.52 + 0.4 * Math.sin(now * 22) ** 2;
       const health = getCombatHealth(charger);
       const ratio = health ? health.hp / health.maxHp : 1;
       fill.scale.x = ratio;
