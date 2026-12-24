@@ -6,6 +6,8 @@ import type { HitArea } from '../game/contracts';
 import type { ActiveMelee } from '../modules/attacks';
 import type { PlayerEntity } from '../modules/player';
 import type { EntityView } from './entities';
+import { createHammerArc } from './hammer-arc';
+import { combatMotion, playerHurt } from './impact';
 import { createKeneji } from './keneji';
 import { createSpecialPlayerEffects } from './special';
 
@@ -80,16 +82,16 @@ export function createPlayerView(player: PlayerEntity): EntityView {
   const stance = new Group();
   const keneji = createKeneji();
   const trail = new Group();
+  const hammerArc = createHammerArc();
   const special = createSpecialPlayerEffects();
   root.add(stance, trail, special.root);
-  stance.add(keneji.root);
+  stance.add(keneji.root, hammerArc.mesh);
 
   const gold = new MeshBasicMaterial({ color: 0xffe6ae });
   const dashInk = new MeshBasicMaterial({ color: 0x61ffda, transparent: true, opacity: 0.72, depthWrite: false });
   const primaryInk = new MeshBasicMaterial({ color: 0xffd384, transparent: true, depthWrite: false });
   const areaInk = new MeshBasicMaterial({ transparent: true, depthWrite: false });
   const edgeInk = new LineBasicMaterial({ transparent: true, depthWrite: false });
-  const rippleInk = new MeshBasicMaterial({ color: meleeColors['dash-strike'], transparent: true, depthWrite: false });
   const geometries: BufferGeometry[] = [];
 
   function ring(parent: Group, radius: number, thickness: number, material: MeshBasicMaterial) {
@@ -138,8 +140,6 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     meleeMarker.add(mesh);
   }
   border.position.y += 0.003;
-  const ripple = ring(meleeMarker, 1, 0.12, rippleInk);
-  ripple.position.y = 0.047;
   const head = new Vector3();
 
   return {
@@ -148,8 +148,11 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const dashing = player.damageTakenMultiplier === 0;
       const flying = player.specialFlight !== null;
       const staggered = state.tick < player.staggerUntilTick;
+      const still = combatMotion?.matches ?? false;
+      keneji.setHurt(playerHurt(player, state.timeSeconds)?.fade ?? 0);
       special.update(player, state);
-      dashRing.visible = trail.visible = dashing;
+      dashRing.visible = dashing;
+      trail.visible = dashing && !still;
       const dashYaw = Math.atan2(player.dash.direction.x, player.dash.direction.z) - player.facing;
       trail.rotation.y = dashYaw;
       const hasHammer = player.hammerState === 'held';
@@ -159,6 +162,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       const melee = hasHammer ? player.melee : null;
       stance.rotation.y = melee ? melee.facing - player.facing : dashing ? dashYaw : 0;
       meleeMarker.visible = melee !== null;
+      hammerArc.mesh.visible = false;
       let pose: Pose = dashing || flying ? dash : ready;
       const moving = player.movement.x !== 0 || player.movement.z !== 0;
       const stride = dashing || flying ? 0.85 : moving && !melee && !staggered
@@ -185,16 +189,13 @@ export function createPlayerView(player: PlayerEntity): EntityView {
         const color = meleeColors[melee.kind];
         areaInk.color.setHex(color);
         edgeInk.color.setHex(color);
-        areaInk.opacity = active ? 0.42 : elapsed < impactTick ? 0.13 : 0.34 * decay;
-        edgeInk.opacity = active ? 0.98 : elapsed < impactTick ? 0.5 : 0.83 * decay + 0.12;
-        ripple.visible = false;
-        if (melee.kind === 'dash-strike' && area.shape === 'circle' && elapsed >= impactTick) {
-          const progress = (elapsed - impactTick) / (durationTicks - 1 - impactTick);
-          const radius = area.radius * (0.23 + 0.77 * ease(progress));
-          ripple.visible = true;
-          ripple.position.set(area.center.x, 0.047, area.center.z);
-          ripple.scale.set(radius, radius, 1);
-          rippleInk.opacity = 0.86 * (1 - progress);
+        areaInk.opacity = active ? 0.22 : elapsed < impactTick ? 0.08 : 0.15 * decay;
+        edgeInk.opacity = active ? 0.86 : elapsed < impactTick ? 0.48 : 0.68 * decay + 0.1;
+        const swingStart = Math.floor(impactTick * 0.57);
+        const vertical = melee.kind === 3 || melee.kind === 'dash-strike';
+        if (!still && elapsed > swingStart && elapsed <= lastSampleTick + 1) {
+          hammerArc.draw(color, vertical, elapsed, Math.min(elapsed - swingStart, vertical ? 4 : 3.5),
+            (tick) => attackPose(melee, tick));
         }
       }
       head.set(pose[0], pose[1] + (melee || dashing || flying ? 0 : stride * 0.036), pose[2]);
@@ -202,6 +203,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
     },
     dispose() {
       keneji.dispose();
+      hammerArc.dispose();
       special.dispose();
       for (const geometry of geometries) geometry.dispose();
       for (const { fill, border } of shapes.values()) {
@@ -210,7 +212,7 @@ export function createPlayerView(player: PlayerEntity): EntityView {
       }
       emptyFill.dispose();
       emptyBorder.dispose();
-      for (const material of [gold, dashInk, primaryInk, areaInk, edgeInk, rippleInk]) material.dispose();
+      for (const material of [gold, dashInk, primaryInk, areaInk, edgeInk]) material.dispose();
     },
   };
 }

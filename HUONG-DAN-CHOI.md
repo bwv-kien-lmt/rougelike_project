@@ -21,11 +21,12 @@ Bảng **Chế độ** bên phải trang có liên kết tới cả bốn chế 
 - Nhấn `Space` để lướt theo hướng di chuyển. Khi đứng yên, Keneji lướt theo hướng nhìn. Vòng và vệt xanh ngọc báo đang lướt.
 - HUD **Dash** có thanh hồi và thời gian cho từng lượt. Bạn bắt đầu với 2 lượt và có thể lướt cách nhau 0,5 giây. Mỗi lượt hồi sau 1,5 giây riêng. Nếu lướt ở giây 0 và 0,5 thì lượt đầu hồi ở giây 1,5, lượt sau ở giây 2.
 - Chạm nhanh chuột trái khi cầm búa để đánh. Giữ đủ 180 ms để xoay búa và chuẩn bị lao theo búa, xem phần bên dưới.
-- Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** trong bảng đưa camera về góc nhìn thử ban đầu.
+- HUD dưới sân hiện **Máu Keneji**, số lượt **Dash**, năng lượng **Mjölnir** và **Báo đòn**. Khi bị thương, giáp Keneji sáng đỏ và ô máu hiện lượng HP vừa mất. Ô báo đòn hiện vàng khi quái chuẩn bị và đỏ khi quái khóa hướng hoặc tấn công. Hãy xem vệt trên sân để biết hướng né.
+- Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** đưa camera về góc nhìn toàn sân mặc định. Bật **Giảm chuyển động** trong hệ điều hành để bớt vệt búa, vệt lướt và bụi.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Trong lúc tạm dừng, đồng hồ hồi Dash đứng yên. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**. Nhả rồi bấm lại các nút đang giữ.
 - Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để khôi phục cả ba, đưa Keneji về giữa sân, nạp đủ 2 lượt Dash và 70 năng lượng.
 
-Đích trúng đòn sẽ nháy sáng và mất máu. Dấu vàng xoay báo choáng. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
+Tia cam và bụi báo đòn bổ trúng. Tia và vòng tím tại đích báo Dash Strike trúng. Các dấu vàng trên đầu báo choáng. Viền xanh quanh chân báo nhiễm điện. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
 
 ## Combo và Dash Strike
 
@@ -67,31 +68,31 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 **Năng lượng.** Thanh dưới chữ Mjölnir hiển thị 70/70. Mỗi cú lao trừ 35, nên bạn lao được hai lần rồi về 0. Dưới 35, thả chuột không lao và không mất điểm. Hủy bằng `Space` hoặc bị ngắt trước khi lao cũng không mất điểm. Đánh thường, Dash, Dash Strike, ném và thu vẫn dùng được khi hết năng lượng. Năng lượng không tự hồi trong phòng, hồi đầy khi sang phòng mới. Cả ba đợt quái của 1B là một phòng. Trên sân tập, nhấn `R` để nạp lại.
 
-Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Quái trong các vùng này đều nhiễm điện 2 giây, có vòng cam nhấp nháy quanh chân. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
+Ngắm sao cho quái nằm giữa đường lao hoặc giữa vùng đáp để gây đủ sát thương và choáng 1 giây. Rìa hai bên và vành ngoài chỉ gây nửa sát thương. Tia điện tỏa ra từ điểm đáp, và mục tiêu trúng hiện tia xanh cùng viền nhiễm điện quanh chân. Mỗi nhịp trừ máu trong 2 giây sau đó có một tia xanh riêng, kể cả khi số HP làm tròn chưa đổi. Một mục tiêu trúng nhiều vùng chỉ chịu đòn trực tiếp theo vùng mạnh nhất.
 
-Thử trên sân: đặt lại sân, giữ chuột trái, ngắm thẳng vào giữa hai đích gần rồi thả. Hai đích mất máu, hiện dấu choáng và vòng cam. Lao thêm lần nữa để thấy năng lượng về 0, rồi giữ và thả lần thứ ba để thấy Keneji không lao.
+Thử trên sân. Đặt lại sân, giữ chuột trái, ngắm thẳng vào giữa hai đích gần rồi thả. Hai đích mất máu, hiện dấu choáng và viền xanh. Lao thêm lần nữa để thấy năng lượng về 0, rồi giữ và thả lần thứ ba để thấy Keneji không lao.
 
 **Thử với Húc Giáp.** Mở `?encounter=charger` và chọn **Bắt đầu**.
 
-1. Đứng ở một bên rào gỗ để quái đi vòng tới. Giữ chuột trái, ngắm vào giữa quái rồi thả. Quái mất 40 HP, hiện sao choáng 1 giây và vòng cam. Nếu quái chỉ nằm ở rìa hoặc vành ngoài, nó mất 20 HP và không choáng.
+1. Đứng ở một bên rào gỗ để quái đi vòng tới. Giữ chuột trái, ngắm vào giữa quái rồi thả. Quái mất 40 HP, hiện sao choáng 1 giây và viền xanh. Nếu quái chỉ nằm ở rìa hoặc vành ngoài, nó mất 20 HP và không choáng.
 2. Lao trúng lúc quái đang húc vẫn trừ máu nhưng không làm nó choáng, giống Dash Strike.
 3. Đứng yên hoặc giữ chuột trái khi vệt húc chuyển đỏ. Cú húc trừ 20 HP, Keneji khựng và lần giữ bị hủy, năng lượng giữ nguyên. Thử lại nhưng thả chuột để lao ngay khi quái phóng tới. Nếu trúng, Keneji chỉ mất 6 HP và vẫn tới đích. Lướt né đúng lúc thì không mất máu.
 4. Sau hai cú lao năng lượng về 0 và không tự hồi trong trận. Nhấn `R` để nạp lại. Cú lao bị rào và tường chặn như khi đi bộ nên có thể đáp trước điểm ngắm.
 
 ## Trận thử Gai Nhãn
 
-1. Mở trận Gai Nhãn bằng liên kết bên dưới hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** bên phải hiện HP hai bên và trạng thái của quái. [Mở trận Gai Nhãn](http://localhost:5173/?encounter=shooter)
+1. Mở trận Gai Nhãn bằng liên kết bên dưới hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** bên phải hiện HP và trạng thái của quái. [Mở trận Gai Nhãn](http://localhost:5173/?encounter=shooter)
 2. Quan sát mắt sáng, ba gai lưng bật lên và vệt vàng bám theo Keneji. Khi vệt chuyển đỏ, Gai Nhãn đã khóa hướng và bắn ba viên cách nhau 0,2 giây theo cùng hướng. Dùng `WASD` đi ngang hoặc `Space` để lướt qua đường đạn. Đợi cả ba viên bay qua rồi mới quay lại. Mỗi viên gây 6 sát thương nhẹ, không làm Keneji khựng. Lướt xuyên viên đạn thì không mất máu và viên đó không trúng lại sau khi lướt xong.
 3. Núp sau khối bê tông. Tường cứng chặn đạn, cản cả đi bộ lẫn Dash. Khi bạn khuất sau tường, Gai Nhãn đi vòng sang bên để tìm góc bắn.
 4. Áp sát trong 2,4 giây hồi thế sau viên thứ ba. Chạm trái để đánh combo. Dash Strike gây choáng 0,5 giây và hủy lần ngắm đang chuẩn bị. Nếu quái bị choáng giữa loạt, các viên chưa bắn bị hủy, đạn đã bắn vẫn bay tiếp. Khi bạn đứng gần, Gai Nhãn lùi tối đa 1,2 giây rồi ngắm bắn tại chỗ.
 5. Bấm phải để ném Mjölnir xuyên qua Gai Nhãn. Lượt đi trừ 28 HP, lượt về trừ 14 HP. Lần đầu chạm bãi điện, Gai Nhãn bị choáng 0,35 giây và hủy lần ngắm. Giảm tốc kết thúc lần đầu nó rời bãi hoặc khi bãi tắt.
-6. Giữ chuột trái, ngắm vào giữa Gai Nhãn rồi thả để lao theo búa. Vùng mạnh trừ 40 HP, choáng 1 giây và hủy lần ngắm. Rìa và vành ngoài trừ 20 HP. Sau đó quái nhiễm điện 2 lần, có vòng cam quanh chân. Nếu đạn trúng Keneji khi đang lao, mỗi viên chỉ trừ 1,8 HP và Keneji vẫn tới đích. Trận là một phòng nên năng lượng không tự hồi, `R` nạp lại.
+6. Giữ chuột trái, ngắm vào giữa Gai Nhãn rồi thả để lao theo búa. Vùng mạnh trừ 40 HP, choáng 1 giây và hủy lần ngắm. Rìa và vành ngoài trừ 20 HP. Sau đó quái nhiễm điện và hiện viền xanh quanh chân trong hai nhịp trừ máu. Nếu đạn trúng Keneji khi đang lao, mỗi viên chỉ trừ 1,8 HP và Keneji vẫn tới đích. Trận là một phòng nên năng lượng không tự hồi, `R` nạp lại.
 
 Trận kết thúc khi Keneji gục hoặc Gai Nhãn gục và các viên đạn đã bắn bay hết. `Esc` tạm dừng. `R` hoặc **Đặt lại sân** hồi máu hai bên, dọn đạn, dọn bãi, đưa búa về tay và quay về màn **Bắt đầu**. Địa chỉ gốc mở lại sân tập.
 
 ## Võ đài 1B · Ba đợt quái
 
-Mở `?encounter=arena`. Mỗi đợt mở bằng màn giới thiệu. Đọc gợi ý rồi chọn **Bắt đầu đợt** hoặc nhấn `Esc`. Bảng **Võ đài 1B** bên phải hiện số đợt, HP của Keneji và HP, trạng thái từng quái.
+Mở `?encounter=arena`. Mỗi đợt mở bằng màn giới thiệu. Đọc gợi ý rồi chọn **Bắt đầu đợt** hoặc nhấn `Esc`. Bảng **Võ đài 1B** bên phải hiện số đợt, HP và trạng thái từng quái. HP Keneji nằm dưới sân.
 
 1. **Húc Giáp.** Khi nó hạ đầu lấy đà, dùng Dash Strike để ngắt. Khi vệt chuyển đỏ, lướt ngang. Nấp sau rào gỗ không cứu được bạn vì nó phá xuyên qua. Đứng giữa rào và tường bê tông rồi né đúng lúc để nó đâm tường và bị choáng.
 2. **Gai Nhãn.** Đợi nó khóa hướng rồi đi ngang. Cả ba viên bay cùng hướng. Đừng quay lại đường đạn ngay sau viên đầu. Nấp sau trụ bê tông bên trái hoặc tận dụng khoảng nghỉ sau viên thứ ba để áp sát.

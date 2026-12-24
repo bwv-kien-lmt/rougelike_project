@@ -6,6 +6,14 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Lượt chơi thử Phase 1 đánh giá tốt cách nối combo với Dash, nhịp chiến đấu, điều khiển và cách quái ngắm. [#21](https://github.com/bwv-kien-lmt/rougelike_project/issues/21) tập trung vào ném và thu Mjölnir bằng chuột phải. Lượt đi gây 28 sát thương, lượt về gây 14. Mỗi chiều chỉ trúng một lần trên từng mục tiêu. Tận dụng bãi điện để ngắt Húc Giáp lúc lấy đà, rồi chuẩn bị né cú húc tiếp theo trong lúc bãi còn tồn tại.
 
+### #26 · Va chạm Mjölnir, camera và HUD chiến đấu
+
+Đòn bổ thứ ba có vệt búa dọc, tia cam và bụi tại điểm trúng. Dash Strike có tia tím và hai vòng đứt đoạn tại chỗ va chạm. Cú lao để lại tia điện tỏa ở điểm đáp và tia xanh trên từng mục tiêu chịu sát thương. Dấu vàng báo choáng. Viền xanh báo nhiễm điện, kèm một nhịp tia cho mỗi lần trừ máu. Khi Keneji bị thương, giáp sáng đỏ và HUD hiện lượng HP vừa mất.
+
+Ở 1366×768, hàng dưới sân gom máu, Dash, năng lượng và báo đòn. Góc mặc định xoay 22°, nghiêng 55° và chừa khoảng trên cho đầu búa. Camera đứng yên khi trúng đòn. Các thanh trượt vẫn dùng để chỉnh góc và thu phóng. Bật **Giảm chuyển động** trong hệ điều hành để ẩn vệt búa, vệt Dash và bụi mới, đồng thời giữ tín hiệu trúng đòn và báo nguy.
+
+Trong sân tập 1A, đi tới gần một đích và chạm trái ba lần để thử đòn bổ. Nhấn Space rồi chạm trái khi HUD báo **Chạm trái để đập** để thử Dash Strike. Đặt lại sân, ngắm đích, giữ rồi thả chuột trái để xem cú đáp và hai nhịp điện. HUD báo đòn ưu tiên tín hiệu khẩn nhất. Các mode có thể truyền thêm cảnh báo qua tham số `extraWarning` của `combatHud.update`. Hiệu ứng dùng vùng va chạm 2D của mô phỏng để đặt điểm trúng, với độ cao theo nhóm mục tiêu. Chưa có số đo hiệu năng trên máy cấu hình thấp.
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
@@ -88,7 +96,7 @@ Giữ trái để xoay búa rồi thả để lao vào Húc Giáp. Vùng mạnh 
 
 ## Chơi thử Gai Nhãn
 
-Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** hiện HP hai bên và trạng thái của quái. Địa chỉ gốc mở sân tập.
+Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `?encounter=shooter` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Gai Nhãn có 60 HP. Bảng **Gai Nhãn** hiện HP và trạng thái của quái. HP Keneji nằm dưới sân. Địa chỉ gốc mở sân tập.
 
 - Vệt vàng bám theo Keneji khi Gai Nhãn ngắm. Khi vệt chuyển đỏ, đi ngang hoặc Dash để rời đường bắn. Ba viên cách nhau 0,2 giây và giữ cùng hướng. Mỗi viên gây 6 sát thương nhẹ, bị tường bê tông chặn và không làm Keneji khựng. Lướt xuyên đạn không mất máu, trúng khi đang lao theo búa chỉ mất 30%.
 - Tận dụng 2,4 giây hồi thế sau viên thứ ba để áp sát. Lần đầu Gai Nhãn chạm bãi điện, choáng hủy lần ngắm đang chuẩn bị và đạn đã bắn vẫn bay tiếp. Giảm tốc kết thúc lần đầu nó ra khỏi bãi hoặc khi bãi tắt. Cú lao chuột trái trúng còn gây nhiễm điện 2 lần.

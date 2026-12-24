@@ -35,6 +35,14 @@
             </div>
           </div>
           <div class="combat-hud">
+            <section class="hud-health" aria-labelledby="hp-heading">
+              <div class="hud-heading">
+                <h2 id="hp-heading">Máu Keneji</h2>
+                <output id="hp-readout" aria-live="off">100/100 HP</output>
+              </div>
+              <progress id="hp-bar" aria-labelledby="hp-heading" max="100" value="100"></progress>
+              <output id="hurt-readout" aria-live="off"></output>
+            </section>
             <section class="hud-dash" aria-labelledby="dash-heading">
               <div class="hud-heading">
                 <h2 id="dash-heading">Dash</h2>
@@ -49,6 +57,10 @@
               </div>
               <progress class="energy-bar" id="energy-bar" aria-labelledby="energy-label" max="70" value="70"></progress>
               <output id="strike-readout" aria-live="off">—</output>
+            </section>
+            <section class="hud-warning" aria-labelledby="warning-heading">
+              <h2 id="warning-heading">Báo đòn</h2>
+              <output id="combat-warning" aria-live="off">Chưa có đòn báo trước</output>
             </section>
           </div>
           <div class="stage-footer">

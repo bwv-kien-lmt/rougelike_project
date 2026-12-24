@@ -94,7 +94,7 @@ export function createKeneji() {
 
   const { box, plate, part, dispose } = createModelParts();
   const suit = new MeshStandardMaterial(suitFinish);
-  const armor = new MeshStandardMaterial({ color: 0xffa94f, roughness: 0.72 });
+  const armor = new MeshStandardMaterial({ color: 0xffa94f, roughness: 0.72, emissive: 0xff3c36, emissiveIntensity: 0 });
   const trim = new MeshStandardMaterial({ color: 0xffdd98, roughness: 0.65 });
   const leather = new MeshStandardMaterial(leatherFinish);
   const steel = new MeshStandardMaterial(steelFinish);
@@ -160,6 +160,9 @@ export function createKeneji() {
 
   return {
     root,
+    setHurt(fade: number) {
+      armor.emissiveIntensity = fade * 0.78;
+    },
     pose(head: Vector3, yaw: number, lean: number, drop: number, stride: number, hasHammer: boolean) {
       torso.position.set(0, 0.68 - drop, drop * 1.2);
       torso.rotation.set(lean, yaw, 0, 'YXZ');
