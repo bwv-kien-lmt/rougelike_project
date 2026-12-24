@@ -1,6 +1,7 @@
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameEntity, GameState, GroundPoint } from '../game/contracts';
 import { createPlayerView } from '../view/player';
+import type { ActiveMelee } from './attacks';
 import type { ArenaModule } from './extension';
 import { mountPlayerInput, primaryHoldSeconds } from './player-input';
 
@@ -20,6 +21,7 @@ export interface PlayerEntity extends GameEntity {
   movement: GroundPoint;
   primaryPressedTick: number | null;
   primaryHeld: boolean;
+  melee: ActiveMelee | null;
   dash: {
     direction: GroundPoint;
     endTick: number | null;
@@ -57,6 +59,7 @@ function createPlayer(state: GameState): PlayerEntity {
     movement: stop,
     primaryPressedTick: null,
     primaryHeld: false,
+    melee: null,
     dash: {
       direction: stop,
       endTick: null,
@@ -98,11 +101,11 @@ function finishDash(player: PlayerEntity, context: GameContext) {
 function startDash(player: PlayerEntity, context: GameContext): boolean {
   const { tick, aim } = context.state;
   const { dash } = player;
-  finishDash(player, context);
-  if (dash.blocked || dash.endTick !== null || tick - dash.lastStartTick < dash.intervalTicks) return false;
+  if (dash.blocked || player.damageTakenMultiplier === 0 || tick - dash.lastStartTick < dash.intervalTicks) return false;
   const slot = dash.readyTicks.findIndex((readyTick) => readyTick <= tick);
   if (slot === -1) return false;
 
+  finishDash(player, context);
   aimPlayer(player, aim);
   dash.direction = player.movement.x !== 0 || player.movement.z !== 0
     ? player.movement

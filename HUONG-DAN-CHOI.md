@@ -7,24 +7,26 @@ Bản hướng dẫn cho Phase 1 trên máy tính. Xem [README](README.md) để
 - Dùng `WASD` để di chuyển Keneji theo màn hình. Rê chuột trên mặt sân để xoay Keneji và di chuyển vòng ngắm xanh. Tọa độ XZ xuất hiện dưới sân.
 - Nhấn `Space` để lướt theo hướng di chuyển. Khi đứng yên, Keneji lướt theo hướng nhìn. Vòng và vệt xanh ngọc báo đang lướt. Dòng **Dash** dưới sân cho biết số lượt còn lại.
 - Bạn bắt đầu với 2 lượt và có thể lướt cách nhau 0,5 giây. Mỗi lượt hồi sau 1,5 giây riêng. Nếu lướt ở giây 0 và 0,5 thì lượt đầu hồi ở giây 1,5, lượt sau ở giây 2.
-- Chạm hoặc giữ chuột trái để thử tín hiệu đầu vào. Vòng vàng sáng lên khi giữ đủ 180 ms. Chuột phải trên sân không mở menu trình duyệt.
+- Chạm nhanh chuột trái để đánh. Vòng vàng sáng lên khi giữ đủ 180 ms báo tín hiệu chuẩn bị. Thả sau khi giữ sẽ kết thúc tín hiệu này. Chuột phải trên sân không mở menu trình duyệt.
 - Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** trong bảng đưa camera về góc nhìn thử ban đầu.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Trong lúc tạm dừng, đồng hồ hồi Dash đứng yên. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**. Nhả rồi bấm lại các nút đang giữ.
 - Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để khôi phục cả ba, đưa Keneji về giữa sân và nạp đủ 2 lượt Dash.
 
-Bạn đã có thể di chuyển và lướt quanh các đích. Phần #3 sẽ bổ sung đánh thường và Dash Strike. Khi đó, hãy đập vào giữa hai đích gần nhau và so sánh với đích đứng xa. Đích trúng đòn sẽ nháy sáng, thanh máu giảm và dấu vàng xoay báo choáng. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
+Đích trúng đòn sẽ nháy sáng và mất máu. Dấu vàng xoay báo choáng. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
 
-## Combo và Dash Strike dự kiến ở phần #3
+## Combo và Dash Strike
 
 | Thao tác | Tác dụng |
 | --- | --- |
 | WASD | Di chuyển theo hướng màn hình. |
 | Rê chuột | Ngắm vào vị trí trên mặt sân. |
-| Chạm chuột trái | Vung búa. Chạm ba lần để đánh trọn combo, lần thứ tư trở lại đòn đầu. |
+| Chạm chuột trái | Đòn 1 quét vùng cam, đòn 2 quét rộng ngược chiều với vùng xanh, đòn 3 đánh thẳng theo vùng đỏ. Chạm lần thứ tư để trở lại đòn đầu. |
 | Space | Lướt né. Miễn sát thương suốt cú lướt. |
-| Chạm chuột trái ngay sau khi lướt | Dash Strike đập búa và làm choáng quái ở gần. Đòn này mạnh bằng đòn đầu combo. Lần bấm sau bắt đầu lại từ đòn 1. |
+| Chạm chuột trái ngay sau khi lướt | Dash Strike đánh trong vòng tím và làm choáng đích 0,5 giây. Đòn này mạnh bằng đòn đầu combo. Lần bấm sau bắt đầu lại từ đòn 1. |
 
-Hãy đánh hai nhát, lướt ngang đến cạnh mục tiêu rồi chạm chuột trái ngay khi dừng. Nếu đã bắt đầu đòn thứ ba, bạn phải vung búa xong mới lướt được.
+Ngắm giữa hai đích đứng cạnh nhau, nhấn `Space` khi đứng yên rồi chạm trái ngay khi dừng. Bắt đầu nhấn trong vòng 0,25 giây kể từ lúc Dash kết thúc. So sánh phản hồi của hai đích gần với đích đứng xa. Hãy nhả nút cũ rồi chạm lại nếu đã nhấn trong lúc lướt.
+
+Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1 hoặc 2. Nếu đã bắt đầu đòn 3, đợi vùng đỏ tắt rồi nhấn lại. Nhấn quá sớm ở đòn 3 giữ nguyên số lượt Dash. Chạm từng lần theo nhịp vùng sáng để đánh trọn combo, vì sân chỉ nhớ tối đa một lần chạm trong lúc đang vung.
 
 Khi có nâng cấp, sức chứa có thể tăng tới 3 lượt và khoảng chờ giữa hai cú có thể ngắn hơn. Thời gian hồi của mỗi lượt vẫn là 1,5 giây.
 

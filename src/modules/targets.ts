@@ -12,6 +12,7 @@ const positions: readonly GroundPoint[] = [
 const maxHp = 100;
 const respawnSeconds = 2;
 const interruptSeconds = 0.32;
+const contactTolerance = 1e-9; // Metres, to absorb rounding at the boundary.
 
 function overlaps(area: HitArea, target: Readonly<PracticeTarget>) {
   let closest: GroundPoint;
@@ -27,7 +28,7 @@ function overlaps(area: HitArea, target: Readonly<PracticeTarget>) {
   }
   const dx = target.position.x - closest.x;
   const dz = target.position.z - closest.z;
-  const reach = area.radius + target.radius;
+  const reach = area.radius + target.radius + contactTolerance;
   return dx * dx + dz * dz <= reach * reach;
 }
 
