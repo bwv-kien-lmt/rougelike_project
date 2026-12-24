@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#10151b">
+    <title>Keneji · Sân tập</title>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="wordmark">
+          <span class="wordmark-icon" aria-hidden="true"></span>
+          <div>
+            <h1>Keneji</h1>
+            <p>Sân tập</p>
+          </div>
+        </div>
+        <p class="status" id="status" role="status">Đang mở sân</p>
+      </header>
+
+      <div class="layout">
+        <section class="stage" aria-label="Sân tập 3D">
+          <div class="viewport" id="viewport">
+            <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
+            <div class="overlay" id="pause-overlay" hidden>
+              <h2 id="overlay-title">Sân đang tạm dừng</h2>
+              <p id="overlay-detail">Chọn tiếp tục để quay lại sân.</p>
+              <button class="primary-button" id="resume" type="button">Tiếp tục</button>
+            </div>
+          </div>
+          <div class="stage-footer">
+            <span class="aim-caption"><i aria-hidden="true"></i>Điểm ngắm <output id="aim-readout" aria-live="off">—</output></span>
+            <span id="ground-size"></span>
+          </div>
+        </section>
+
+        <aside class="panel" aria-labelledby="camera-heading">
+          <div class="panel-heading">
+            <h2 id="camera-heading">Camera</h2>
+            <button class="text-button" id="camera-reset" type="button">Đặt lại</button>
+          </div>
+          <div class="camera-sliders" id="camera-sliders"></div>
+          <div class="actions">
+            <button class="action-button" id="pause" type="button"><span id="pause-label">Tạm dừng</span><kbd>Esc</kbd></button>
+            <button class="action-button" id="reset" type="button">Đặt lại sân <kbd>R</kbd></button>
+          </div>
+          <p class="hint">Rê chuột trên mặt sân để đổi điểm ngắm.</p>
+        </aside>
+      </div>
+    </main>
+  </body>
+</html>

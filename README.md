@@ -4,14 +4,14 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## Phase 1 · Bản thử chiến đấu
 
-**0/10 phần đã merge.** Mốc 1A là sân tập điều khiển. Mốc 1B là ba đợt chiến đấu. Bản chơi đầu tiên đang được chuẩn bị.
+**1/10 phần đã tích hợp.** Sân 3D, camera và điểm ngắm đã có. Mốc 1A bổ sung điều khiển, đích tập và đòn đánh trước khi chuyển sang trận chiến ba đợt của mốc 1B.
 
 | Issue | Phần việc | Phụ trách | Tiến độ |
 | --- | --- | --- | --- |
-| [#1](https://github.com/bwv-kien-lmt/rougelike_project/issues/1) | Khởi tạo sân 3D và giao diện chung cho các module | Sol A | Sẵn sàng |
-| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Chờ #1 |
+| [#1](https://github.com/bwv-kien-lmt/rougelike_project/issues/1) | Khởi tạo sân 3D và giao diện chung cho các module | Sol A | Hoàn thành |
+| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Sẵn sàng |
 | [#3](https://github.com/bwv-kien-lmt/rougelike_project/issues/3) | Combo ba đòn và Dash Strike | Sol C | Chờ #2 |
-| [#4](https://github.com/bwv-kien-lmt/rougelike_project/issues/4) | Đích tập và xử lý sát thương, choáng | Sol D | Chờ #1 |
+| [#4](https://github.com/bwv-kien-lmt/rougelike_project/issues/4) | Đích tập và xử lý sát thương, choáng | Sol D | Sẵn sàng |
 | [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Chờ #2, #3, #4 |
 | [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Chờ #5 |
 | [#7](https://github.com/bwv-kien-lmt/rougelike_project/issues/7) | Lao theo búa, trường điện và phản ứng khi trúng đòn | Sol B | Chờ #6 |
@@ -21,6 +21,41 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## Nhật ký bàn giao
 
-- 24/12/2026 • Đã lập kế hoạch, tạo 10 issue và chia đều cho 5 GPT-Sol. Chưa có mã game trên main.
+- 24/12/2026 · Phần #1 đưa sân tập và hợp đồng module vào Phase 1. #2 và #4 có thể triển khai song song từ nền này.
 
 Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và giới hạn còn lại. Tổng kết sân tập sau #5 và Phase 1 sau #10. GPT-6.3-Astra review trước khi điều phối merge.
+
+## Chạy sân tập
+
+Cần Node.js 20.19 trở lên trong dòng 20, hoặc Node.js 22.12 trở lên, và trình duyệt máy tính hỗ trợ WebGL 2. Chạy tại thư mục repo.
+
+```sh
+npm ci
+npm run dev
+```
+
+Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với PowerShell có thể dùng `npm.cmd` thay cho `npm`. TypeScript, Vite và Three.js dùng phiên bản khóa trong `package-lock.json`. Sân được dựng từ hình học trong mã nguồn, nên trang chạy không cần tải tài nguyên hình ảnh hay âm thanh bên ngoài.
+
+- Rê chuột trên mặt sân để di chuyển vòng ngắm xanh và đọc tọa độ XZ. Khi con trỏ ra ngoài mặt sân, vòng ngắm ẩn đi.
+- Dùng thanh **Xoay**, **Độ nghiêng**, **Thu phóng** để đổi góc nhìn. Nút **Đặt lại** trong mục Camera khôi phục góc thử ban đầu. Góc và phép chiếu trực giao hiện tại dùng để thử bố cục trong lúc chờ ảnh tham khảo.
+- Nhấn `Esc` để tạm dừng hoặc tiếp tục. Đổi tab hay chuyển sang cửa sổ khác sẽ dừng mô phỏng và hủy đầu vào đang giữ. Khi quay lại, nhấn **Tiếp tục** hoặc `Esc`.
+- Nhấn `R` hoặc **Đặt lại sân** để đặt lại mô phỏng. Camera có nút đặt lại riêng.
+
+Để dựng và mở bản production cục bộ, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Phần #1 chỉ có sân, camera và ngắm. Điều khiển nhân vật và Dash thuộc #2, đòn đánh thuộc #3, còn đích tập, sát thương và choáng thuộc #4.
+
+## Tích hợp module
+
+[Cấu hình chung](src/game/config.ts) khai báo nửa chiều rộng, nửa chiều sâu, điểm xuất phát, bước mô phỏng và thông số camera. Độ dài tính bằng mét, thời gian tính bằng giây, `facing` dùng radian quay quanh Y, góc 0 hướng `+Z`. Thực thể và vùng đánh nằm trên XZ tại `Y = 0`. [Kiểu dữ liệu chung](src/game/contracts.ts) độc lập với Three.js.
+
+- [Vòng mô phỏng](src/game/simulation.ts) bước cố định 60 Hz. Mỗi bước xử lý lô lệnh đang chờ, chạy `step(dt)`, rồi chuyển sự kiện tới các module. Thứ tự trong từng lượt là người chơi, đòn đánh, đích tập. Lệnh phát trong một lượt được xử lý ở bước kế tiếp. Sự kiện phát từ `event()` cũng đợi lượt chuyển tiếp kế tiếp. Mất tiêu điểm xóa lệnh đang chờ và phát `input-cancelled` ngay. Khi đặt lại, runtime hủy đầu vào, xóa thực thể và đồng hồ rồi gọi `reset()` của mỗi module.
+- **#2 · Người chơi và đầu vào.** Điền `simulation`, `mountInput` và `views.player` trong [điểm gắn người chơi](src/modules/player.ts). `mountInput` nhận canvas, `getAim()`, `isPaused()`, `dispatch()` và `screenToWorldDirection(right, down)`. Trục màn hình dương hướng sang phải và xuống dưới. `move.direction` là hướng trên XZ, module điều khiển chuẩn hóa đường chéo khi cần. `primary` chuyển hai cạnh `pressed` và `released` với điểm ngắm tại thời điểm tương ứng. Module giữ phím, xác định chạm/giữ, xử lý `input-cancelled`, quản lý Dash và phát `dash-started`/`dash-ended` với ID người chơi.
+- **#4 · Đích tập và xử lý trúng.** Điền `simulation` và `views.target` trong [điểm gắn đích tập](src/modules/targets.ts). Khởi tạo đích trong `reset()` và lưu dưới ID duy nhất trong `state.entities`. Lệnh `attack` mang nguồn, mã đòn, vùng tròn hoặc capsule, sát thương, loại tác động và thời gian choáng tùy chọn. Dùng cùng mã cho mọi lần lấy mẫu của một lần ra đòn để khử trùng theo cặp mã đòn–ID đích. Đòn đánh gửi `attack-ended` sau mẫu cuối để giải phóng dữ liệu khử trùng. #4 sở hữu kiểm tra vùng, máu, choáng, hồi phục và phát `hit` hoặc `entity-defeated`.
+- **#3 · Đòn đánh.** [Điểm gắn đòn đánh](src/modules/attacks.ts) nhận lệnh và sự kiện từ #2, gửi `attack` và `attack-ended` cho #4. Mỗi lần ra đòn dùng một mã riêng.
+- **Hiển thị thực thể.** [Bộ gắn view](src/view/entities.ts) nhận factory theo `EntityKind`. View trả `root` dạng `Object3D`, có thể triển khai `update()` và `dispose()`. Runtime tự đồng bộ vị trí, hướng và vòng đời theo `state.entities`. Đặt hiệu ứng, độ cao và các mesh con dưới `root`. Module giữ trạng thái riêng theo ID khi cần thêm dữ liệu ngoài kiểu `GameEntity` chung.
+
+## Tài liệu thiết kế
+
+- [Kế hoạch roguelite web](KE-HOACH-ROGUELITE-WEB.md)
+- [Đặc tả chiến đấu Keneji Phase 1](PHASE-01-KENEJI.md)
+- [Phân công Phase 1](PHASE-01-PARTS.md)
+- [Hướng dẫn chơi](HUONG-DAN-CHOI.md)

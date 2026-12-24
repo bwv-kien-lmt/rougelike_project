@@ -1,0 +1,61 @@
+export type GroundPoint = Readonly<{ x: number; z: number }>;
+export type EntityId = string;
+export type EntityKind = 'player' | 'target' | 'obstacle' | 'projectile' | 'effect';
+
+export interface GameEntity {
+  readonly id: EntityId;
+  readonly kind: EntityKind;
+  position: GroundPoint;
+  radius: number;
+  facing: number;
+}
+
+export interface GameState {
+  readonly entities: Map<EntityId, GameEntity>;
+  readonly paused: boolean;
+  readonly aim: GroundPoint | null;
+  readonly tick: number;
+  readonly timeSeconds: number;
+}
+
+export type HitArea =
+  | { shape: 'circle'; center: GroundPoint; radius: number }
+  | { shape: 'capsule'; from: GroundPoint; to: GroundPoint; radius: number };
+
+export interface Attack {
+  readonly id: string;
+  readonly sourceId: EntityId;
+  readonly area: HitArea;
+  readonly damage: number;
+  readonly impact: 'light' | 'heavy';
+  readonly stunSeconds?: number;
+}
+
+export type GameCommand =
+  | { type: 'move'; direction: GroundPoint }
+  | { type: 'dash' }
+  | { type: 'primary'; phase: 'pressed' | 'released'; aim: GroundPoint | null }
+  | { type: 'secondary'; aim: GroundPoint | null }
+  | { type: 'attack'; attack: Attack }
+  | { type: 'attack-ended'; attackId: string };
+
+export type GameEvent =
+  | { type: 'input-cancelled' }
+  | { type: 'dash-started'; entityId: EntityId }
+  | { type: 'dash-ended'; entityId: EntityId }
+  | { type: 'hit'; attackId: string; sourceId: EntityId; targetId: EntityId; damage: number;
+      impact: Attack['impact']; stunSeconds: number }
+  | { type: 'entity-defeated'; entityId: EntityId };
+
+export interface GameContext {
+  readonly state: GameState;
+  dispatch(command: GameCommand): void;
+  emit(event: GameEvent): void;
+}
+
+export interface GameModule {
+  reset?(context: GameContext): void;
+  command?(command: GameCommand, context: GameContext): void;
+  step?(dt: number, context: GameContext): void;
+  event?(event: GameEvent, context: GameContext): void;
+}
