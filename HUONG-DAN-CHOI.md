@@ -10,11 +10,11 @@ Bản hướng dẫn cho Phase 1 trên máy tính. Xem [README](README.md) để
 - Chạm hoặc giữ chuột trái để thử tín hiệu đầu vào. Vòng vàng sáng lên khi giữ đủ 180 ms. Chuột phải trên sân không mở menu trình duyệt.
 - Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** trong bảng đưa camera về góc nhìn thử ban đầu.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Trong lúc tạm dừng, đồng hồ hồi Dash đứng yên. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**. Nhả rồi bấm lại các nút đang giữ.
-- Nhấn `R` hoặc **Đặt lại sân** để đưa Keneji về giữa sân và nạp đủ 2 lượt Dash.
+- Hai đích đứng cạnh nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để khôi phục cả ba, đưa Keneji về giữa sân và nạp đủ 2 lượt Dash.
 
-Sân của phần #2 có điều khiển và Dash. Các cơ chế đánh, nhận sát thương và nâng cấp trong những mục dưới đây cần các phần tiếp theo.
+Bạn đã có thể di chuyển và lướt quanh các đích. Phần #3 sẽ bổ sung đánh thường và Dash Strike. Khi đó, hãy đập vào giữa hai đích gần nhau và so sánh với đích đứng xa. Đích trúng đòn sẽ nháy sáng, thanh máu giảm và dấu vàng xoay báo choáng. Đích cạn máu hồi đầy sau 2 giây khi sân đang chạy.
 
-## Làm quen trong sân tập
+## Combo và Dash Strike dự kiến ở phần #3
 
 | Thao tác | Tác dụng |
 | --- | --- |
