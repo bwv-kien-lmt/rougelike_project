@@ -34,6 +34,14 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 
 Đích tập đứng yên. Phế tích chỉ xuất hiện ngoài phần mặt sân di chuyển. Sân 1A dùng cấu hình Dash ban đầu. Hệ thống hỗ trợ tăng sức chứa lên 3 lượt hoặc rút ngắn khoảng cách giữa hai cú, với thời gian hồi của từng lượt vẫn là 1,5 giây khi có nâng cấp.
 
+## Trận thử Húc Giáp
+
+1. Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=charger` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji bắt đầu với 100 HP và Húc Giáp có 120 HP. [Mở trận Húc Giáp](http://localhost:5173/?encounter=charger)
+2. Đứng gần giữa sân để nhìn thấy vệt vàng xoay theo bạn. Khi vệt chuyển đỏ, hướng đã khóa. Dùng `WASD` hoặc `Space` để né sang bên. Nếu rào gỗ và tường bê tông nằm trên đường húc, rào sẽ biến mất và quái sẽ choáng 1,2 giây ở tường. Nếu nó lao hụt và đi hết tầm, hãy phản công lúc nó hồi thế.
+3. Để ngắt cú húc, lướt vào tầm rồi chạm trái ngay khi dừng, lúc quái còn lấy đà. Dash Strike vẫn trừ máu sau khi quái bắt đầu lao. Dùng Dash để tránh mất máu nếu sắp bị húc trúng.
+
+Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. Nhấn `Esc` để tạm dừng, hoặc `R` để dựng lại rào và hồi máu hai bên. Trận này dùng bộ chiêu 1A và có một Húc Giáp. Địa chỉ gốc mở lại sân tập.
+
 ## Mjölnir trong trận chiến · Dự kiến cho 1B
 
 Các thao tác dưới đây thuộc thiết kế 1B và chưa có trong sân tập 1A.

@@ -14,7 +14,7 @@
           <span class="wordmark-icon" aria-hidden="true"></span>
           <div>
             <h1>Keneji</h1>
-            <p>Sân tập · Phase 1A</p>
+            <p id="arena-mode">Sân tập · Phase 1A</p>
           </div>
         </div>
         <p class="status" id="status" role="status">Đang mở sân</p>
@@ -58,9 +58,14 @@
               <dt>Chạm trái</dt><dd>Đánh combo</dd>
               <dt><kbd>Space</kbd></dt><dd>Lướt · Hủy đòn 1–2</dd>
             </dl>
-            <div class="tip">
+            <div class="tip" id="training-tip">
               <h3>Thử Dash Strike</h3>
               <p>Từ vị trí đầu, ngắm giữa hai đích đứng cạnh nhau. Nhấn <kbd>Space</kbd> khi đứng yên, rồi chạm trái ngay khi dừng.</p>
+            </div>
+            <div class="tip" id="charger-tip" hidden>
+              <h3>Húc Giáp</h3>
+              <p>Vệt vàng còn xoay. Khi vệt chuyển đỏ, né sang bên để dụ quái lao vào tường.</p>
+              <output id="charger-readout" aria-live="off"></output>
             </div>
           </section>
           <section class="camera-panel" aria-labelledby="camera-heading">

@@ -1,6 +1,6 @@
 export type GroundPoint = Readonly<{ x: number; z: number }>;
 export type EntityId = string;
-export type EntityKind = 'player' | 'target' | 'obstacle' | 'projectile' | 'effect';
+export type EntityKind = 'player' | 'target' | 'charger' | 'obstacle' | 'projectile' | 'effect';
 
 export interface GameEntity {
   readonly id: EntityId;
@@ -10,6 +10,7 @@ export interface GameEntity {
   facing: number;
   // Damage receivers use 1 when the entity has no modifier.
   readonly damageTakenMultiplier?: number;
+  slowUntil?: number;
 }
 
 export interface GameState {

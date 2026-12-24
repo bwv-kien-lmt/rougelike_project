@@ -194,6 +194,7 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .tip { padding: 8px 10px; border-left: 2px solid #b79ac6; background: #282632; }
 .tip h3 { margin: 0 0 4px; color: #e7c9f4; font-size: 0.8rem; }
 .tip p { margin: 0; color: #e0d9e5; font-size: 0.77rem; line-height: 1.5; }
+.tip output { display: block; margin-top: 6px; color: #e7c9f4; font-size: 0.77rem; }
 .camera-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .text-button {
   padding: 0;

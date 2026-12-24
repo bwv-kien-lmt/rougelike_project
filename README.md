@@ -15,7 +15,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 | [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Hoàn thành |
 | [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Sẵn sàng |
 | [#7](https://github.com/bwv-kien-lmt/rougelike_project/issues/7) | Lao theo búa, trường điện và phản ứng khi trúng đòn | Sol B | Chờ #6 |
-| [#8](https://github.com/bwv-kien-lmt/rougelike_project/issues/8) | Húc Giáp, tường cứng và vật cản yếu | Sol D | Sẵn sàng |
+| [#8](https://github.com/bwv-kien-lmt/rougelike_project/issues/8) | Húc Giáp, tường cứng và vật cản yếu | Sol D | Có trận thử riêng |
 | [#9](https://github.com/bwv-kien-lmt/rougelike_project/issues/9) | Gai Nhãn và loạt ba viên đạn nhẹ | Sol E | Sẵn sàng |
 | [#10](https://github.com/bwv-kien-lmt/rougelike_project/issues/10) | Tích hợp ba đợt chiến đấu và bàn giao Phase 1 | Sol A | Chờ #7, #8, #9 |
 
@@ -26,6 +26,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 - Phần #2 đưa hình mẫu Keneji, điều khiển và Dash vào sân. Đầu vào chuột và sự kiện Dash của phần này được #3 dùng để ra đòn.
 - Phần #3 nối điều khiển từ #2 với xử lý trúng đích của #4, gồm cả tiếp xúc đúng biên vùng đánh. Ba đòn và Dash Strike có dấu vùng tác động riêng trên sân. Mô hình Keneji, búa và hoạt ảnh hoàn chỉnh thuộc #5. Lượt triển khai #3 chưa chạy kiểm thử hoặc chơi thử trong trình duyệt.
 - Phần #5 hoàn thiện sân tập 1A với Keneji bọc giáp, đầu búa phát sáng, phế tích quanh mép sân và các đích có dấu trúng, dấu choáng và thanh máu. Bản bàn giao ghi cách tái hiện Dash Strike và hủy đòn. Chưa có số đo hiệu năng hoặc phản hồi chơi thử của chủ dự án. [PR #15](https://github.com/bwv-kien-lmt/rougelike_project/pull/15)
+- Phần #8 dùng nền #5 để mở trận thử một Húc Giáp với rào gỗ và tường bê tông. Trận này dùng combo và Dash Strike từ 1A. Việc ghép Gai Nhãn và ba đợt giao cho #9 và #10. Lượt triển khai #8 chưa có kết quả review độc lập hoặc chơi thử.
 
 Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và giới hạn còn lại. Phần #10 sẽ tổng kết 1B và Phase 1. GPT-6.3-Astra review trước khi điều phối merge.
 
@@ -54,6 +55,12 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 Để mở bản đóng gói trên máy, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) để thử camera và đặt lại các đích tập.
 
 **Giới hạn 1A.** Đích tập đứng yên. Phế tích nằm ngoài rìa sân và chỉ là cảnh nền. Sân chưa có nguồn sát thương lên Keneji để thử miễn sát thương hoặc bị ngắt chiêu. Ném, thu và lao theo búa, quái và vật cản có va chạm thuộc 1B. Sân dùng cấu hình hai lượt Dash ban đầu và chưa có giao diện nâng cấp.
+
+## Chơi thử Húc Giáp
+
+Mở trận Húc Giáp bằng liên kết bên dưới hoặc thêm `?encounter=charger` vào địa chỉ Vite, rồi chọn **Bắt đầu**. Keneji có 100 HP, Húc Giáp có 120 HP và cú húc gây 20 sát thương nặng. Khi hướng húc chuyển từ vàng sang đỏ, né ngang để rào gỗ và tường bê tông nằm trên đường lao. Húc Giáp phá xuyên rào, dừng và choáng 1,2 giây khi chạm bê tông. Dash Strike có thể ngắt lúc lấy đà hoặc khóa hướng. Khi quái đang lao, Dash Strike vẫn gây sát thương và quái tiếp tục lao nếu còn máu. [Mở trận Húc Giáp](http://localhost:5173/?encounter=charger)
+
+`Esc` tạm dừng hoặc tiếp tục. `R` hoặc **Đặt lại sân** khôi phục Keneji, Húc Giáp và rào gỗ. Trận riêng có một quái và dùng bộ chiêu 1A. Địa chỉ gốc mở sân tập.
 
 ## Tích hợp module
 
