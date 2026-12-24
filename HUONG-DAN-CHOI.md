@@ -34,6 +34,14 @@ Thử nhấn `Space` khi vùng cam hoặc xanh vừa hiện để ngắt đòn 1
 
 Đích tập đứng yên. Phế tích chỉ xuất hiện ngoài phần mặt sân di chuyển. Sân 1A dùng cấu hình Dash ban đầu. Hệ thống hỗ trợ tăng sức chứa lên 3 lượt hoặc rút ngắn khoảng cách giữa hai cú, với thời gian hồi của từng lượt vẫn là 1,5 giây khi có nâng cấp.
 
+## Trận thử Gai Nhãn · Phase 1B
+
+Mở [`/?encounter=shooter`](http://localhost:5173/?encounter=shooter) trên máy chủ Vite. Sân tập 1A vẫn ở đường dẫn gốc `/`.
+
+1. Quan sát mắt sáng, ba gai lưng bật lên và vệt vàng. Khi vệt chuyển đỏ, Gai Nhãn đã khóa hướng. Dùng `WASD` đi ngang hoặc `Space` Dash qua đường đạn. Đợi cả ba viên bay qua trước khi quay lại.
+2. Núp sau khối chắn có vạch vàng. Tường cứng chặn đạn, mỗi viên qua được tường gây 6 sát thương nhẹ khi trúng Keneji ngoài lúc Dash.
+3. Áp sát trong 2,4 giây hồi thế sau viên cuối. Chạm trái để đánh combo hoặc dùng Dash Strike để hủy lần ngắm kế tiếp. Xem HP và trạng thái ở bảng **Trận Gai Nhãn**. Dùng `R` để chơi lại và `Esc` để tạm dừng.
+
 ## Mjölnir trong trận chiến · Dự kiến cho 1B
 
 Các thao tác dưới đây thuộc thiết kế 1B và chưa có trong sân tập 1A.

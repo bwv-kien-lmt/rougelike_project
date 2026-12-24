@@ -16,7 +16,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 | [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Sẵn sàng |
 | [#7](https://github.com/bwv-kien-lmt/rougelike_project/issues/7) | Lao theo búa, trường điện và phản ứng khi trúng đòn | Sol B | Chờ #6 |
 | [#8](https://github.com/bwv-kien-lmt/rougelike_project/issues/8) | Húc Giáp, tường cứng và vật cản yếu | Sol D | Sẵn sàng |
-| [#9](https://github.com/bwv-kien-lmt/rougelike_project/issues/9) | Gai Nhãn và loạt ba viên đạn nhẹ | Sol E | Sẵn sàng |
+| [#9](https://github.com/bwv-kien-lmt/rougelike_project/issues/9) | Gai Nhãn và loạt ba viên đạn nhẹ | Sol E | Có trận thử riêng từ nền #5 |
 | [#10](https://github.com/bwv-kien-lmt/rougelike_project/issues/10) | Tích hợp ba đợt chiến đấu và bàn giao Phase 1 | Sol A | Chờ #7, #8, #9 |
 
 ## Nhật ký bàn giao
@@ -26,6 +26,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 - Phần #2 đưa hình mẫu Keneji, điều khiển và Dash vào sân. Đầu vào chuột và sự kiện Dash của phần này được #3 dùng để ra đòn.
 - Phần #3 nối điều khiển từ #2 với xử lý trúng đích của #4, gồm cả tiếp xúc đúng biên vùng đánh. Ba đòn và Dash Strike có dấu vùng tác động riêng trên sân. Mô hình Keneji, búa và hoạt ảnh hoàn chỉnh thuộc #5. Lượt triển khai #3 chưa chạy kiểm thử hoặc chơi thử trong trình duyệt.
 - Phần #5 hoàn thiện sân tập 1A với Keneji bọc giáp, đầu búa phát sáng, phế tích quanh mép sân và các đích có dấu trúng, dấu choáng và thanh máu. Bản bàn giao ghi cách tái hiện Dash Strike và hủy đòn. Chưa có số đo hiệu năng hoặc phản hồi chơi thử của chủ dự án. [PR #15](https://github.com/bwv-kien-lmt/rougelike_project/pull/15)
+- Phần #9 thêm trận thử Gai Nhãn với một quái 60 HP và một tường chắn cứng. Bản thử dùng combo, Dash và Dash Strike từ #5. Việc dùng chung bộ nhận sát thương và vật cản của #8 sẽ thực hiện khi ghép nhánh. Trận ba đợt thuộc #10.
 
 Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và giới hạn còn lại. Phần #10 sẽ tổng kết 1B và Phase 1. GPT-6.3-Astra review trước khi điều phối merge.
 
@@ -54,6 +55,14 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 Để mở bản đóng gói trên máy, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) để thử camera và đặt lại các đích tập.
 
 **Giới hạn 1A.** Đích tập đứng yên. Phế tích nằm ngoài rìa sân và chỉ là cảnh nền. Sân chưa có nguồn sát thương lên Keneji để thử miễn sát thương hoặc bị ngắt chiêu. Ném, thu và lao theo búa, quái và vật cản có va chạm thuộc 1B. Sân dùng cấu hình hai lượt Dash ban đầu và chưa có giao diện nâng cấp.
+
+## Chơi thử Gai Nhãn · Phase 1B
+
+Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `?encounter=shooter` vào địa chỉ Vite in ra. Mở đường dẫn gốc `/` để trở về sân tập 1A. Trong trận thử, Keneji có 100 HP và bảng **Trận Gai Nhãn** hiển thị HP của cả hai bên.
+
+- Vệt vàng bám theo Keneji khi Gai Nhãn ngắm. Khi vệt đỏ xuất hiện, đi ngang hoặc Dash để rời đường bắn. Ba viên cách nhau 0,2 giây và giữ cùng hướng. Mỗi viên gây 6 sát thương nhẹ, có thể bị tường cứng chặn và không làm Keneji khựng hay ngắt động tác.
+- Tận dụng 2,4 giây Gai Nhãn hồi thế sau viên thứ ba để áp sát và dùng combo. Dash Strike gây choáng và hủy lần ngắm đang chuẩn bị. Đạn đã bắn vẫn bay tiếp.
+- Dùng `Esc` để tạm dừng và `R` để bắt đầu lại với đầy HP, đủ lượt Dash và sân sạch đạn. Vật chắn trong trận thử cản di chuyển và đạn.
 
 ## Tích hợp module
 

@@ -76,7 +76,7 @@ function updateDashHud(player: PlayerEntity, tick: number) {
   setOutput(dashReadout, `${ready}/${dash.readyTicks.length}${availability}`);
 }
 
-function initializeArena() {
+async function initializeArena() {
   let renderer: WebGLRenderer;
   try {
     renderer = new WebGLRenderer({ canvas, antialias: true });
@@ -102,8 +102,10 @@ function initializeArena() {
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
-  const modules = [playerModule, attacksModule, targetsModule];
-  const entityViews = createEntityViews({ ...playerModule.views, ...attacksModule.views, ...targetsModule.views });
+  const shooterEncounter = new URLSearchParams(window.location.search).get('encounter') === 'shooter'
+    ? (await import('./modules/shooter-encounter')).createShooterEncounter() : null;
+  const modules = shooterEncounter ? [playerModule, shooterEncounter, attacksModule] : [playerModule, attacksModule, targetsModule];
+  const entityViews = createEntityViews({ ...playerModule.views, ...attacksModule.views, ...(shooterEncounter ?? targetsModule).views });
   scene.add(entityViews.root);
 
   const canPlay = () => !document.hidden && document.hasFocus();
@@ -146,6 +148,7 @@ function initializeArena() {
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady && !melee);
       setOutput(strikeReadout, strikeLabel);
     }
+    shooterEncounter?.updateHud(state);
     entityViews.sync(state);
     renderer.render(scene, arenaCamera.camera);
     needsRender = false;
