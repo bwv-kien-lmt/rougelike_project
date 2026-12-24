@@ -3,6 +3,10 @@ import type {
   EntityId, GameCommand, GameContext, GameEntity, GameEvent, GameModule, GroundPoint,
 } from './contracts';
 
+function isAttackCommand(command: GameCommand) {
+  return command.type === 'attack' || command.type === 'attack-ended';
+}
+
 export function createSimulation(modules: readonly GameModule[], initiallyPaused: boolean) {
   let commands: GameCommand[] = [];
   let events: GameEvent[] = [];
@@ -17,42 +21,46 @@ export function createSimulation(modules: readonly GameModule[], initiallyPaused
   const context: GameContext = {
     state,
     dispatch(command) {
-      if (!state.paused) commands.push(command);
+      if (!state.paused || isAttackCommand(command)) commands.push(command);
     },
     emit(event) {
       events.push(event);
     },
   };
 
+  function deliverEvent(event: GameEvent) {
+    for (const module of modules) module.event?.(event, context);
+  }
+
   function deliverEvents() {
     const batch = events;
     events = [];
-    for (const event of batch) {
-      for (const module of modules) module.event?.(event, context);
-    }
+    for (const event of batch) deliverEvent(event);
   }
 
-  function cancelPendingInput() {
-    commands = [];
+  function cancelInput() {
     state.aim = null;
-    context.emit({ type: 'input-cancelled' });
-    deliverEvents();
+    deliverEvent({ type: 'input-cancelled' });
   }
 
   return {
     state: context.state,
-    dispatch: context.dispatch,
+    dispatch(command: GameCommand) {
+      if (!state.paused) context.dispatch(command);
+    },
     setAim(aim: GroundPoint | null) {
       if (!state.paused) state.aim = aim;
     },
     setPaused(paused: boolean) {
       if (state.paused === paused) return;
       state.paused = paused;
-      if (paused) cancelPendingInput();
+      if (paused) {
+        commands = commands.filter(isAttackCommand);
+        cancelInput();
+      }
     },
     reset() {
-      events = [];
-      cancelPendingInput();
+      cancelInput();
       commands = [];
       events = [];
       state.entities.clear();

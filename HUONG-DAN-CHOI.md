@@ -7,9 +7,9 @@ Bản hướng dẫn cho Phase 1 trên máy tính. Xem [README](README.md) để
 - Rê chuột trên mặt sân để di chuyển vòng ngắm xanh. Tọa độ XZ xuất hiện dưới sân.
 - Chỉnh độ xoay, độ nghiêng và mức thu phóng trong bảng **Camera**. Nút **Đặt lại** trong bảng đưa camera về góc nhìn thử ban đầu.
 - Nhấn `Esc` để tạm dừng. Sân cũng tự dừng khi bạn đổi tab hoặc chuyển cửa sổ. Quay lại rồi nhấn `Esc` hoặc **Tiếp tục**.
-- Nhấn `R` hoặc **Đặt lại sân** để đặt lại mô phỏng.
+- Hai đích tập đứng gần nhau và một đích đứng xa hơn. Thanh xanh phía trên cho biết lượng máu còn lại. Nhấn `R` hoặc **Đặt lại sân** để đưa cả ba về trạng thái ban đầu.
 
-Các phần dưới đây mô tả thao tác dự kiến khi mốc 1A và 1B có đủ điều khiển, đòn đánh và mục tiêu. Bản #1 hiện mở sân, chỉnh camera và ngắm chuột.
+Các thao tác chiến đấu dưới đây cần những phần điều khiển và đòn đánh tương ứng. Khi #2 và #3 được tích hợp, hãy đập vào giữa hai đích gần nhau và quan sát đích đứng xa. Khi trúng, đích nháy sáng và thanh máu giảm. Các dấu vàng xoay báo đích đang choáng. Đích cạn máu hạ xuống và hồi đầy sau 2 giây khi sân đang chạy.
 
 ## Làm quen trong sân tập
 
