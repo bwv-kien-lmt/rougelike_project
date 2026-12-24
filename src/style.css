@@ -198,6 +198,12 @@ button:focus-visible, input:focus-visible, canvas:focus-visible {
 .tip h3 { margin: 0 0 4px; color: #e7c9f4; font-size: 0.8rem; }
 .tip p { margin: 0; color: #e0d9e5; font-size: 0.77rem; line-height: 1.5; }
 .tip output { display: block; margin-top: 6px; color: #e7c9f4; font-size: 0.77rem; }
+.modes { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin-top: 16px; padding-top: 12px;
+  border-top: 1px solid var(--line); font-size: 0.8rem; }
+.modes h2 { width: 100%; margin: 0 0 2px; }
+.modes a { color: var(--muted); text-underline-offset: 3px; }
+.modes a:hover { color: #ffe1c5; }
+.modes a[aria-current='page'] { color: var(--gold); font-weight: 600; text-decoration: none; }
 .camera-panel { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line); }
 .text-button {
   padding: 0;
@@ -253,6 +259,11 @@ kbd {
 .overlay p { margin: 8px 0 20px; color: var(--muted); }
 .primary-button { padding: 10px 20px; border: 1px solid #e9be9a; background: var(--gold); color: #1e1813; font-weight: 600; }
 .primary-button:hover { background: #f5d1b3; }
+.overlay-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.overlay p { max-width: 560px; }
+.secondary-button { display: inline-flex; gap: 8px; align-items: center; padding: 10px 16px; border: 1px solid #697d89;
+  background: #222a32; color: #e5ebe9; }
+.secondary-button:hover { background: #2c3841; }
 
 @media (max-width: 760px) {
   .topbar { min-height: 68px; }

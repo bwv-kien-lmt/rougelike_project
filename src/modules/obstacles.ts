@@ -1,13 +1,22 @@
-import type { GroundPoint } from '../game/contracts';
+import type { GameState, GroundPoint } from '../game/contracts';
 import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
 import type { ObstacleEntity } from '../game/obstacles';
 import { createObstacleView } from '../view/obstacles';
 import type { ArenaModule } from './extension';
 import { getPlayer } from './player';
 
-export function createObstaclesModule(layout: ReadonlyArray<Readonly<ObstacleEntity>>): ArenaModule {
+export interface ObstaclesModule extends ArenaModule {
+  // Rebuilds broken obstacles and accepts Keneji's current position without sweeping from the old one.
+  restore(state: GameState): void;
+}
+
+export function createObstaclesModule(layout: ReadonlyArray<Readonly<ObstacleEntity>>): ObstaclesModule {
   let previousPlayerPosition: GroundPoint | undefined;
   return {
+    restore(state) {
+      for (const obstacle of layout) if (!state.entities.has(obstacle.id)) state.entities.set(obstacle.id, { ...obstacle });
+      previousPlayerPosition = getPlayer(state)?.position;
+    },
     simulation: {
       reset({ state }) {
         for (const obstacle of layout) state.entities.set(obstacle.id, { ...obstacle });

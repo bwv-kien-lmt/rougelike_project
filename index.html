@@ -27,7 +27,11 @@
             <div class="overlay" id="pause-overlay" hidden>
               <h2 id="overlay-title">Sân đang tạm dừng</h2>
               <p id="overlay-detail">Chọn tiếp tục để quay lại sân.</p>
-              <button class="primary-button" id="resume" type="button">Tiếp tục</button>
+              <div class="overlay-actions">
+                <button class="primary-button" id="resume" type="button">Tiếp tục</button>
+                <button class="secondary-button" id="replay-wave" type="button" hidden>Chơi lại đợt</button>
+                <button class="secondary-button" id="restart-room" type="button" hidden>Chơi lại từ đầu <kbd>R</kbd></button>
+              </div>
             </div>
           </div>
           <div class="combat-hud">
@@ -73,12 +77,24 @@
               <p>Vệt vàng còn xoay. Khi vệt chuyển đỏ, né sang bên để dụ quái lao vào tường.</p>
               <output id="charger-readout" aria-live="off"></output>
             </div>
+            <div class="tip" id="arena-tip" hidden>
+              <h3>Võ đài 1B</h3>
+              <p id="arena-tip-text">Ba đợt trong một phòng. Năng lượng không hồi giữa các đợt.</p>
+              <output id="arena-readout" aria-live="off"></output>
+            </div>
             <div class="tip" id="shooter-tip" hidden>
               <h3>Gai Nhãn</h3>
               <p>Né ngang sau khi vệt ngắm chuyển đỏ. Nấp sau tường hoặc áp sát sau viên thứ ba.</p>
               <output id="shooter-readout" aria-live="off"></output>
             </div>
           </section>
+          <nav class="modes" aria-labelledby="modes-heading">
+            <h2 id="modes-heading">Chế độ</h2>
+            <a data-mode="training" href="./">Sân tập 1A</a>
+            <a data-mode="charger" href="./?encounter=charger">Húc Giáp</a>
+            <a data-mode="shooter" href="./?encounter=shooter">Gai Nhãn</a>
+            <a data-mode="arena" href="./?encounter=arena">Võ đài 1B</a>
+          </nav>
           <section class="camera-panel" aria-labelledby="camera-heading">
             <div class="panel-heading">
               <h2 id="camera-heading">Camera</h2>

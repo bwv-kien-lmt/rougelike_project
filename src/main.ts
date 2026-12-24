@@ -2,11 +2,15 @@ import { Color, PCFShadowMap, Scene, WebGLRenderer } from 'three';
 import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
+import type { GameEntity } from './game/contracts';
 import { shooterMaxHp } from './game/shooter';
+import type { Shooter } from './game/shooter';
 import { createSimulation, startFrameLoop } from './game/simulation';
 import { specialConfig } from './game/special';
+import { createArena, parseArenaWave } from './modules/arena';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
 import { chargerEncounter, chargerEncounterObstacles, getCharger } from './modules/charger';
+import type { ChargerEntity } from './modules/charger';
 import { hammerModule } from './modules/hammer';
 import { canUsePrimary, dashRechargeTicks, getPlayer, isSpecialFlying, playerModule } from './modules/player';
 import type { PlayerEntity } from './modules/player';
@@ -39,10 +43,16 @@ const energyBar = document.querySelector<HTMLProgressElement>('#energy-bar')!;
 const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 const chargerReadout = document.querySelector<HTMLOutputElement>('#charger-readout')!;
 const shooterReadout = document.querySelector<HTMLOutputElement>('#shooter-readout')!;
-const encounterName = new URLSearchParams(window.location.search).get('encounter');
+const arenaReadout = document.querySelector<HTMLOutputElement>('#arena-readout')!;
+const arenaTip = document.querySelector<HTMLElement>('#arena-tip-text')!;
+const replayWave = document.querySelector<HTMLButtonElement>('#replay-wave')!;
+const restartRoom = document.querySelector<HTMLButtonElement>('#restart-room')!;
+const query = new URLSearchParams(window.location.search);
+const encounterName = query.get('encounter');
 const isChargerEncounter = encounterName === 'charger';
 const isShooterEncounter = encounterName === 'shooter';
-const isEncounter = isChargerEncounter || isShooterEncounter;
+const isArena = encounterName === 'arena';
+const isEncounter = isChargerEncounter || isShooterEncounter || isArena;
 const chargerPhases = {
   idle: 'Chưa phát hiện', approach: 'Áp sát', windup: 'Đang lấy đà', locked: 'Đã khóa hướng',
   charging: 'Đang húc', recovering: 'Hồi thế', stunned: 'Bị choáng', defeated: 'Đã hạ gục',
@@ -57,6 +67,12 @@ if (isChargerEncounter) {
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Húc Giáp · Trận thử 1B';
   document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
   document.querySelector<HTMLElement>('#charger-tip')!.hidden = false;
+} else if (isArena) {
+  document.title = 'Keneji · Võ đài 1B';
+  document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Võ đài 1B · Ba đợt';
+  document.querySelector<HTMLElement>('.stage')!.setAttribute('aria-label', 'Võ đài 1B 3D');
+  document.querySelector<HTMLElement>('#training-tip')!.hidden = true;
+  document.querySelector<HTMLElement>('#arena-tip')!.hidden = false;
 } else if (isShooterEncounter) {
   document.title = 'Keneji · Gai Nhãn';
   document.querySelector<HTMLElement>('#arena-mode')!.textContent = 'Gai Nhãn · Trận thử 1B';
@@ -67,6 +83,12 @@ if (isChargerEncounter) {
 
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
 energyBar.max = specialConfig.maxEnergy;
+
+for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-mode]')) {
+  if (link.dataset.mode === (encounterName ?? 'training') || (!isEncounter && link.dataset.mode === 'training')) {
+    link.setAttribute('aria-current', 'page');
+  }
+}
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
 const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
@@ -79,6 +101,16 @@ function seconds(ticks: number) {
 
 function setOutput(output: HTMLOutputElement, value: string) {
   if (output.value !== value) output.value = value;
+}
+
+function describeEnemy(enemy: GameEntity, now: number) {
+  const health = getCombatHealth(enemy);
+  const hp = `${Math.ceil(health?.hp ?? 0)}/${health?.maxHp ?? 0} HP`;
+  if (enemy.kind === 'charger') return `Húc Giáp ${hp} · ${chargerPhases[(enemy as ChargerEntity).phase.kind]}`;
+  if (!health || health.hp === 0) return `Gai Nhãn ${hp} · Đã hạ gục`;
+  const shooter = enemy as Shooter;
+  const stunned = now < shooter.stunUntil && shooter.phase !== 'volley';
+  return `Gai Nhãn ${hp} · ${stunned ? 'Bị choáng' : shooterPhases[shooter.phase]}`;
 }
 
 function updateDashHud(player: PlayerEntity, tick: number) {
@@ -140,11 +172,15 @@ function initializeArena() {
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
-  const modules = isChargerEncounter
-    ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), chargerEncounter]
-    : isShooterEncounter
-      ? [playerModule, shooterEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), shooterEncounter]
-      : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()];
+  const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
+  const modules = arena
+    ? [playerModule, arena.modules.obstacles, attacksModule, hammerModule, createSpecialModule(),
+        arena.modules.chargers, arena.modules.shooters, arena.modules.waves]
+    : isChargerEncounter
+      ? [playerModule, chargerEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), chargerEncounter]
+      : isShooterEncounter
+        ? [playerModule, shooterEncounterObstacles, attacksModule, hammerModule, createSpecialModule(), shooterEncounter]
+        : [playerModule, attacksModule, hammerModule, targetsModule, createSpecialModule()];
   const entityViews = createEntityViews(Object.assign({}, ...modules.map(({ views }) => views)));
   scene.add(entityViews.root);
 
@@ -180,7 +216,20 @@ function initializeArena() {
   function render() {
     if (state.paused && !needsRender) return;
     const player = getPlayer(state);
-    if (isChargerEncounter) {
+    if (arena) {
+      const { wave, waveCount, phase, spec, enemies } = arena.status();
+      const playerHealth = getCombatHealth(player);
+      const parts = [`Đợt ${wave}/${waveCount}`];
+      if (playerHealth) parts.push(`Keneji ${Math.ceil(playerHealth.hp)}/${playerHealth.maxHp} HP`);
+      for (const enemy of enemies) parts.push(describeEnemy(enemy, state.timeSeconds));
+      setOutput(arenaReadout, parts.join(' · '));
+      if (arenaTip.textContent !== spec.tip) arenaTip.textContent = spec.tip;
+      if (!state.paused && phase !== 'fighting') {
+        simulation.setPaused(true);
+        loop.resetClock();
+        refreshPause(true);
+      }
+    } else if (isChargerEncounter) {
       const charger = getCharger(state);
       const playerHealth = getCombatHealth(player);
       const chargerHealth = getCombatHealth(charger);
@@ -241,7 +290,61 @@ function initializeArena() {
     needsRender = false;
   }
 
+  function refreshArenaOverlay() {
+    if (!arena) return;
+    const { wave, waveCount, phase, spec, startEnergy, startHp } = arena.status();
+    const player = getPlayer(state);
+    const energy = `${player?.energy ?? 0}/${specialConfig.maxEnergy}`;
+    const hp = Math.ceil(getCombatHealth(player)?.hp ?? 0);
+    const checkpoint = `Chơi lại đợt đưa Keneji về ${Math.ceil(startHp)} HP và ${startEnergy} năng lượng ` +
+      'như lúc bắt đầu đợt.';
+    let title = `Tạm dừng · Đợt ${wave}/${waveCount}`;
+    let detail = `Chọn Tiếp tục để quay lại trận. ${checkpoint}`;
+    let primary = 'Tiếp tục';
+    let replay = phase === 'fighting';
+    if (phase === 'intro') {
+      title = `Đợt ${wave}/${waveCount} · ${spec.title}`;
+      detail = `${spec.brief} Năng lượng ${energy}, ${hp} HP.`;
+      primary = `Bắt đầu đợt ${wave}`;
+    } else if (phase === 'cleared') {
+      title = `Đã qua đợt ${wave}`;
+      detail = `Năng lượng giữ nguyên ${energy} và ${hp} HP khi sang đợt ${wave + 1}. ` +
+        'Cả ba đợt là một phòng nên không nạp lại.';
+      primary = `Sang đợt ${wave + 1}`;
+      replay = true;
+    } else if (phase === 'defeat') {
+      title = `Keneji đã gục ở đợt ${wave}`;
+      detail = `${checkpoint} Chơi lại từ đầu là vào phòng lại với 70 năng lượng.`;
+      primary = `Chơi lại đợt ${wave}`;
+    } else if (phase === 'victory') {
+      title = 'Hoàn thành võ đài 1B';
+      detail = `Keneji còn ${hp} HP và ${energy} năng lượng. ` +
+        `Chơi lại đợt ${wave} để so sánh, hoặc chơi lại từ đầu.`;
+      primary = 'Chơi lại từ đầu';
+      replay = true;
+    }
+    overlayTitle.textContent = title;
+    overlayDetail.textContent = detail;
+    resume.textContent = primary;
+    resume.hidden = false;
+    replayWave.hidden = !replay;
+    replayWave.textContent = `Chơi lại đợt ${wave}`;
+    restartRoom.hidden = phase === 'victory' || (phase === 'intro' && state.tick === 0);
+    status.textContent = phase === 'intro' ? 'Sẵn sàng' : phase === 'fighting' ? 'Tạm dừng' : title;
+    pause.disabled = phase !== 'fighting';
+    pauseLabel.textContent = phase === 'fighting' ? 'Tiếp tục' : 'Tạm dừng';
+  }
+
   function refreshPause(focus = false) {
+    if (arena && state.paused) {
+      overlay.hidden = false;
+      status.dataset.state = 'paused';
+      refreshArenaOverlay();
+      refreshAim();
+      if (focus) resume.focus();
+      return;
+    }
+    replayWave.hidden = restartRoom.hidden = true;
     const awaitingStart = isEncounter && state.paused && state.tick === 0;
     status.textContent = encounterResult ?? (awaitingStart ? 'Sẵn sàng' : state.paused ? 'Tạm dừng' : 'Sân đang mở');
     status.dataset.state = state.paused ? 'paused' : 'open';
@@ -256,12 +359,62 @@ function initializeArena() {
     resume.hidden = encounterResult !== null;
     resume.textContent = awaitingStart ? 'Bắt đầu' : 'Tiếp tục';
     pause.disabled = encounterResult !== null;
+    if (arena) pause.disabled = false;
     pauseLabel.textContent = state.paused ? resume.textContent : 'Tạm dừng';
     refreshAim();
     if (focus) (state.paused ? resume : canvas).focus();
   }
 
+  function startPlay() {
+    if (!canPlay()) return;
+    simulation.setPaused(false);
+    loop.resetClock();
+    refreshPause(true);
+  }
+
+  // Overlay primary button and Esc in the 1B arena.
+  function arenaAction(fromKeyboard: boolean) {
+    if (!arena) return;
+    const { phase } = arena.status();
+    if (phase === 'fighting') {
+      if (!state.paused) {
+        simulation.setPaused(true);
+        pointer = null;
+        aimAtSpawn = true;
+        loop.resetClock();
+        refreshPause(true);
+      } else startPlay();
+      return;
+    }
+    if (!state.paused) return;
+    if (phase === 'intro') {
+      if (!canPlay()) return;
+      arena.begin();
+      startPlay();
+    } else if (fromKeyboard) {
+      return;
+    } else if (phase === 'cleared') {
+      arena.advance();
+      refreshPause(true);
+    } else if (phase === 'defeat') {
+      arena.replay();
+      refreshPause(true);
+    } else {
+      resetArena();
+    }
+  }
+
+  function replayArenaWave() {
+    if (!arena || !state.paused) return;
+    arena.replay();
+    refreshPause(true);
+  }
+
   function togglePause() {
+    if (arena) {
+      arenaAction(true);
+      return;
+    }
     if (encounterResult || (state.paused && !canPlay())) return;
     simulation.setPaused(!state.paused);
     if (state.paused) {
@@ -286,11 +439,13 @@ function initializeArena() {
       encounterResult = null;
       simulation.setPaused(!canPlay());
     }
+    // Encounters go back to their start screen instead of resuming next to an enemy.
+    if (isEncounter) simulation.setPaused(true);
     simulation.reset();
     loop.resetClock();
     pointer = null;
     aimAtSpawn = true;
-    refreshPause();
+    refreshPause(isEncounter);
     if (!state.paused) canvas.focus();
   }
 
@@ -356,7 +511,9 @@ function initializeArena() {
     if (event.code === 'KeyR') resetArena();
   });
   pause.addEventListener('click', togglePause);
-  resume.addEventListener('click', togglePause);
+  resume.addEventListener('click', () => (arena ? arenaAction(false) : togglePause()));
+  replayWave.addEventListener('click', replayArenaWave);
+  restartRoom.addEventListener('click', resetArena);
   reset.addEventListener('click', resetArena);
   cameraReset.addEventListener('click', () => {
     Object.assign(settings, defaultCamera);

@@ -198,7 +198,20 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
   }
 }
 
-export function createChargerModule(spawns: readonly ChargerSpawn[]): ArenaModule {
+// lastSeen lets a wave charger approach even when concrete hides Keneji at spawn.
+export function spawnCharger(state: GameState, { id, position, facing = 0 }: ChargerSpawn,
+  lastSeen: GroundPoint | null = null): ChargerEntity {
+  const charger: ChargerEntity = {
+    id, kind: 'charger', position, facing, radius: chargerRadius,
+    phase: { kind: 'idle', began: state.timeSeconds }, lastSeen, flashUntil: 0,
+  };
+  ensureCombatHealth(charger, chargerHp);
+  state.entities.set(id, charger);
+  return charger;
+}
+
+// Wave controllers pass spawnOnReset: false and call spawnCharger with ids from spawns.
+export function createChargerModule(spawns: readonly ChargerSpawn[], { spawnOnReset = true } = {}): ArenaModule {
   const hits: AttackHits = new Map();
   return {
     simulation: {
@@ -206,14 +219,7 @@ export function createChargerModule(spawns: readonly ChargerSpawn[]): ArenaModul
         hits.clear();
         const player = getPlayer(state);
         if (player) ensureCombatHealth(player, playerMaxHp);
-        for (const { id, position, facing = 0 } of spawns) {
-          const charger: ChargerEntity = {
-            id, kind: 'charger', position, facing, radius: chargerRadius,
-            phase: { kind: 'idle', began: 0 }, lastSeen: null, flashUntil: 0,
-          };
-          ensureCombatHealth(charger, chargerHp);
-          state.entities.set(id, charger);
-        }
+        if (spawnOnReset) for (const spawn of spawns) spawnCharger(state, spawn);
       },
       command(command, context) {
         if (command.type === 'attack-ended') {

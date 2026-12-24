@@ -20,6 +20,8 @@ const lockSeconds = 0.2;
 const muzzleOffset = 0.69;
 const timeTolerance = 1e-9;
 const movementAngles = [0, 0.55, -0.55, 1.1, -1.1, 1.55, -1.55];
+// A close Keneji gets a volley after this much backing off instead of an endless retreat.
+const maxRetreatSeconds = 1.2;
 export const shooterMaxHp = 60;
 export const shooterMuzzleHeight = 0.59;
 
@@ -35,6 +37,7 @@ export interface Shooter extends GameEntity {
   lastShotAt: number;
   stride: number;
   lastSeen: GroundPoint | null;
+  retreatStartedAt: number | null;
   flank: { obstacleId: EntityId; destination: GroundPoint } | null;
 }
 
@@ -91,7 +94,7 @@ export function spawnShooter(state: GameState, id: EntityId, position: GroundPoi
     kind: 'shooter', id, position, facing, radius: 0.66,
     stunUntil: 0, flashUntil: 0, phase: 'ready', phaseEndsAt: state.timeSeconds + 0.5,
     aimStartedAt: 0, aimLength: 0, shotsFired: 0, lastShotAt: -Infinity, stride: 0,
-    lastSeen: null, flank: null,
+    lastSeen: null, retreatStartedAt: null, flank: null,
   };
   ensureCombatHealth(shooter, shooterMaxHp);
   state.entities.set(id, shooter);
@@ -140,7 +143,8 @@ function receiveAttack(shooter: Shooter, attack: Attack, hits: AttackHits, conte
   }
   if (hit.stunSeconds > 0) {
     shooter.stunUntil = Math.max(shooter.stunUntil, now + hit.stunSeconds);
-    if (shooter.phase === 'aiming' || shooter.phase === 'locked') {
+    // Shots already fired keep flying. The rest of the volley is dropped.
+    if (shooter.phase === 'aiming' || shooter.phase === 'locked' || shooter.phase === 'volley') {
       shooter.phase = 'ready';
       shooter.phaseEndsAt = shooter.stunUntil;
     }
@@ -183,7 +187,12 @@ function seekFiringPosition(shooter: Shooter, player: GameEntity, dt: number, st
     moveShooter(shooter, shooter.facing, dt, state);
     return;
   }
-  if (separation < nearRange && moveShooter(shooter, shooter.facing + Math.PI, dt, state, player.position)) return;
+  if (separation < nearRange) {
+    shooter.retreatStartedAt ??= state.timeSeconds;
+    if (state.timeSeconds - shooter.retreatStartedAt < maxRetreatSeconds &&
+        moveShooter(shooter, shooter.facing + Math.PI, dt, state, player.position)) return;
+  }
+  shooter.retreatStartedAt = null;
 
   shooter.phase = 'aiming';
   shooter.aimStartedAt = state.timeSeconds;

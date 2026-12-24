@@ -1,6 +1,7 @@
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GroundPoint } from '../game/contracts';
 import { getHammer, hammerId } from '../game/hammer';
+import { getObstacles, moveAgainstObstacles } from '../game/obstacles';
 import type { ElectricFieldEntity, HammerEntity, HammerPhase } from '../game/hammer';
 import { createElectricFieldView, createHammerView } from '../view/hammer';
 import { isMeleeActive } from './attacks';
@@ -24,6 +25,9 @@ function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameCon
   const distance = Math.hypot(x, z);
   if (!Number.isFinite(distance) || distance < 0.001) return;
   const reach = Math.min(1, throwRange / distance);
+  // Concrete stops the throw. Slatted barriers and the recall flight do not.
+  const walls = getObstacles(state).filter((obstacle) => !obstacle.breakable);
+  const target = { x: player.position.x + x * reach, z: player.position.z + z * reach };
   const hammer: HammerEntity = {
     id: hammerId,
     kind: 'hammer',
@@ -31,7 +35,7 @@ function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameCon
     facing: Math.atan2(x, z),
     radius: flightRadius,
     throwId: `mjolnir-${state.tick}`,
-    landingPoint: { x: player.position.x + x * reach, z: player.position.z + z * reach },
+    landingPoint: moveAgainstObstacles(player.position, target, flightRadius, walls),
     phase: 'outbound',
     phaseStartedAt: state.timeSeconds,
   };

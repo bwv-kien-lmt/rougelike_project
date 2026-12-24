@@ -102,7 +102,6 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
   electric.rotation.x = -Math.PI / 2;
   const bar = new Group();
   bar.position.set(0, 1.88, 0);
-  bar.rotation.x = -Math.PI / 4;
   root.add(bar);
   mesh(bar, new BoxGeometry(1.68, 0.16, 0.08), hpBack, 0, 0, 0);
   const fill = mesh(bar, new BoxGeometry(1.6, 0.095, 0.035), hpFill, 0, 0, 0.053);
@@ -130,6 +129,8 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       stars.visible = kind === 'stunned';
       stars.rotation.y = elapsed * 5.2;
       bar.visible = !down;
+      // Cancel the body turn so the bar keeps one screen orientation.
+      bar.rotation.set(-Math.PI / 4, -charger.facing, 0, 'YXZ');
       electric.visible = !down && (charger.electrifiedUntil ?? 0) > now;
       electric.rotation.z = now * 5;
       electricInk.opacity = 0.52 + 0.4 * Math.sin(now * 22) ** 2;
