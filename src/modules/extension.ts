@@ -4,7 +4,7 @@ import type { EntityViewFactories } from '../view/entities';
 export interface ArenaInput {
   canvas: HTMLCanvasElement;
   dispatch(command: GameCommand): void;
-  getAim(): GroundPoint | null;
+  getAim(pointer?: Pick<MouseEvent, 'clientX' | 'clientY'>): GroundPoint | null;
   isPaused(): boolean;
   screenToWorldDirection(right: number, down: number): GroundPoint;
 }
@@ -12,5 +12,5 @@ export interface ArenaInput {
 export interface ArenaModule {
   simulation?: GameModule;
   views?: EntityViewFactories;
-  mountInput?(input: ArenaInput): void;
+  mountInput?(input: ArenaInput): { refreshMovement(): void } | void;
 }

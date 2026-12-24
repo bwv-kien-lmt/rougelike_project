@@ -3,7 +3,7 @@ import { arenaConfig, cameraControls, defaultCamera } from './game/config';
 import type { CameraSettings } from './game/config';
 import { createSimulation, startFrameLoop } from './game/simulation';
 import { attacksModule } from './modules/attacks';
-import { playerModule } from './modules/player';
+import { getPlayer, playerModule } from './modules/player';
 import { targetsModule } from './modules/targets';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
@@ -23,6 +23,7 @@ const pauseLabel = document.querySelector<HTMLElement>('#pause-label')!;
 const cameraReset = document.querySelector<HTMLButtonElement>('#camera-reset')!;
 const sliders = document.querySelector<HTMLElement>('#camera-sliders')!;
 const aimReadout = document.querySelector<HTMLOutputElement>('#aim-readout')!;
+const dashReadout = document.querySelector<HTMLOutputElement>('#dash-readout')!;
 const groundSize = document.querySelector<HTMLElement>('#ground-size')!;
 
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
@@ -87,6 +88,12 @@ function initializeArena() {
 
   function render() {
     if (state.paused && !needsRender) return;
+    const player = getPlayer(state);
+    if (player) {
+      const ready = player.dash.readyTicks.filter((tick) => tick <= state.tick).length;
+      const dashLabel = `Dash ${ready}/${player.dash.readyTicks.length}`;
+      if (dashReadout.value !== dashLabel) dashReadout.value = dashLabel;
+    }
     entityViews.sync(state);
     renderer.render(scene, arenaCamera.camera);
     needsRender = false;
@@ -127,6 +134,7 @@ function initializeArena() {
     pointer = null;
     aimAtSpawn = true;
     refreshAim();
+    if (!state.paused) canvas.focus();
   }
 
   function trackPointer(event: PointerEvent) {
@@ -138,6 +146,7 @@ function initializeArena() {
 
   function configureCamera() {
     arenaCamera.configure(settings);
+    for (const input of mountedInputs) input?.refreshMovement();
     refreshAim();
   }
 
@@ -179,6 +188,7 @@ function initializeArena() {
     pointer = null;
     refreshAim();
   });
+  viewport.addEventListener('contextmenu', (event) => event.preventDefault());
   window.addEventListener('blur', pauseOnBlur);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pauseOnBlur();
@@ -199,15 +209,13 @@ function initializeArena() {
   const observer = new ResizeObserver(resize);
   observer.observe(viewport);
 
-  for (const module of modules) {
-    module.mountInput?.({
-      canvas,
-      dispatch: simulation.dispatch,
-      getAim: () => state.aim,
-      isPaused: () => state.paused,
-      screenToWorldDirection: arenaCamera.screenToWorldDirection,
-    });
-  }
+  const mountedInputs = modules.map((module) => module.mountInput?.({
+    canvas,
+    dispatch: simulation.dispatch,
+    getAim: (event) => event ? arenaCamera.projectPointer(event.clientX, event.clientY) : state.aim,
+    isPaused: () => state.paused,
+    screenToWorldDirection: arenaCamera.screenToWorldDirection,
+  }));
   resize();
   refreshPause();
 }

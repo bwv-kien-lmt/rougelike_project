@@ -1,6 +1,6 @@
 # Keneji • Kế hoạch phát triển game roguelite 3D trên web
 
-+Bản 1.0 • 24/12/2026 • [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+Bản 1.0 • 24/12/2026 • [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
 
 [Kế hoạch chia việc và báo cáo tiến độ](PHASE-01-KENEJI.md) · [Kho mã nguồn](https://github.com/bwv-kien-lmt/rougelike_project)
 
@@ -22,7 +22,7 @@
 - Thất bại vẫn tích lũy tài nguyên. Người chơi có thể cày chỉ số để vượt một đoạn khó và tiết kiệm để mở vũ khí.
 - Boon sẽ phát triển theo ba hướng gồm tương tác nguyên tố, biến đổi đòn đánh và phước hiếm hoặc phước đôi có điều kiện.
 - Mục tiêu dài hạn là 6 vũ khí, mỗi loại có 4 dạng. Tạm tính dạng gốc nằm trong 3 dạng thường, dạng thứ tư mở nhờ nhiệm vụ ẩn.
-+- Chủ dự án chơi thử, điều phối viên chia việc và báo cáo. Mỗi phần có một issue và một PR do GPT-Sol thực hiện. GPT-6.3-Astra review độc lập, tác giả sửa lỗi và điều phối viên merge khi bản cuối đạt yêu cầu. Cập nhật README sau mỗi phần và mỗi phase.
+- Chủ dự án chơi thử, điều phối viên chia việc và báo cáo. Mỗi phần có một issue và một PR do GPT-Sol thực hiện. GPT-6.3-Astra review độc lập, tác giả sửa lỗi và điều phối viên merge khi bản cuối đạt yêu cầu. Cập nhật README sau mỗi phần và mỗi phase.
 
 ## 2. Cốt truyện và cách đưa vào game
 
@@ -41,7 +41,7 @@ Keneji phải đánh vào hang ổ DomoGon, hạ hắn, đoạt viên đá thờ
 
 | Phase | Bàn giao | Khi nào có thể chuyển bước |
 | --- | --- | --- |
-+| 0 • Thiết kế | Đã chốt bộ đòn, cặp quái đầu tiên và quy trình Git. Góc camera chi tiết chờ ảnh, dùng góc cao điều chỉnh được trong bản thử. | Có kế hoạch 10 issue, 2 phần cho mỗi GPT-Sol. Sạc năng lượng sẽ bàn riêng. |
+| 0 • Thiết kế | Đã chốt bộ đòn, cặp quái đầu tiên và quy trình Git. Góc camera chi tiết chờ ảnh, dùng góc cao điều chỉnh được trong bản thử. | Có kế hoạch 10 issue, 2 phần cho mỗi GPT-Sol. Sạc năng lượng sẽ bàn riêng. |
 | 1A • Đánh thử | Sân 3D, Keneji, nhóm đích tập, di chuyển, hồi Dash độc lập, combo ba đòn, phân biệt chạm với giữ chuột trái và Dash Strike. | Dash ngắt ngay đòn 1–2, đợi đòn 3 vung xong. Dash Strike đập choáng gần, sát thương bằng đòn 1. Đánh thường sau đó ra đòn 1. |
 | 1B • Chiến đấu | Quái lao thẳng gây đòn nặng, quái bắn đạn nhẹ từ xa, ném và thu búa, bãi điện, lao theo búa và chơi lại nhanh. | Đòn nhẹ không ngắt đánh thường hay vận chiêu. Đòn nặng ngắt vận chiêu. Nếu Keneji đã lao, nhận 30% sát thương và tiếp tục tới đích. Chủ dự án chơi thử 2–3 phút. Astra review mỗi bản tích hợp. |
 | 2 • Một lượt hoàn chỉnh | Một khu, phòng dựng sẵn, cửa có thưởng, 4 loại quái thường, 1 tinh anh và 1 boss có hai giai đoạn. | Có thể thắng, thua, bắt đầu lại. Người chơi biết cách đối phó từng loại quái và có lý do chọn cửa. |
@@ -57,7 +57,7 @@ Các số lượng ngoài phần quyết định đã có là đề xuất. Ư�
 
 **Nhịp một lượt thắng.** Bốn phòng thường × 75 giây, một phòng tinh anh 105 giây, một điểm nghỉ 45 giây và boss 150 giây. Thêm khoảng 90 giây chọn thưởng và chuyển phòng, tổng dự tính 690 giây, tức 11 phút 30 giây. Đây là ngân sách thời gian để điều chỉnh số đợt quái, không phải giới hạn đếm ngược. Ở các điểm rẽ, hiển thị biểu tượng phần thưởng trước khi chọn cửa. Có thể dùng 6 bố cục dựng sẵn, thay đổi tổ hợp quái theo lượt.
 
-+**Phối hợp quái.** Hai côn trùng đột biến nhiều chân, vỏ cứng. Húc Giáp đánh nặng, có thể bị ngắt khi lấy đà, khi đã lao thì phá vật cản yếu và chỉ bị choáng do va chạm khi đâm tường cứng. Gai Nhãn bắn ba viên nhẹ liên tiếp cùng hướng rồi nghỉ lâu. [Thiết kế trận mẫu](PHASE-01-KENEJI.md#hai-quái-đầu-tiên).
+**Phối hợp quái.** Hai côn trùng đột biến nhiều chân, vỏ cứng. Húc Giáp đánh nặng, có thể bị ngắt khi lấy đà, khi đã lao thì phá vật cản yếu và chỉ bị choáng do va chạm khi đâm tường cứng. Gai Nhãn bắn ba viên nhẹ liên tiếp cùng hướng rồi nghỉ lâu. [Thiết kế trận mẫu](PHASE-01-KENEJI.md#hai-quái-đầu-tiên).
 
 **Tài nguyên.** Thử một loại tài nguyên vĩnh viễn cho cả chỉ số và mở vũ khí. Kết thúc lượt có giao chiến được 1 mảnh, mỗi phòng chiến đấu vượt qua được thêm 2, thắng boss thưởng thêm 4. Giá nâng cấp đầu 3, mở thần binh thứ hai 12. Nếu thua sau 2 phòng thì nhận 5, mua nâng cấp còn 2. Hai lượt tương tự sẽ đủ 12. Theo dõi việc cố tình chết sớm để kiếm tài nguyên và thời gian chờ giữa hai lần nâng cấp. Thử các nhánh máu và sát thương, cho phép mua nhiều cấp. Giữ sức mạnh quái ở cùng khu ổn định để nâng cấp mang lại lợi thế rõ ràng.
 

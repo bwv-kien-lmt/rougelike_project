@@ -4,13 +4,13 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## Phase 1 · Bản thử chiến đấu
 
-**1/10 phần đã tích hợp.** Sân 3D, camera và điểm ngắm đã có. Mốc 1A bổ sung điều khiển, đích tập và đòn đánh trước khi chuyển sang trận chiến ba đợt của mốc 1B.
+**2/10 phần đã tích hợp.** Sân 3D có camera chỉnh được, điểm ngắm và Keneji với hai lượt Dash. Điều khiển đã sẵn sàng để #3 tích hợp combo và Dash Strike. Đích tập thuộc #4.
 
 | Issue | Phần việc | Phụ trách | Tiến độ |
 | --- | --- | --- | --- |
 | [#1](https://github.com/bwv-kien-lmt/rougelike_project/issues/1) | Khởi tạo sân 3D và giao diện chung cho các module | Sol A | Hoàn thành |
-| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Sẵn sàng |
-| [#3](https://github.com/bwv-kien-lmt/rougelike_project/issues/3) | Combo ba đòn và Dash Strike | Sol C | Chờ #2 |
+| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Hoàn thành |
+| [#3](https://github.com/bwv-kien-lmt/rougelike_project/issues/3) | Combo ba đòn và Dash Strike | Sol C | Sẵn sàng |
 | [#4](https://github.com/bwv-kien-lmt/rougelike_project/issues/4) | Đích tập và xử lý sát thương, choáng | Sol D | Sẵn sàng |
 | [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Chờ #2, #3, #4 |
 | [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Chờ #5 |
@@ -22,6 +22,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 ## Nhật ký bàn giao
 
 - 24/12/2026 · Phần #1 đưa sân tập và hợp đồng module vào Phase 1. #2 và #4 có thể triển khai song song từ nền này.
+- Phần #2 đưa hình mẫu Keneji, điều khiển và Dash vào sân. #3 có thể bắt đầu từ đầu vào chuột và sự kiện Dash của phần này.
 
 Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và giới hạn còn lại. Tổng kết sân tập sau #5 và Phase 1 sau #10. GPT-6.3-Astra review trước khi điều phối merge.
 
@@ -36,19 +37,23 @@ npm run dev
 
 Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với PowerShell có thể dùng `npm.cmd` thay cho `npm`. TypeScript, Vite và Three.js dùng phiên bản khóa trong `package-lock.json`. Sân được dựng từ hình học trong mã nguồn, nên trang chạy không cần tải tài nguyên hình ảnh hay âm thanh bên ngoài.
 
-- Rê chuột trên mặt sân để di chuyển vòng ngắm xanh và đọc tọa độ XZ. Khi con trỏ ra ngoài mặt sân, vòng ngắm ẩn đi.
+- Dùng `WASD` để di chuyển theo hướng màn hình. Rê chuột trên mặt sân để đổi hướng nhìn của Keneji, di chuyển vòng ngắm xanh và đọc tọa độ XZ. Khi con trỏ ra ngoài mặt sân, vòng ngắm ẩn đi.
+- Nhấn `Space` để Dash theo hướng di chuyển, hoặc theo hướng nhìn khi đứng yên. Keneji có vòng và vệt xanh ngọc khi lướt. Số lượt còn lại hiện dưới sân. Hai cú cách nhau ít nhất 0,5 giây. Mỗi lượt tự hồi sau 1,5 giây tính từ lúc dùng.
+- Chạm hoặc giữ chuột trái trên sân để thử đầu vào. Vòng vàng sáng hơn sau ngưỡng thử 180 ms. Chuột phải trên sân gửi lệnh phụ và khóa menu trình duyệt.
 - Dùng thanh **Xoay**, **Độ nghiêng**, **Thu phóng** để đổi góc nhìn. Nút **Đặt lại** trong mục Camera khôi phục góc thử ban đầu. Góc và phép chiếu trực giao hiện tại dùng để thử bố cục trong lúc chờ ảnh tham khảo.
 - Nhấn `Esc` để tạm dừng hoặc tiếp tục. Đổi tab hay chuyển sang cửa sổ khác sẽ dừng mô phỏng và hủy đầu vào đang giữ. Khi quay lại, nhấn **Tiếp tục** hoặc `Esc`.
 - Nhấn `R` hoặc **Đặt lại sân** để đặt lại mô phỏng. Camera có nút đặt lại riêng.
 
-Để dựng và mở bản production cục bộ, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Phần #1 chỉ có sân, camera và ngắm. Điều khiển nhân vật và Dash thuộc #2, đòn đánh thuộc #3, còn đích tập, sát thương và choáng thuộc #4.
+Để dựng và mở bản production cục bộ, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra.
+
+Keneji dùng hình mẫu tạm. Chuột trái và phải hiện chỉ tạo đầu vào. Combo và Dash Strike thuộc #3, đích tập và xử lý trúng thuộc #4. Dash đặt hệ số sát thương nhận vào bằng 0 trong lúc lướt, nhưng sân ở phần này chưa có nguồn gây sát thương lên Keneji để thử miễn sát thương. Nâng cấp lượt và khoảng chờ có điểm gắn trong mã, chưa có cách mua hoặc chọn trong sân.
 
 ## Tích hợp module
 
 [Cấu hình chung](src/game/config.ts) khai báo nửa chiều rộng, nửa chiều sâu, điểm xuất phát, bước mô phỏng và thông số camera. Độ dài tính bằng mét, thời gian tính bằng giây, `facing` dùng radian quay quanh Y, góc 0 hướng `+Z`. Thực thể và vùng đánh nằm trên XZ tại `Y = 0`. [Kiểu dữ liệu chung](src/game/contracts.ts) độc lập với Three.js.
 
 - [Vòng mô phỏng](src/game/simulation.ts) bước cố định 60 Hz. Mỗi bước xử lý lô lệnh đang chờ, chạy `step(dt)`, rồi chuyển sự kiện tới các module. Thứ tự trong từng lượt là người chơi, đòn đánh, đích tập. Lệnh phát trong một lượt được xử lý ở bước kế tiếp. Sự kiện phát từ `event()` cũng đợi lượt chuyển tiếp kế tiếp. Mất tiêu điểm xóa lệnh đang chờ và phát `input-cancelled` ngay. Khi đặt lại, runtime hủy đầu vào, xóa thực thể và đồng hồ rồi gọi `reset()` của mỗi module.
-- **#2 · Người chơi và đầu vào.** Điền `simulation`, `mountInput` và `views.player` trong [điểm gắn người chơi](src/modules/player.ts). `mountInput` nhận canvas, `getAim()`, `isPaused()`, `dispatch()` và `screenToWorldDirection(right, down)`. Trục màn hình dương hướng sang phải và xuống dưới. `move.direction` là hướng trên XZ, module điều khiển chuẩn hóa đường chéo khi cần. `primary` chuyển hai cạnh `pressed` và `released` với điểm ngắm tại thời điểm tương ứng. Module giữ phím, xác định chạm/giữ, xử lý `input-cancelled`, quản lý Dash và phát `dash-started`/`dash-ended` với ID người chơi.
+- **#2 · Người chơi và đầu vào.** Lấy Keneji bằng `getPlayer(state)`. `move.direction` là hướng trên XZ đã đổi từ trục màn hình và được module người chơi chuẩn hóa. `primary` gửi `pressed` và `released` với điểm ngắm tại từng cạnh, kèm `gesture` là `tap` hoặc `hold` khi nhả. Xóa thao tác đang chờ khi nhận `primary` với `phase: 'cancelled'`, `input-cancelled` hoặc `dash-started`. `dash-started` và `dash-ended` mang ID Keneji, riêng reset xóa cú lướt bằng vòng đời reset. #3 có thể đặt `player.dash.blocked` khi đòn 3 chưa vung xong. `damageTakenMultiplier` của Keneji bằng 0 trong Dash và 1 ngoài Dash. `upgradePlayerDash()` mở lượt thứ ba hoặc giảm khoảng chờ, giữ thời điểm hồi của các lượt đã dùng. [Module người chơi](src/modules/player.ts)
 - **#4 · Đích tập và xử lý trúng.** Điền `simulation` và `views.target` trong [điểm gắn đích tập](src/modules/targets.ts). Khởi tạo đích trong `reset()` và lưu dưới ID duy nhất trong `state.entities`. Lệnh `attack` mang nguồn, mã đòn, vùng tròn hoặc capsule, sát thương, loại tác động và thời gian choáng tùy chọn. Dùng cùng mã cho mọi lần lấy mẫu của một lần ra đòn để khử trùng theo cặp mã đòn–ID đích. Đòn đánh gửi `attack-ended` sau mẫu cuối để giải phóng dữ liệu khử trùng. #4 sở hữu kiểm tra vùng, máu, choáng, hồi phục và phát `hit` hoặc `entity-defeated`.
 - **#3 · Đòn đánh.** [Điểm gắn đòn đánh](src/modules/attacks.ts) nhận lệnh và sự kiện từ #2, gửi `attack` và `attack-ended` cho #4. Mỗi lần ra đòn dùng một mã riêng.
 - **Hiển thị thực thể.** [Bộ gắn view](src/view/entities.ts) nhận factory theo `EntityKind`. View trả `root` dạng `Object3D`, có thể triển khai `update()` và `dispose()`. Runtime tự đồng bộ vị trí, hướng và vòng đời theo `state.entities`. Đặt hiệu ứng, độ cao và các mesh con dưới `root`. Module giữ trạng thái riêng theo ID khi cần thêm dữ liệu ngoài kiểu `GameEntity` chung.

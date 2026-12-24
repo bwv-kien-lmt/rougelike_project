@@ -8,6 +8,8 @@ export interface GameEntity {
   position: GroundPoint;
   radius: number;
   facing: number;
+  // Damage receivers use 1 when the entity has no modifier.
+  readonly damageTakenMultiplier?: number;
 }
 
 export interface GameState {
@@ -34,7 +36,8 @@ export interface Attack {
 export type GameCommand =
   | { type: 'move'; direction: GroundPoint }
   | { type: 'dash' }
-  | { type: 'primary'; phase: 'pressed' | 'released'; aim: GroundPoint | null }
+  | { type: 'primary'; phase: 'pressed' | 'cancelled'; aim: GroundPoint | null }
+  | { type: 'primary'; phase: 'released'; aim: GroundPoint | null; gesture: 'tap' | 'hold' }
   | { type: 'secondary'; aim: GroundPoint | null }
   | { type: 'attack'; attack: Attack }
   | { type: 'attack-ended'; attackId: string };

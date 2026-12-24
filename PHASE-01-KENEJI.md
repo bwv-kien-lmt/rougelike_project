@@ -2,15 +2,15 @@
 
 [Bản kế hoạch tổng thể](KE-HOACH-ROGUELITE-WEB.md)
 
-+## Báo cáo 08 • 24/12/2026
+## Báo cáo 08 • 24/12/2026
 
 | Hạng mục | Trạng thái |
 | --- | --- |
-+| Vòng 46–50 | Chốt côn trùng đột biến, phá vật cản, loạt ba viên, thời điểm ngắt cú húc và quy trình Git. |
+| Vòng 46–50 | Chốt côn trùng đột biến, phá vật cản, loạt ba viên, thời điểm ngắt cú húc và quy trình Git. |
 | Camera | Góc cố định từ trên cao. Chờ ảnh tham khảo từ chủ dự án. |
-+| Kế hoạch | [10 phần, mỗi Sol 2 issue](PHASE-01-PARTS.md). [Tiến độ chính thức](README.md) và [hướng dẫn chơi](HUONG-DAN-CHOI.md). |
-+| Mốc lập kế hoạch | Đã tạo 10 issue trên GitHub. Trạng thái mã và PR theo README và GitHub. |
-+| Tiếp theo | Ưu tiên sân tập 1A. Sạc năng lượng sẽ thảo luận riêng. |
+| Kế hoạch | [10 phần, mỗi Sol 2 issue](PHASE-01-PARTS.md). [Tiến độ chính thức](README.md) và [hướng dẫn chơi](HUONG-DAN-CHOI.md). |
+| Mốc lập kế hoạch | Đã tạo 10 issue trên GitHub. Trạng thái mã và PR theo README và GitHub. |
+| Tiếp theo | Ưu tiên sân tập 1A. Sạc năng lượng sẽ thảo luận riêng. |
 
 ## Bộ đòn đã chốt
 
@@ -64,30 +64,30 @@
 
 ## Hai quái đầu tiên
 
-+Cả hai là côn trùng đột biến, vỏ cứng và nhiều chân. Húc Giáp lao thẳng gây đòn nặng, phá được vật cản yếu. Gai Nhãn bắn ba viên nhẹ theo một hướng rồi nghỉ lâu. Tên, cự ly và thông số nhịp dưới đây là đề xuất. Đơn vị khoảng cách là một chiều dài Dash. Mốc thử là 100 HP cho Keneji, độ bền quái tính theo sát thương đòn thường 1.
+Cả hai là côn trùng đột biến, vỏ cứng và nhiều chân. Húc Giáp lao thẳng gây đòn nặng, phá được vật cản yếu. Gai Nhãn bắn ba viên nhẹ theo một hướng rồi nghỉ lâu. Tên, cự ly và thông số nhịp dưới đây là đề xuất. Đơn vị khoảng cách là một chiều dài Dash. Mốc thử là 100 HP cho Keneji, độ bền quái tính theo sát thương đòn thường 1.
 
 | Thuộc tính | Húc Giáp | Gai Nhãn |
 | --- | --- | --- |
-+| Nhìn từ trên cao | Sáu chân to, thân bè, vỏ dày, hai tấm giáp đầu khép lại thành mũi nêm | Sáu chân mảnh, vỏ cứng thuôn dài, mắt lớn, ba gai lưng lần lượt hạ xuống theo từng phát |
+| Nhìn từ trên cao | Sáu chân to, thân bè, vỏ dày, hai tấm giáp đầu khép lại thành mũi nêm | Sáu chân mảnh, vỏ cứng thuôn dài, mắt lớn, ba gai lưng lần lượt hạ xuống theo từng phát |
 | Phát hiện | Trong 5 lần chiều dài Dash và có đường nhìn tới Keneji | Trong 6 lần chiều dài Dash và có đường nhìn tới Keneji |
 | Vị trí tấn công | Áp sát đến khi cách tối đa 3 lần chiều dài Dash | Giữ khoảng cách 2–4 lần chiều dài Dash, lùi nếu bị áp sát |
 | Độ bền ban đầu | 6 lần sát thương đòn 1 | 3 lần sát thương đòn 1 |
-+| Đòn đánh | Lao thẳng gây 20 sát thương nặng | Ba viên cùng hướng, mỗi viên 6 sát thương nhẹ, đề xuất cách nhau 0,2 giây |
+| Đòn đánh | Lao thẳng gây 20 sát thương nặng | Ba viên cùng hướng, mỗi viên 6 sát thương nhẹ, đề xuất cách nhau 0,2 giây |
 | Báo trước | Hạ đầu và cào đất. Vệt hình nêm xoay theo mục tiêu 0,45 giây rồi khóa hướng 0,35 giây | Ba gai xòe ra, mắt sáng dần trong 0,6 giây. Đường ngắm mảnh khóa trước lúc bắn 0,2 giây |
-+| Sau khi ra đòn | Lao tối đa 3 lần chiều dài Dash, trúng mỗi mục tiêu tối đa một lần. Hồi thế 0,9 giây nếu hụt | Khóa hướng trước viên đầu, giữ nguyên cả loạt. Đề xuất đạn bay một chiều dài Dash trong 0,35 giây và nghỉ 2,4 giây sau viên thứ ba trước khi ngắm lại |
+| Sau khi ra đòn | Lao tối đa 3 lần chiều dài Dash, trúng mỗi mục tiêu tối đa một lần. Hồi thế 0,9 giây nếu hụt | Khóa hướng trước viên đầu, giữ nguyên cả loạt. Đề xuất đạn bay một chiều dài Dash trong 0,35 giây và nghỉ 2,4 giây sau viên thứ ba trước khi ngắm lại |
 
 ### Người chơi có thể làm gì
 
-+- **Húc Giáp.** Dash Strike có thể ngắt khi quái chuẩn bị lao. Khi đã lao, người chơi phải né. Cú húc phá vật cản yếu và tiếp tục theo hướng đã khóa. Chỉ va vào tường cứng mới khiến nó dừng và bị choáng do va chạm. Đề xuất choáng 1,2 giây. Lao hụt chỉ hồi thế.
-+- **Gai Nhãn.** Đi ngang đến khi cả ba viên bay qua rồi phản công trong khoảng nghỉ. Không ngắm lại giữa loạt. Bị choáng khi ngắm thì hủy phát bắn. Đạn đã rời quái tiếp tục bay.
+- **Húc Giáp.** Dash Strike có thể ngắt khi quái chuẩn bị lao. Khi đã lao, người chơi phải né. Cú húc phá vật cản yếu và tiếp tục theo hướng đã khóa. Chỉ va vào tường cứng mới khiến nó dừng và bị choáng do va chạm. Đề xuất choáng 1,2 giây. Lao hụt chỉ hồi thế.
+- **Gai Nhãn.** Đi ngang đến khi cả ba viên bay qua rồi phản công trong khoảng nghỉ. Không ngắm lại giữa loạt. Bị choáng khi ngắm thì hủy phát bắn. Đạn đã rời quái tiếp tục bay.
 - **Cả hai.** Khi mất đường nhìn, quái tìm góc tiếp cận thay vì tấn công xuyên tường. Quái bị ngắt đòn xóa dấu báo, sau khi hết choáng phải chuẩn bị lại từ đầu. Khi chỉ còn một quái ngoài tầm phát hiện, cho nó tiến về vị trí cuối thấy Keneji để tránh bế tắc.
 
 ### Trận mẫu 1B
 
 | Đợt | Bố trí | Câu hỏi cho buổi chơi thử |
 | --- | --- | --- |
-+| 1 | Một Húc Giáp, rào yếu và tường bê tông cứng phía sau, hai đường né bên hông | Có thấy rõ lúc còn ngắt được và lúc phải né để quái đâm tường không? |
-+| 2 | Một Gai Nhãn đứng lệch trục, có một trụ bê tông làm vật chắn | Có thể đi ngang né cả loạt ba viên, tận dụng khoảng nghỉ để gọi búa về không? |
+| 1 | Một Húc Giáp, rào yếu và tường bê tông cứng phía sau, hai đường né bên hông | Có thấy rõ lúc còn ngắt được và lúc phải né để quái đâm tường không? |
+| 2 | Một Gai Nhãn đứng lệch trục, có một trụ bê tông làm vật chắn | Có thể đi ngang né cả loạt ba viên, tận dụng khoảng nghỉ để gọi búa về không? |
 | 3 | Một Húc Giáp phía trước và một Gai Nhãn ở góc chéo. Cho phát bắn đầu lệch thời điểm cú húc đầu khoảng 0,5 giây | Người chơi có đủ thời gian chọn giữa ngắt cú húc, giữ Dash để né hoặc lao qua nhóm quái không? |
 
 Cho phép chọn lại từng đợt trong sân thử để so sánh. Mục tiêu 2–3 phút tính cả thời gian thử lại, không kéo dài đợt bằng cách buộc người chơi chờ. Với cú húc đề xuất 20 sát thương, người chơi mất 20 HP và bị ngắt nếu đang vận chiêu, mất 6 HP và đi tới đích nếu đang lao theo búa, mất 0 HP trong Dash. Đạn nhẹ 6 sát thương không ngắt vận chiêu.
@@ -99,11 +99,11 @@ Cho phép chọn lại từng đợt trong sân thử để so sánh. Mục tiê
 | Sol A • Nền tảng và tích hợp | Khung web, vòng lặp, cấu hình chung, camera, chiếu chuột xuống sân và tích hợp. | Tạm dừng, reset, phối hợp các hệ thống, bàn giao bản chạy. |
 | Sol B • Điều khiển | Hồi độc lập 1,5 giây mỗi lượt, tối đa 2–3 lượt, khoảng chờ ban đầu 0,5 giây. Chỉ dùng lượt khi Dash thực sự bắt đầu. Tách chạm sau Dash và giữ để vận chiêu. | Đi chậm, xử lý hủy khi né hoặc bị đòn nặng ngắt trong lúc vận. Đã lao thì tiếp tục tới đích. Trừ 35 khi bắt đầu lao. Ném, thu ở 0 năng lượng. |
 | Sol C • Mjölnir | Combo, thời điểm ngắt đòn 1–2, mốc vung xong đòn 3, Dash Strike dùng sát thương đòn 1, vùng đập nhỏ và đặt lại combo. | Dùng vị trí hiện tại của Keneji để cập nhật hướng thu kể cả khi Dash. Ghi nhận mục tiêu theo quỹ đạo thực của từng chiều. Cung cấp thời điểm búa đáp, mã cú lao, đường lao, hai rìa, tâm và vành ngoài vùng đáp. |
-+| Sol D • Mục tiêu và quái | Đích tập có phản hồi choáng trong và ngoài phạm vi Dash Strike, một lần trúng mỗi nhát trên mỗi mục tiêu. | Húc Giáp phá rào, choáng tường cứng, Gai Nhãn bắn ba viên, xử lý choáng khi chuẩn bị ra đòn, bãi điện tối đa 3 giây, sát thương lượt về × 0,5. Chọn vùng mạnh nhất theo từng cú lao và mục tiêu. Sát thương nhận vào × 0 khi Dash, × 0,3 khi lao theo búa. Nhiễm điện 2 lần theo HP tối đa và choáng 1 giây khi tê liệt. |
+| Sol D • Mục tiêu và quái | Đích tập có phản hồi choáng trong và ngoài phạm vi Dash Strike, một lần trúng mỗi nhát trên mỗi mục tiêu. | Húc Giáp phá rào, choáng tường cứng, Gai Nhãn bắn ba viên, xử lý choáng khi chuẩn bị ra đòn, bãi điện tối đa 3 giây, sát thương lượt về × 0,5. Chọn vùng mạnh nhất theo từng cú lao và mục tiêu. Sát thương nhận vào × 0 khi Dash, × 0,3 khi lao theo búa. Nhiễm điện 2 lần theo HP tối đa và choáng 1 giây khi tê liệt. |
 | Sol E • Hình ảnh và giao diện | Mô hình sân, Keneji, búa, ba hoạt ảnh thường, cú đập Dash Strike, báo choáng và hiển thị hồi từng lượt Dash. | Hiển thị máu, năng lượng, vệt lao hình nêm và đường ngắm mảnh, xóa tín hiệu khi bị ngắt. Phân biệt bãi điện khi ném với trường điện khi lao, tín hiệu choáng và nhiễm điện. |
 | Astra 6.3 • Review độc lập | Kiểm tra ngắt đòn 1–2 so với 3, Dash Strike bằng đòn 1, không phát kèm đánh thường và trả combo về 1, hồi từng lượt, nâng cấp chỉ rút ngắn khoảng chờ, giới hạn 3 lượt, mất tiêu điểm và reset. | Đối chiếu 35 năng lượng, ném và thu ở 0, bẻ đường về khi Dash, hệ số 50%, bãi tối đa 3 giây, miễn sát thương suốt Dash và giảm 70% khi lao mà không bị dừng, ngắt đòn quái lúc lấy đà, ưu tiên vùng mạnh nhất, 2 lần mất 0,05% HP tối đa và thời hạn choáng. |
 
-+**Phân công chính thức.** [Danh sách 10 phần](PHASE-01-PARTS.md) quy định đầu việc theo issue. Tác giả mở PR và sửa lỗi. Astra 6.3 review từng bản cuối. Điều phối viên merge sau review, tổng hợp README và cập nhật hướng dẫn khi có thay đổi.
+**Phân công chính thức.** [Danh sách 10 phần](PHASE-01-PARTS.md) quy định đầu việc theo issue. Tác giả mở PR và sửa lỗi. Astra 6.3 review từng bản cuối. Điều phối viên merge sau review, tổng hợp README và cập nhật hướng dẫn khi có thay đổi.
 
 ## Phiếu chơi thử cho chủ dự án
 
