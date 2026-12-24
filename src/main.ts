@@ -394,9 +394,11 @@ function initializeArena() {
     } else if (fromKeyboard) {
       return;
     } else if (phase === 'cleared') {
+      simulation.discardPending();
       arena.advance();
       refreshPause(true);
     } else if (phase === 'defeat') {
+      simulation.discardPending();
       arena.replay();
       refreshPause(true);
     } else {
@@ -406,6 +408,7 @@ function initializeArena() {
 
   function replayArenaWave() {
     if (!arena || !state.paused) return;
+    simulation.discardPending();
     arena.replay();
     refreshPause(true);
   }

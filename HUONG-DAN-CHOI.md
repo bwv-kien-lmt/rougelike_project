@@ -105,11 +105,11 @@ Mở `?encounter=arena`. Mỗi đợt mở bằng màn giới thiệu. Đọc g�
 | --- | --- |
 | `Esc` hoặc nút **Tạm dừng** | Dừng hoặc tiếp tục đợt đang chơi. Đổi tab cũng tự dừng. |
 | **Chơi lại đợt** | Dựng lại đợt hiện tại, đưa HP và năng lượng về đúng giá trị lúc bắt đầu đợt đó. Không nạp đầy. Có trong menu tạm dừng, màn qua đợt, màn thua và màn thắng. |
-| `R`, **Đặt lại sân** hoặc **Chơi lại từ đầu** | Vào lại phòng, có 70/70 năng lượng và 100 HP, quay về màn mở đầu của đợt đầu. |
+| `R`, **Đặt lại sân** hoặc **Chơi lại từ đầu** | Vào lại phòng, có 70/70 năng lượng và 100 HP, quay về màn mở đầu của đợt xuất phát, tức đợt 1 hoặc đợt ghi trong `&wave=`. |
 | Keneji gục | Màn thua cho chọn **Chơi lại đợt** hoặc **Chơi lại từ đầu**. |
 | Dọn xong đợt 3 | Màn **Hoàn thành võ đài 1B** cho chọn chơi lại đợt 3 hoặc chơi lại từ đầu. |
 
-Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `?encounter=arena&wave=3`. Mở bằng địa chỉ này là vào phòng mới nên có đủ 70 năng lượng.
+Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `?encounter=arena&wave=3`. Mở bằng địa chỉ này là vào phòng mới nên có đủ 70 năng lượng. Khi đó `R` và **Chơi lại từ đầu** đưa về đợt ghi trong địa chỉ. Bỏ `&wave=` để quay về đợt 1.
 
 ## Chưa hoàn thành trong Phase 1
 

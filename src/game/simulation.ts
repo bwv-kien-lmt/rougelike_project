@@ -61,6 +61,11 @@ export function createSimulation(modules: readonly GameModule[], initiallyPaused
         cancelInput();
       }
     },
+    // Drops queued commands and events, including attack samples kept while paused.
+    discardPending() {
+      commands = [];
+      events = [];
+    },
     reset() {
       cancelInput();
       commands = [];

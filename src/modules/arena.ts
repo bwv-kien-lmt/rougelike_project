@@ -110,7 +110,8 @@ export function createArena(startWave = 0) {
   let enemies: GameEntity[] = [];
   let checkpoint = { hp: 0, energy: 0 };
 
-  // Runs while the simulation is paused. Keneji keeps HP and energy, everything else starts clean.
+  // Runs while the simulation is paused, after the caller has discarded queued commands and events,
+  // so no attack sample from the previous wave reaches the new enemies. Keneji keeps HP and energy.
   function setupWave(ctx: GameContext, index: number) {
     const { state } = ctx;
     for (const entity of [...state.entities.values()]) {
