@@ -16,13 +16,15 @@ Giữ chuột trái khi cầm búa để xem đường lao và hai vòng đáp, 
 
 Chọn **Varkha · Trận trùm** trong bảng **Chế độ** hoặc mở `?encounter=boss`. Keneji có 100 HP và 70 năng lượng. Varkha có 1.650 HP, vỡ giáp ở mốc 50% và thêm đòn nổ trễ sau cú húc. Đọc vùng báo trên sân để né húc, vết nứt và sóng chấn động, rồi phản công khi lõi mở. `Esc` tạm dừng, `R` quay về màn giới thiệu, **Tái đấu** bắt đầu ngay một trận mới sau khi thắng hoặc thua. Xem [hướng dẫn trận Varkha](HUONG-DAN-CHOI.md#trận-varkha-mẫu-chúa-khe-nứt).
 
+Búa bay có thể gây sát thương cho Varkha hai lần liên tiếp, đủ cho một lượt đi và một lượt về. Hạn mức hồi một lần mỗi 0,32 giây mô phỏng, tích tối đa hai lần và nạp đầy khi tái đấu. Lúc hết hạn mức, búa vẫn ném và thu được. Lõi mở vẫn tăng sát thương cho những lượt trúng còn hạn mức.
+
 **Bàn giao #27.** Có thể thay mô hình trong [src/view/varkha.ts](src/view/varkha.ts). `createVarkhaView(): EntityView` nhận `BossEntity` trong `update(entity, state)`. Root được đặt theo `entity.position` và xoay theo `entity.facing` bởi bộ view chung. `getBossPose(boss): BossPose` trong [src/game/boss.ts](src/game/boss.ts) cung cấp `phase`, `stage`, `attack`, `direction` XZ, `stageStartedAt`, `stageEndsAt`, `attackStartedAt`, `hurtUntil`, `electrifiedUntil`, `moving`, `interruptible`, `guarded` và `exposedCore`. Các thời điểm dùng giây mô phỏng theo `state.timeSeconds`, trạng thái choáng là `stage === 'staggered'`. `BossEntity.telegraphs` công bố vùng báo theo tọa độ thế giới và được [view vùng báo](src/view/boss-telegraphs.ts) dựng riêng. Phần #25 dùng sinh vật dựng hình trực tiếp trong mã và nền sân hiện tại. Hoàn thiện ngoại hình và cảnh quan thuộc #27.
 
 ## Phase 1.5 · Kiểm thử chiến đấu và thiết kế bản lưu (#24)
 
 Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
 
-Bộ kiểm thử có 32 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 9 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng.
+Bộ kiểm thử có 34 ca. `tests/aim.test.ts` có 11 ca của #23, kiểm tra đường ngắm và điểm đáp khi có vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng.
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 

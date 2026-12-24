@@ -23,7 +23,8 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu**. Keneji vào sâ
 | Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
 | Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
-- Giáp hấp thụ thêm sát thương khi Mjölnir bay đi hoặc về. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Cú lao trúng vẫn gây nhiễm điện.
+- Giáp giảm sát thương búa bay. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
+- Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
 - Hai cú lao tiêu hết 70 năng lượng. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc chọn điểm đáp hợp lệ, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
 - Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
 
@@ -79,7 +80,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
 
-`npm test` chạy 32 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung và 9 ca về trận Varkha. Có thể chạy từ thư mục dự án mà không cần mở game.
+`npm test` chạy 34 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung và 11 ca về trận Varkha. Có thể chạy từ thư mục dự án mà không cần mở game.
 
 ## Lao theo búa
 

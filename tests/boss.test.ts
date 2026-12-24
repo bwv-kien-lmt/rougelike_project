@@ -122,6 +122,8 @@ test('bãi điện ngắt đúng lúc, giáp khóa chặn choáng và mỗi bãi
   assert.equal(field.contacts.get(enemy().id), 'inside');
   const fieldEvents = () => events.filter((event) => event.type === 'hit' && event.attackId.startsWith(field.id));
   assert.equal(fieldEvents().length, 1);
+  const earlyHit = fieldEvents()[0];
+  assert.ok(earlyHit.type === 'hit' && earlyHit.stunSeconds === 0.35);
   const interruptedAt = enemy().pose.stageStartedAt;
   step(12);
   assert.equal(enemy().pose.stageStartedAt, interruptedAt);
@@ -139,15 +141,21 @@ test('bãi điện ngắt đúng lúc, giáp khóa chặn choáng và mỗi bãi
   guarded.sample('heavy-stun', { damage: 100, stunSeconds: 1 });
   assert.equal(guarded.enemyHp(), bossMaxHp - 55);
   assert.equal(guarded.enemy().pose.stage, 'locked');
+  const guardedHit = guarded.events.find((event) => event.type === 'hit' && event.attackId === 'heavy-stun');
+  assert.ok(guardedHit?.type === 'hit' && guardedHit.stunSeconds === 0);
 
   const lateField = setup();
-  lateField.until(() => lateField.enemy().pose.stage === 'locked');
-  lateField.throwHammer();
-  lateField.until(() => getElectricField(lateField.sim.state)?.contacts.has(lateField.enemy().id) === true);
+  lateField.step(58);
+  lateField.throwHammer({ x: 0, z: -3.96 });
+  lateField.step(14);
+  assert.equal(lateField.enemy().pose.stage, 'locked');
+  assert.ok(!lateField.events.some((event) => event.type === 'hit' && event.attackId.includes('-field-')));
   lateField.step();
+  assert.equal(lateField.sim.state.tick, 73);
+  assert.equal(lateField.enemy().pose.stage, 'locked');
   const fieldHit = lateField.events.find((event) => event.type === 'hit' && event.attackId.includes('-field-'));
-  assert.ok(fieldHit?.type === 'hit' && fieldHit.stunSeconds === 0);
-  assert.ok(lateField.enemy().pose.guarded);
+  assert.ok(fieldHit?.type === 'hit');
+  assert.equal(fieldHit.stunSeconds, 0);
 
   until(() => enemy().pose.interruptible);
   assert.equal(enemy().telegraphs[0].state, 'interruptible');
@@ -177,6 +185,8 @@ test('né vòng nứt bằng cách chạy, lõi mở sau sóng và nhận sát t
   sample('core', { damage: 20, stunSeconds: 1 });
   assert.equal(match.enemyHp(), healthBefore - 30);
   assert.equal(enemy().pose.stage, 'recovery');
+  sample('core-hammer', { damage: 28, delivery: 'thrown-hammer', impact: 'light' });
+  assert.equal(match.enemyHp(), healthBefore - 30 - 42);
 
   // Place Keneji in range for this fixture. The full-fight test moves only through commands.
   player().position = { x: enemy().position.x - 2.1, z: enemy().position.z };
@@ -271,6 +281,73 @@ test('ném và thu liên tục khi đứng yên dẫn tới thua', (context) => 
   assert.equal(boss.result(), 'defeat');
   assert.equal(hp(), 0);
   assert.ok(enemyHp() >= bossMaxHp / 3);
+});
+
+test('đứng yên ném sát chân vẫn thua ở các cự ly và nhịp bấm gần nhau', (context) => {
+  const cases = [
+    { aim: { x: 0, z: 0.2 }, interval: 1 },
+    { aim: { x: 0, z: 0.1 }, interval: 1 },
+    { aim: { x: 0.1, z: 0.35 }, interval: 2 },
+    { aim: { x: -0.15, z: 0.55 }, interval: 5 },
+  ];
+  for (const { aim, interval } of cases) {
+    const { boss, sim, enemyHp, hp, player, throwHammer, step } = setup();
+    while (sim.state.tick < 60 * 120 && boss.result() === 'fighting') {
+      if (sim.state.tick % interval === 0) throwHammer(aim);
+      step();
+    }
+    context.diagnostic(`Ngắm (${aim.x}, ${aim.z}), bấm mỗi ${interval} bước: ${boss.result()} ở bước ${sim.state.tick}, ` +
+      `Keneji còn ${hp()} HP và ${player().energy} năng lượng, Varkha còn ${Math.ceil(enemyHp())} HP.`);
+    assert.equal(boss.result(), 'defeat');
+    assert.equal(hp(), 0);
+    assert.equal(player().energy, 70);
+    assert.ok(enemyHp() > bossMaxHp / 2);
+  }
+});
+
+test('hạn mức giữ trọn hai chiều búa, bỏ qua mẫu lặp và nạp lại khi tái đấu', () => {
+  const close = setup();
+  const { enemy, player, enemyHp, sim, events, step, sample, throwHammer } = close;
+  const nearAim = { x: 0, z: 0.2 };
+  const armoredPair = [28 * 0.55 * 0.5, 14 * 0.55 * 0.5];
+  function hammerDamage(from: number, log: GameEvent[]) {
+    return log.slice(from).flatMap((event) => event.type === 'hit' &&
+      (event.attackId.endsWith('-outbound') || event.attackId.endsWith('-returning')) ? [event.damage] : []);
+  }
+  function closePair() {
+    const start = events.length;
+    enemy().position = { x: 0, z: 1.25 };
+    throwHammer(nearAim);
+    step();
+    assert.equal(player().hammerState, 'grounded');
+    throwHammer(nearAim);
+    step(2);
+    assert.equal(player().hammerState, 'held');
+    return hammerDamage(start, events);
+  }
+  assert.deepEqual(closePair(), armoredPair);
+  assert.deepEqual(closePair(), []);
+  const throwSample = { damage: 28, delivery: 'thrown-hammer', impact: 'light' } as const;
+  const before = enemyHp();
+  sample('consumed-while-limited', throwSample);
+  step(20);
+  sample('consumed-while-limited', throwSample);
+  assert.equal(enemyHp(), before);
+  sample('new-flight', throwSample);
+  assert.equal(enemyHp(), before - armoredPair[0]);
+  sample('new-flight', throwSample);
+  assert.equal(enemyHp(), before - armoredPair[0]);
+  sim.reset();
+  assert.deepEqual(closePair(), armoredPair);
+
+  const ordinary = setup();
+  ordinary.enemy().position = { x: 0, z: 3.5 };
+  ordinary.throwHammer({ x: 0, z: 5 });
+  ordinary.until(() => ordinary.player().hammerState === 'grounded');
+  ordinary.throwHammer();
+  ordinary.until(() => ordinary.player().hammerState === 'held');
+  ordinary.step();
+  assert.deepEqual(hammerDamage(0, ordinary.events), armoredPair);
 });
 
 function unit(x: number, z: number): GroundPoint {

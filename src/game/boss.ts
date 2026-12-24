@@ -86,6 +86,8 @@ const quakeReach = 6.55;
 const quakeWidth = 0.65;
 const quakeTravel = 0.76;
 const shellThrowMultiplier = 0.5;
+const hammerHitCapacity = 2;
+const hammerHitRechargeSeconds = 0.32;
 const epsilon = 1e-8;
 const up = { x: 0, z: 1 };
 
@@ -141,6 +143,8 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
   let order = 0;
   let serial = 0;
   let nextAt = 0;
+  let hammerHitBudget = hammerHitCapacity;
+  let hammerBudgetAt = 0;
   const hits: AttackHits = new Map();
   const outgoing: AttackHits = new Map();
 
@@ -348,6 +352,8 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       cast = null;
       order = serial = 0;
       nextAt = 0.95;
+      hammerHitBudget = hammerHitCapacity;
+      hammerBudgetAt = state.timeSeconds;
       hits.clear();
       outgoing.clear();
       const player = findPlayer(state);
@@ -376,11 +382,21 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
       if (result !== 'fighting' || command.type !== 'attack') return;
       const { attack } = command;
       if (attack.targetId && attack.targetId !== enemy.id) return;
-      const armoredThrow = attack.delivery === 'thrown-hammer' && !enemy.pose.exposedCore;
-      const received = armoredThrow ? { ...attack, damage: attack.damage * shellThrowMultiplier } : attack;
-      const hit = resolveAttackHit(received, enemy, hits, context);
-      if (!hit) return;
       const now = context.state.timeSeconds;
+      const interruptible = enemy.pose.interruptible && now < enemy.pose.stageEndsAt - epsilon;
+      const received = !interruptible && (attack.stunSeconds ?? 0) > 0 ? { ...attack, stunSeconds: 0 } : attack;
+
+      // Two contacts cover both legs of a fresh throw. Refilling is independent of throw and recall speed.
+      const thrown = attack.delivery === 'thrown-hammer';
+      const available = Math.min(hammerHitCapacity, hammerHitBudget + (now - hammerBudgetAt) / hammerHitRechargeSeconds);
+      const armor = thrown && !enemy.pose.exposedCore ? shellThrowMultiplier : 1;
+      const damageScale = thrown && available < 1 - epsilon ? 0 : armor;
+      const hit = resolveAttackHit(received, enemy, hits, context, damageScale);
+      if (!hit) return;
+      if (thrown && hit.damage > 0) {
+        hammerHitBudget = Math.max(0, available - 1);
+        hammerBudgetAt = now;
+      }
       const health = getCombatHealth(enemy)!;
       if (health.hp === 0) {
         finish('victory', now);
@@ -394,7 +410,7 @@ export function createBossSimulation(findPlayer: (state: GameState) => GameEntit
         order = 0;
         nextAt = now + 1;
         stage('breaking', now, nextAt, { phase: 2 });
-      } else if (hit.stunSeconds > 0 && enemy.pose.interruptible) {
+      } else if (hit.stunSeconds > 0) {
         cancelCast();
         nextAt = now + Math.max(0.68, Math.min(1, hit.stunSeconds));
         stage('staggered', now, nextAt);
