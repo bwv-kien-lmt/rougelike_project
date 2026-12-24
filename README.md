@@ -4,15 +4,15 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 ## Phase 1 · Bản thử chiến đấu
 
-**1/10 phần đã tích hợp.** Sân 3D, camera và điểm ngắm đã có. Mốc 1A bổ sung điều khiển, đích tập và đòn đánh trước khi chuyển sang trận chiến ba đợt của mốc 1B.
+**2/10 phần đã tích hợp, gồm #1 và #4.** Sân 3D có camera điều chỉnh được, điểm ngắm và ba đích tập. Nhấn `R` để đặt lại sân. Điều khiển Keneji và đánh đích bằng Dash Strike cần thêm #2 và #3.
 
 | Issue | Phần việc | Phụ trách | Tiến độ |
 | --- | --- | --- | --- |
 | [#1](https://github.com/bwv-kien-lmt/rougelike_project/issues/1) | Khởi tạo sân 3D và giao diện chung cho các module | Sol A | Hoàn thành |
-| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Sẵn sàng |
+| [#2](https://github.com/bwv-kien-lmt/rougelike_project/issues/2) | Điều khiển Keneji và hai lượt Dash | Sol B | Đang thực hiện |
 | [#3](https://github.com/bwv-kien-lmt/rougelike_project/issues/3) | Combo ba đòn và Dash Strike | Sol C | Chờ #2 |
 | [#4](https://github.com/bwv-kien-lmt/rougelike_project/issues/4) | Đích tập và xử lý sát thương, choáng | Sol D | Hoàn thành |
-| [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Chờ #2, #3, #4 |
+| [#5](https://github.com/bwv-kien-lmt/rougelike_project/issues/5) | Bàn giao 1A với hình ảnh Keneji và sân tập | Sol E | Chờ #2, #3 |
 | [#6](https://github.com/bwv-kien-lmt/rougelike_project/issues/6) | Ném, bẻ hướng thu Mjölnir và bãi điện | Sol C | Chờ #5 |
 | [#7](https://github.com/bwv-kien-lmt/rougelike_project/issues/7) | Lao theo búa, trường điện và phản ứng khi trúng đòn | Sol B | Chờ #6 |
 | [#8](https://github.com/bwv-kien-lmt/rougelike_project/issues/8) | Húc Giáp, tường cứng và vật cản yếu | Sol D | Chờ #5 |
@@ -42,7 +42,7 @@ Mở `http://localhost:5173/` hoặc địa chỉ Vite in trong terminal. Với 
 - Nhấn `Esc` để tạm dừng hoặc tiếp tục. Đổi tab hay chuyển sang cửa sổ khác sẽ dừng mô phỏng và hủy đầu vào đang giữ. Khi quay lại, nhấn **Tiếp tục** hoặc `Esc`.
 - Nhấn `R` hoặc **Đặt lại sân** để đặt lại mô phỏng. Camera có nút đặt lại riêng.
 
-Để dựng và mở bản production cục bộ, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Phần #1 chỉ có sân, camera và ngắm. Điều khiển nhân vật và Dash thuộc #2, đòn đánh thuộc #3, còn đích tập, sát thương và choáng thuộc #4.
+Để mở bản đóng gói trên máy, chạy `npm run build`, rồi `npm run preview` và mở địa chỉ Vite in ra. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) để thử camera và đặt lại các đích tập.
 
 ## Tích hợp module
 
