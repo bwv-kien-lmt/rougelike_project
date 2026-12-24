@@ -1,4 +1,5 @@
 import { attackOverlaps, getCombatHealth } from '../game/combat';
+import { getBoss } from '../game/boss';
 import { arenaConfig, simulationConfig } from '../game/config';
 import type { GameContext, GameState, GroundPoint, HitArea } from '../game/contracts';
 import { getElectricField, getHammer, hammerId } from '../game/hammer';
@@ -21,7 +22,7 @@ const flightRadius = 0.34;
 const fieldRadius = 2.2;
 const fieldDurationTicks = Math.round(3 / simulationConfig.stepSeconds);
 const fieldStunSeconds = 0.35;
-const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter']);
+const slowableKinds: ReadonlySet<string> = new Set(['target', 'charger', 'shooter', 'boss']);
 
 function launchHammer(player: PlayerEntity, aim: GroundPoint, { state }: GameContext) {
   const x = Math.max(-arenaConfig.halfWidth, Math.min(arenaConfig.halfWidth, aim.x)) - player.position.x;
@@ -91,6 +92,7 @@ function advanceHammer(hammer: HammerEntity, player: PlayerEntity, dt: number, c
         area: { shape: 'capsule', from, to, radius: hammer.radius },
         damage: outbound ? throwDamage : returnDamage,
         impact: 'light',
+        delivery: 'thrown-hammer',
       },
     });
   }
@@ -125,7 +127,9 @@ function updateField(field: ElectricFieldEntity, player: PlayerEntity, dt: numbe
     field.contacts.set(target.id, 'inside');
 
     // A charge can end before the queued impact resolves on the next tick.
-    const stunSeconds = getCharger(state, target.id)?.phase.kind === 'charging' ? 0 : fieldStunSeconds;
+    const guarded = getCharger(state, target.id)?.phase.kind === 'charging' ||
+      (target.kind === 'boss' && !getBoss(state)?.pose.interruptible);
+    const stunSeconds = guarded ? 0 : fieldStunSeconds;
     const attackId = `${field.id}-${target.id}`;
     context.dispatch({
       type: 'attack',

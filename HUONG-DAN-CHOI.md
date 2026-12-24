@@ -8,8 +8,24 @@ Bản hướng dẫn Phase 1.5 trên máy tính, cập nhật ném, thu và bãi
 | Trận thử Húc Giáp | `http://localhost:5173/?encounter=charger` |
 | Trận thử Gai Nhãn | `http://localhost:5173/?encounter=shooter` |
 | Võ đài 1B, ba đợt | `http://localhost:5173/?encounter=arena` |
+| Varkha, Mẫu Chúa Khe Nứt | `http://localhost:5173/?encounter=boss` |
 
-Bảng **Chế độ** bên phải trang có liên kết tới cả bốn chế độ.
+Bảng **Chế độ** bên phải trang có liên kết tới cả năm chế độ.
+
+## Trận Varkha, Mẫu Chúa Khe Nứt
+
+Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu**. Keneji vào sân với 100 HP, 70 năng lượng và hai lượt Dash. Thanh phía trên sân hiện HP hai bên. Vạch giữa thanh Varkha đánh dấu mốc vỡ giáp ở 825/1.650 HP.
+
+| Dấu hiệu | Cách xử lý |
+| --- | --- |
+| Dải mũi tên húc xanh, viền đứt nét | Varkha đang lấy đà. Ngắt bằng Dash Strike, cú lao trúng vùng lõi của chiêu hoặc lần chạm đầu vào bãi điện mới. Sau khi dải chuyển đỏ, hướng đã khóa và nó tiếp tục tấn công khi trúng đòn choáng. |
+| Dải húc đỏ | Chạy sang một bên vệt hoặc Dash qua. Ở pha 2, rời vòng cam ở điểm Varkha dừng trước khi vòng trong co hết. Cú nổ tính sát thương riêng. |
+| Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
+| Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
+
+- Giáp hấp thụ thêm sát thương khi Mjölnir bay đi hoặc về. Lõi mở sau sóng nhận thêm sát thương từ cả búa bay lẫn đánh thường. Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Cú lao trúng vẫn gây nhiễm điện.
+- Hai cú lao tiêu hết 70 năng lượng. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Năng lượng giữ nguyên khi vỡ giáp.
+- Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
 
 ## Chơi thử 1A
 
