@@ -479,9 +479,27 @@ const legacyModes = [
   ['arena', 'Bắt đầu đợt 1'], ['boss', 'Bắt đầu'],
 ];
 
-async function oldModes(page, url, viewport) {
+async function legacyReady(page, start) {
+  if (start) {
+    await textIs(page, '#status', 'Sẵn sàng');
+    await textIs(page, '#resume', start);
+    await page.locator('#pause-overlay').waitFor();
+  }
+  await textIs(page, '#hp-readout', '100/100 HP');
+  await textIs(page, '#energy-readout', '70/70');
+  await textIs(page, '#dash-readout', '2/2');
+}
+
+async function startLegacy(page, start) {
+  if (start) await page.locator('#resume').click();
+  else await page.locator('#arena').focus();
+  await page.waitForFunction(() => document.querySelector('#status')?.dataset.state === 'open');
+}
+
+async function oldModes(page, url, viewport, recallDelay) {
+  const modes = recallDelay === undefined ? legacyModes : legacyModes.filter(([mode]) => mode === 'arena');
   await page.goto(url);
-  for (const [mode, start] of legacyModes) {
+  for (const [mode, start] of modes) {
     if (mode !== 'training') {
       await page.locator(`[data-mode="${mode}"]`).focus();
       await Promise.all([page.waitForURL(`${url}?encounter=${mode}`), page.keyboard.press('Enter')]);
@@ -490,13 +508,8 @@ async function oldModes(page, url, viewport) {
     assert.equal(await page.locator('.modes a').count(), 6);
     assert.equal(await page.locator('.run-hud').isVisible(), false);
     assert.equal(await page.locator('.run-gates').count(), 0);
-    await textIs(page, '#dash-readout', '2/2');
-    await textIs(page, '#energy-readout', '70/70');
-    if (start) {
-      await textIs(page, '#resume', start);
-      await page.locator('#resume').click();
-    } else await page.locator('#arena').focus();
-    await page.waitForFunction(() => document.querySelector('#status')?.dataset.state === 'open');
+    await legacyReady(page, start);
+    await startLegacy(page, start);
     const hud = await page.locator('.combat-hud').boundingBox();
     assert.ok(hud.y + hud.height <= viewport.height);
     const arena = await page.locator('#arena').boundingBox();
@@ -509,6 +522,17 @@ async function oldModes(page, url, viewport) {
     await page.mouse.click(throwX, throwY, { button: 'right' });
     await textIs(page, '#strike-readout', 'Búa đang bay về');
     await textIs(page, '#strike-readout', 'Chạm trái để đánh');
+    if (recallDelay !== undefined) {
+      // Ca tái hiện để Húc Giáp có thời gian đánh trúng sau khi búa về tay.
+      await delay(recallDelay);
+      const hud = await page.evaluate(() => ['#hp-readout', '#strike-readout', '#dash-readout']
+        .map((selector) => document.querySelector(selector).textContent));
+      console.log(`Võ đài ${viewport.width}×${viewport.height} · sau khi thu búa ${recallDelay} ms · ${hud.join(' · ')}`);
+    }
+    // Thử Dash từ trạng thái mới để sát thương ở phần ném/thu búa không ảnh hưởng.
+    await page.keyboard.press('r');
+    await legacyReady(page, start);
+    await startLegacy(page, start);
     await page.keyboard.press('Space');
     await textIs(page, '#dash-readout', '1/2');
     await page.keyboard.press('Escape');
@@ -516,10 +540,7 @@ async function oldModes(page, url, viewport) {
     await page.keyboard.press('Escape');
     await page.locator('#pause-overlay').waitFor({ state: 'hidden' });
     await page.keyboard.press('r');
-    await textIs(page, '#hp-readout', '100/100 HP');
-    await textIs(page, '#energy-readout', '70/70');
-    await textIs(page, '#dash-readout', '2/2');
-    if (start) await textIs(page, '#resume', start);
+    await legacyReady(page, start);
   }
   await page.locator('[data-mode="run"]').focus();
   await Promise.all([page.waitForURL(`${url}?encounter=run`), page.keyboard.press('Enter')]);
@@ -567,6 +588,15 @@ test('Chromium chạy bản dist Hành trình ở nhịp bình thường', async
           await context.close();
         }
       });
+    }
+    if (process.argv.includes('--thu-dash-vo-dai')) {
+      for (const viewport of viewports) {
+        for (const recallDelay of [200, 275, 350]) {
+          await scenario(`${viewport.width}×${viewport.height} · Võ đài với độ trễ ${recallDelay} ms sau khi thu búa`, viewport,
+            (page) => oldModes(page, url, viewport, recallDelay));
+        }
+      }
+      return;
     }
     for (const viewport of viewports) {
       const win = viewport.width === 1366;

@@ -91,6 +91,8 @@ Tám ca hồi quy thử nhấp đúp đúng giữa nút **Bắt đầu phòng** 
 
 `scripts/kiem-tra-2a.mjs` chạy bản `dist` theo nhịp trình duyệt. Kịch bản diệt quái phòng 1 bằng chuột và bàn phím Chromium ở cả hai nhánh, thử kết quả phòng 2, kiểm tra lần nhấn **Bắt đầu** lặp, giữ Space xuyên qua màn chọn và đo tài nguyên qua tám lần đổi phòng. Báo cáo ghi riêng các ca dàn dựng từ #40 và #41. [Lệnh tái hiện và kết quả](docs/kiem-tra-42/README.md)
 
+Ở năm chế độ cũ, bài thử ném và thu búa kết thúc trước khi nhấn `R` để thử Dash từ 100 HP, 70 năng lượng và 2/2 lượt. Trong Võ đài, bài thử bắt đầu lại đợt 1 rồi kiểm tra HUD chuyển từ 2/2 sang 1/2. Tùy chọn `--thu-dash-vo-dai` đạt 6/6 ca với độ trễ 200, 275 và 350 ms trên hai kích thước. Hai lượt `dist` đầy đủ đều đạt 5/5 ca. [Kết quả tái hiện và chạy lại](docs/kiem-tra-42/README.md#kiểm-thử-dash-trong-võ-đài)
+
 HUD Mjölnir hiện **Chọn cổng để tiếp tục** ở màn chọn và **Lượt đã kết thúc** ở màn kết quả. Bộ thử #41 xác nhận lời nhắc khi búa còn dưới đất, chuột phải tại cổng và thao tác thu búa trong trận. Có thể cài Playwright 1.64.1 cùng Chromium vào thư mục tạm hoặc dùng bản cài sẵn tương ứng. [Lệnh cài ngoài dự án và cách chạy](docs/kiem-tra-42/README.md#tái-hiện)
 
 ## Phase 1 · Bản thử chiến đấu
