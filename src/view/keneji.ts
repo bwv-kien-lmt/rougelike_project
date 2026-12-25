@@ -61,7 +61,7 @@ const steelFinish = { color: 0x496b76, metalness: 0.4, roughness: 0.54 };
 const silverFinish = { color: 0xa0c8cc, metalness: 0.22, roughness: 0.53 };
 const lightColor = 0x9bffee;
 
-export function createMjolnir() {
+function buildMjolnirParts() {
   const root = new Group();
   const { box, plate, part, dispose } = createModelParts();
   const suit = new MeshStandardMaterial(suitFinish);
@@ -83,7 +83,28 @@ export function createMjolnir() {
     box(root, [0.24, 0.055, 0.028], [side * 0.24, 0.015, 0.242], light);
   }
 
-  return { root, dispose };
+  return { root, dispose, users: 0 };
+}
+
+let sharedMjolnir: ReturnType<typeof buildMjolnirParts> | undefined;
+
+export function createMjolnir() {
+  // Each pose owns its transforms. The hand, flight and special trail use the same surfaces.
+  const parts = sharedMjolnir ??= buildMjolnirParts();
+  parts.users++;
+  let disposed = false;
+  return {
+    root: parts.root.clone(),
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      parts.users--;
+      if (parts.users === 0) {
+        sharedMjolnir = undefined;
+        parts.dispose();
+      }
+    },
+  };
 }
 
 export function createKeneji() {

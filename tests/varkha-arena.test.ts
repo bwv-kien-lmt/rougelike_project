@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { Raycaster, Scene, Vector3 } from 'three';
+import { Raycaster, Scene } from 'three';
 import { createArenaCamera } from '../src/view/camera';
 import { buildVarkhaArena } from '../src/view/varkha-arena';
 

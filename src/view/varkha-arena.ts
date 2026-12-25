@@ -165,7 +165,7 @@ function buildStreet(halfWidth: number, halfDepth: number, random: () => number)
   return street;
 }
 
-export function buildVarkhaArena(scene: Scene) {
+export function buildVarkhaArena(scene: Scene, shadowSize: 1024 | 2048 = 2048) {
   const { halfWidth, halfDepth } = arenaConfig;
   const root = new Group();
   root.name = 'Giao lộ Khe Nứt';
@@ -448,7 +448,7 @@ export function buildVarkhaArena(scene: Scene) {
   const key = new DirectionalLight(0xffd5ae, 2.38);
   key.position.set(-8, 23, 7);
   key.castShadow = true;
-  key.shadow.mapSize.set(2048, 2048);
+  key.shadow.mapSize.set(shadowSize, shadowSize);
   key.shadow.camera.left = key.shadow.camera.bottom = -20;
   key.shadow.camera.right = key.shadow.camera.top = 20;
   key.shadow.camera.far = 48;

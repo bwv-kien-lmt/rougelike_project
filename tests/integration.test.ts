@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { Mesh } from 'three';
 import { createBossSimulation, getBoss } from '../src/game/boss';
 import type { BossEntity } from '../src/game/boss';
 import { getCombatHealth } from '../src/game/combat';
-import type { GroundPoint } from '../src/game/contracts';
+import type { GameEvent, GroundPoint } from '../src/game/contracts';
 import { getObstacles } from '../src/game/obstacles';
 import { createSimulation } from '../src/game/simulation';
 import { getSpecialAim, specialConfig } from '../src/game/special';
@@ -14,6 +15,7 @@ import { getPlayer, playerModule } from '../src/modules/player';
 import { createSpecialModule } from '../src/modules/special';
 import { getBossWarning, getWarning } from '../src/view/combat-hud';
 import { createCombatImpacts, showsDirectHit } from '../src/view/impact';
+import { createMjolnir } from '../src/view/keneji';
 import { createSpecialPlayerEffects } from '../src/view/special';
 
 const acrossFence = { x: 0, z: 7 };
@@ -74,12 +76,13 @@ test('Lời nhắc giữ chuột trái dùng cùng quyết định với vòng �
 function bossFixture() {
   const impacts = createCombatImpacts(() => false);
   const boss = createBossSimulation(getPlayer);
-  const sim = createSimulation([impacts.observer, playerModule.simulation!, attacksModule.simulation!,
+  const events: GameEvent[] = [];
+  const sim = createSimulation([{ event: (event) => { events.push(event); } }, impacts.observer, playerModule.simulation!, attacksModule.simulation!,
     hammerModule.simulation!, createSpecialModule().simulation!, boss.simulation], false);
   sim.reset();
   const enemy = () => getBoss(sim.state)! as BossEntity;
   const visible = () => impacts.root.children.filter((burst) => burst.visible).map((burst) => burst.name);
-  return { sim, enemy, impacts, visible };
+  return { sim, enemy, impacts, visible, events };
 }
 
 test('HUD báo đòn theo vùng báo của Varkha thay vì báo chưa có đòn', () => {
@@ -90,9 +93,10 @@ test('HUD báo đòn theo vùng báo của Varkha thay vì báo chưa có đòn'
     sim.step();
     const boss = enemy();
     const warning = getWarning(sim.state);
-    const attacking = ['windup', 'locked', 'striking'].includes(boss.pose.stage);
-    if (boss.telegraphs.length || attacking) {
-      assert.ok(warning, `Varkha có vùng báo hoặc đang ra đòn ở bước ${sim.state.tick} nhưng HUD không báo`);
+    const nonFissureCue = boss.pose.attack && boss.pose.attack !== 'fissures' &&
+      ['windup', 'locked', 'striking'].includes(boss.pose.stage);
+    if (boss.telegraphs.length || nonFissureCue) {
+      assert.ok(warning, `Mất cảnh báo Varkha ở bước ${sim.state.tick}`);
       assert.deepEqual(warning, getBossWarning(boss));
       seen.add(warning.phase);
       if (boss.pose.interruptible) assert.match(warning.text, /Có thể ngắt|đà|giơ|sắp/);
@@ -102,6 +106,45 @@ test('HUD báo đòn theo vùng báo của Varkha thay vì báo chưa có đòn'
   }
   assert.deepEqual([...seen].sort(), ['active', 'locked', 'preparing']);
 });
+
+for (const { phase, finalIndex, expiresAtTick } of [
+  { phase: 1, finalIndex: 2, expiresAtTick: 345 },
+  { phase: 2, finalIndex: 3, expiresAtTick: 392 },
+]) {
+  test(`HUD xóa cảnh báo khi vòng nứt cuối pha ${phase} vừa hết`, () => {
+    const { sim, enemy, events } = bossFixture();
+    const player = getPlayer(sim.state)!;
+    const health = getCombatHealth(player)!;
+    if (phase === 2) sim.dispatch({ type: 'attack', attack: {
+      id: 'vo-giap-dau-tran', sourceId: player.id, targetId: enemy().id,
+      area: { shape: 'circle', center: enemy().position, radius: 0 }, damage: 1500, impact: 'heavy',
+    } });
+    let finalId: string | undefined;
+    const echoWarnings = new Set<string>();
+    while (sim.state.tick < expiresAtTick - 1) {
+      health.hp = health.maxHp;
+      sim.step();
+      const warning = getBossWarning(enemy());
+      if (warning?.text.startsWith('Vòng nổ trễ')) echoWarnings.add(warning.text);
+      const last = enemy().telegraphs.find((zone) =>
+        zone.attack === 'fissures' && zone.id.endsWith(`-${finalIndex}`));
+      if (!last) continue;
+      finalId = last.id;
+      assert.equal(warning?.text, enemy().telegraphs.some((zone) => zone.state === 'active')
+        ? 'Vết nứt đang bùng' : 'Vết nứt sắp bùng');
+    }
+    assert.equal(enemy().pose.phase, phase);
+    assert.ok(finalId);
+    assert.ok(events.some((event) => event.type === 'hit' && event.attackId === finalId && event.targetId === player.id));
+    assert.equal(enemy().telegraphs.find((zone) => zone.id === finalId)?.state, 'active');
+    if (phase === 2) assert.deepEqual([...echoWarnings], ['Vòng nổ trễ sắp nổ', 'Vòng nổ trễ đang nổ']);
+    sim.step();
+    assert.equal(enemy().pose.stage, 'striking');
+    assert.equal(enemy().pose.attack, 'fissures');
+    assert.equal(enemy().telegraphs.length, 0);
+    assert.equal(getBossWarning(enemy()), undefined);
+  });
+}
 
 test('Varkha trúng đòn thường có hiệu ứng va chạm trên thân', () => {
   const { sim, enemy, impacts, visible } = bossFixture();
@@ -121,4 +164,24 @@ test('Varkha trúng đòn thường có hiệu ứng va chạm trên thân', () 
   assert.equal(showsDirectHit(target), true);
   const burst = impacts.root.children.find((child) => child.visible && child.name === 'tap')!;
   assert.ok(burst.position.y > 1, 'Hiệu ứng phải nằm trên thân Varkha thay vì sát mặt sân');
+});
+
+test('Mjölnir đang bay dùng tài nguyên chung, chỉ giải phóng sau khi mô hình cuối được dọn', () => {
+  const held = createMjolnir();
+  const thrown = createMjolnir();
+  const [inHand] = held.root.children;
+  const [inFlight] = thrown.root.children;
+  assert.ok(inHand instanceof Mesh && inFlight instanceof Mesh);
+  assert.notEqual(inHand, inFlight);
+  assert.equal(inHand.geometry, inFlight.geometry);
+  assert.equal(inHand.material, inFlight.material);
+  assert.ok(!Array.isArray(inHand.material));
+  let released = 0;
+  inHand.geometry.addEventListener('dispose', () => { released++; });
+  inHand.material.addEventListener('dispose', () => { released++; });
+  thrown.dispose();
+  thrown.dispose();
+  assert.equal(released, 0);
+  held.dispose();
+  assert.equal(released, 2);
 });

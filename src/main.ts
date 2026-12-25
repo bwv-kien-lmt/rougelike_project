@@ -181,7 +181,7 @@ function initializeArena() {
 
   const scene = new Scene();
   scene.background = new Color(0x10181a);
-  const varkhaArena = isBoss ? buildVarkhaArena(scene) : undefined;
+  const varkhaArena = isBoss ? buildVarkhaArena(scene, query.get('bong') === 'nhe' ? 1024 : 2048) : undefined;
   if (!varkhaArena) buildArena(scene);
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);

@@ -53,6 +53,13 @@ export function sweepObstacle(from: GroundPoint, to: GroundPoint, radius: number
   const origin = { x: from.x - obstacle.position.x, z: from.z - obstacle.position.z };
   const delta = { x: to.x - from.x, z: to.z - from.z };
   const half = obstacle.halfExtents;
+  const normalX = half ? origin.x - Math.max(-half.x, Math.min(half.x, origin.x)) : origin.x;
+  const normalZ = half ? origin.z - Math.max(-half.z, Math.min(half.z, origin.z)) : origin.z;
+  const contactRadiusSquared = (half ? radius : radius + obstacle.radius) ** 2;
+  const separation = normalX ** 2 + normalZ ** 2 - contactRadiusSquared;
+  // At exact contact, a strictly outward step leaves this convex footprint.
+  const rounding = 8 * Number.EPSILON * Math.max(1, contactRadiusSquared);
+  if (Math.abs(separation) <= rounding && normalX * delta.x + normalZ * delta.z > 0) return undefined;
   let contact: number;
   if (half) {
     contact = Math.min(boxContact(origin, delta, half.x + radius, half.z),

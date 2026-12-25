@@ -40,9 +40,9 @@ export function getBossWarning(boss: Readonly<BossEntity>): CombatWarning | unde
     const text = echo ? (phase === 'active' ? 'Vòng nổ trễ đang nổ' : 'Vòng nổ trễ sắp nổ') : bossWarnings[telegraph.attack][telegraph.state];
     warning = { text, phase };
   }
-  // Fissures leave short gaps between rings while the attack is still running.
+  // Each fissure warns only for the lifetime of its own ground marker.
   const { stage, attack, interruptible } = boss.pose;
-  if (!warning && attack && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
+  if (!warning && attack && attack !== 'fissures' && (stage === 'windup' || stage === 'locked' || stage === 'striking')) {
     const state = stage === 'striking' ? 'active' : interruptible ? 'interruptible' : 'warning';
     warning = { text: bossWarnings[attack][state], phase: telegraphPhases[state] };
   }

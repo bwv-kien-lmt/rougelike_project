@@ -145,6 +145,24 @@ test('Áp sát rào và biên sân thì không hiện vòng đáp hoặc trừ n
   }
 });
 
+test('Tại Z=1,19 chạm đúng mép rào, có thể rời rào nhưng không thể lao xuyên rào', () => {
+  const touching = { x: 0, z: 1.19 };
+  const inward = setup(touching);
+  hold(inward, acrossFence);
+  assert.equal(previewPoint(inward), null);
+  release(inward, acrossFence);
+  assert.equal(inward.player.specialFlight, null);
+  assert.equal(inward.player.energy, 70);
+  assertPoint(inward.player.position, touching);
+
+  for (const start of [touching, fenceLanding]) {
+    const outward = setup(start);
+    const away = { x: 0, z: -2 };
+    hold(outward, away);
+    assertLanding(outward, away, away);
+  }
+});
+
 test('Dash hủy lần giữ và đường trống giữ các cấp sát thương cùng mức năng lượng 70 → 35 → 0', () => {
   const fixture = setup(origin, false);
   const { simulation, player } = fixture;

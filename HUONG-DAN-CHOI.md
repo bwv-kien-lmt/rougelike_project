@@ -28,6 +28,8 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao 
 - Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
 - Hai cú lao tiêu hết 70 năng lượng. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc **Rê chuột lên sân để chọn điểm đáp**, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Nếu HUD báo **Vật cản chặn đường lao · Đổi hướng**, hãy đổi hướng ngắm. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
 - Dùng `Esc` hoặc **Tạm dừng** để dừng và tiếp tục. Nhấn `R` hoặc **Đặt lại sân** để dựng lại trận và về màn **Bắt đầu**. Nút **Tái đấu** ở màn thắng hoặc thua đặt lại toàn bộ và vào đánh ngay.
+- Khi vòng nứt cuối hết, ô **Báo đòn** xóa cảnh báo vết nứt. Ở pha 2, vẫn rời vòng nổ trễ màu cam sau cú húc. Bật **Giảm chuyển động** trong hệ điều hành để dừng xoay lõi, sao choáng và cổng. Hoạt ảnh mở giáp và vùng báo vẫn thể hiện diễn biến trận.
+- Nếu trận Varkha giật, mở `?encounter=boss&bong=nhe` để giảm độ phân giải bóng xuống 1024. Bỏ `&bong=nhe` để trở lại bóng 2048.
 
 ## Chơi thử 1A
 
@@ -82,7 +84,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
 
-`npm test` chạy 46 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung, 11 ca về trận Varkha, 5 ca về hiệu ứng va chạm, 3 ca tích hợp HUD với Varkha và vòng ngắm, 2 ca về mô hình Varkha và 2 ca về cảnh rìa ở các góc camera. Có thể chạy từ thư mục dự án mà không cần mở game.
+`npm test` chạy 50 ca tự động về đường ngắm, chiến đấu, Varkha, HUD và hình ảnh. Có thể chạy từ thư mục dự án mà không cần mở game.
 
 ## Lao theo búa
 
@@ -141,7 +143,7 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 - Chưa có âm thanh, boon, giao diện nâng cấp Dash hay nâng cấp hồi năng lượng.
 - Tải lại trang sẽ mở trận từ đầu. Tiến độ phòng và nâng cấp vĩnh viễn đang ở bước thiết kế cho Phase 2–3.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
-- Thông số quái, sát thương và nhịp đợt vẫn là bản thử. Số đo hiện có dùng kết xuất phần mềm. [Kiểm chứng Giao lộ Khe Nứt](docs/anh-27/README.md)
+- Thông số quái, sát thương và nhịp đợt vẫn là bản thử. [Số đo và giới hạn kiểm chứng](docs/kiem-tra-28/README.md)
 - Góc camera cuối chờ ảnh tham khảo.
 
 ## Phản hồi cần từ chủ dự án

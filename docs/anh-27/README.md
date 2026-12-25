@@ -41,7 +41,7 @@ npm.cmd run dev -- --host 127.0.0.1 --port 54927 --strictPort
 Mở một PowerShell khác ở cùng thư mục.
 
 ```powershell
-$env:PLAYWRIGHT_27 = 'C:/Users/kien.lmt/AppData/Local/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright'
+# Đặt PLAYWRIGHT_27 trỏ tới thư mục mô-đun Playwright đã cài.
 $env:VITE_27_URL = 'http://127.0.0.1:54927'
 node docs/anh-27/kiem-tra.cjs --pictures --smoke --bench
 node docs/anh-27/kiem-tra.cjs --before-occlusion --occlusion
@@ -66,3 +66,5 @@ Kết quả từ một lượt Chromium headless trên Windows với ANGLE Swift
 | Khoảng giữa hai khung trình duyệt | 83,3 / 133,4 ms | 66,6 / 100,0 ms |
 
 Lượt vẽ trung vị giảm khoảng 51% và số tam giác trung vị tăng khoảng 41% trong lượt đo này. Còn thiếu số liệu trên GPU thật và cấu hình thấp. `npm.cmd run build` thành công với cảnh báo gói JavaScript vượt 500 kB.
+
+Lượt #28 đo riêng ảnh hưởng của bóng 1024 và 2048 trên bản đã ghép #27, với bốn cặp luân phiên thứ tự và ảnh cùng tick. [Kiểm chứng tích hợp #28](../kiem-tra-28/README.md#bóng-varkha-trên-bản-tích-hợp)

@@ -17,18 +17,24 @@ test('chân Varkha đặt lại thế khi bỏ qua khung hình và giải phóng
   const oldModel = scene.root.children[0];
 
   const allocated = new Set<BufferGeometry | Material | InstancedMesh>();
+  const track = (resource: BufferGeometry | Material | InstancedMesh) => {
+    if (allocated.has(resource)) return;
+    allocated.add(resource);
+    const release = () => { allocated.delete(resource); };
+    if (resource instanceof InstancedMesh) resource.addEventListener('dispose', release);
+    else resource.addEventListener('dispose', release);
+  };
   const legs: InstancedMesh[] = [];
   oldModel.traverse((node) => {
     if (!(node instanceof Mesh)) return;
-    allocated.add(node.geometry);
-    if (!Array.isArray(node.material)) allocated.add(node.material);
+    track(node.geometry);
+    if (!Array.isArray(node.material)) track(node.material);
     if (node instanceof InstancedMesh) {
-      allocated.add(node);
+      track(node);
       legs.push(node);
     }
   });
   assert.ok(legs.length > 0);
-  for (const resource of allocated) resource.addEventListener('dispose', () => allocated.delete(resource));
 
   boss.position = { x: 7, z: 3 };
   boss.facing = Math.PI * 0.8;
