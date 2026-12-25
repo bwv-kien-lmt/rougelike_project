@@ -10,16 +10,21 @@ export interface ObstaclesModule extends ArenaModule {
   restore(state: GameState): void;
 }
 
-export function createObstaclesModule(layout: ReadonlyArray<Readonly<ObstacleEntity>>): ObstaclesModule {
+type ObstacleLayout = ReadonlyArray<Readonly<ObstacleEntity>>;
+
+export function createObstaclesModule(layout: ObstacleLayout | (() => ObstacleLayout)): ObstaclesModule {
   let previousPlayerPosition: GroundPoint | undefined;
+  const getLayout = typeof layout === 'function' ? layout : () => layout;
   return {
     restore(state) {
-      for (const obstacle of layout) if (!state.entities.has(obstacle.id)) state.entities.set(obstacle.id, { ...obstacle });
+      for (const obstacle of getLayout()) {
+        if (!state.entities.has(obstacle.id)) state.entities.set(obstacle.id, { ...obstacle });
+      }
       previousPlayerPosition = getPlayer(state)?.position;
     },
     simulation: {
       reset({ state }) {
-        for (const obstacle of layout) state.entities.set(obstacle.id, { ...obstacle });
+        for (const obstacle of getLayout()) state.entities.set(obstacle.id, { ...obstacle });
         previousPlayerPosition = getPlayer(state)?.position;
       },
       step(_dt, { state }) {

@@ -209,7 +209,7 @@ function movePlayer(player: PlayerEntity, dt: number, tick: number) {
   };
 }
 
-function createPlayerModule(): ArenaModule {
+export function createPlayerModule(): ArenaModule {
   let controls: ReturnType<typeof mountPlayerInput> | undefined;
 
   return {

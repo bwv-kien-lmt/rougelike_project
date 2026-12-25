@@ -25,7 +25,8 @@ const chargerRadius = 0.89;
 const roundoff = 1e-8;
 
 type ChargerPhase =
-  | { kind: 'idle' | 'approach' | 'defeated'; began: number }
+  | { kind: 'idle'; began: number; until: number }
+  | { kind: 'approach' | 'defeated'; began: number }
   | { kind: 'windup' | 'locked' | 'recovering' | 'stunned'; began: number; until: number }
   | { kind: 'charging'; began: number; remaining: number; attackId: string; hits: AttackHits };
 
@@ -40,6 +41,7 @@ export interface ChargerSpawn {
   readonly id: string;
   readonly position: GroundPoint;
   readonly facing?: number;
+  readonly startDelaySeconds?: number;
 }
 
 const encounterSpawn: ChargerSpawn = { id: 'charger-1', position: { x: 0, z: -5.5 } };
@@ -158,6 +160,9 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
   const now = context.state.timeSeconds;
   const pace = (charger.slowUntil ?? 0) > now ? slowSpeedMultiplier : 1;
   switch (phase.kind) {
+    case 'idle':
+      if (now + roundoff < phase.until) return;
+      break;
     case 'defeated':
       return;
     case 'charging':
@@ -199,11 +204,12 @@ function stepCharger(charger: ChargerEntity, player: GameEntity, dt: number, con
 }
 
 // lastSeen lets a wave charger approach even when concrete hides Keneji at spawn.
-export function spawnCharger(state: GameState, { id, position, facing = 0 }: ChargerSpawn,
+export function spawnCharger(state: GameState, { id, position, facing = 0, startDelaySeconds = 0 }: ChargerSpawn,
   lastSeen: GroundPoint | null = null): ChargerEntity {
+  const now = state.timeSeconds;
   const charger: ChargerEntity = {
     id, kind: 'charger', position, facing, radius: chargerRadius,
-    phase: { kind: 'idle', began: state.timeSeconds }, lastSeen, flashUntil: 0,
+    phase: { kind: 'idle', began: now, until: now + startDelaySeconds }, lastSeen, flashUntil: 0,
   };
   ensureCombatHealth(charger, chargerHp);
   state.entities.set(id, charger);

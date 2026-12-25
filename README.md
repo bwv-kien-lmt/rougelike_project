@@ -153,6 +153,18 @@ Mở [trận Gai Nhãn](http://localhost:5173/?encounter=shooter) hoặc thêm `
 - `Esc` tạm dừng hoặc tiếp tục. `R` dựng lại trận với đầy HP, đầy năng lượng, đủ lượt Dash, sân sạch đạn và búa trên tay rồi quay về màn **Bắt đầu**. Trận là một phòng nên năng lượng không hồi giữa chừng.
 - Choáng trong lúc đang bắn loạt ba viên hủy các viên chưa bắn, viên đã bay vẫn tiếp tục. Khi Keneji áp sát dưới 7,2 m, Gai Nhãn lùi tối đa 1,2 giây rồi ngắm bắn tại chỗ.
 
+## Chiến đấu Hành trình 2A
+
+**Trạm tiền tiêu** có một Húc Giáp, một Gai Nhãn, rào gỗ và tường bê tông. Hai khoảng sân tại X ±4,5 và Z −4 dành cho cổng thưởng. **Khu phong tỏa** đổi vị trí vật cản và giãn nhịp mở đòn theo đội hình. Sinh lực gặp hai Húc Giáp và một Gai Nhãn. Bước sấm gặp một Húc Giáp và hai Gai Nhãn.
+
+`createRunCombat(getLoadout)` nhận hàm trả `{ room, reward, hp, maxHp, dashCapacity }` từ trạng thái lượt và trả `{ modules, result }`. Dùng toàn bộ `modules` theo thứ tự trả về cho mô phỏng, view và đầu vào. Mỗi `simulation.reset()` đọc cấu hình một lần, tạo Keneji với HP hiện tại và tối đa đã tính thưởng, rồi gọi `enterPlayerRoom` để nạp 70 năng lượng. Ví dụ, từ 48/100 HP, Sinh lực vào phòng 2 với 73/125 HP và hai lượt Dash. Bước sấm vào với 48/100 HP và ba lượt Dash. Mỗi lượt hồi sau 1,5 giây và hai cú Dash cách nhau ít nhất 0,5 giây như trước. Reset trả búa về tay và dọn đạn, bãi điện, vệt lao, combo, vật cản và thao tác chờ.
+
+`result()` trả `'fighting'`, `'cleared'` hoặc `'defeat'`. Kết quả chốt vào cuối tick sau bước của Húc Giáp và Gai Nhãn. Keneji gục được tính là thua, kể cả khi hạ quái cuối cùng tick. Dọn phòng cần hạ hết quái và đợi đạn đã bắn bay hết. Búa có thể còn bay hoặc nằm đất lúc dọn xong. Sau khi chốt, các module chiến đấu ngừng nhận lệnh và chạy bước để những tick còn lại của `startFrameLoop` không phát sinh thêm sát thương. Vòng render vẫn nhận kết quả khi `state.paused` còn `false`.
+
+Khi render nhận kết quả lần đầu, giao diện gọi `simulation.setPaused(true)` để hủy đầu vào đang giữ, `simulation.discardPending()` để bỏ cả mẫu đòn còn chờ, rồi đặt lại đồng hồ vòng lặp và chuyển kết quả cùng HP thực sang `run.finish`. Xóa điểm ngắm cũ và cập nhật màn chuyển phòng ngay cả khi mô phỏng đang dừng. Chỉ reset mô phỏng sau khi `run.choose` thành công, hoặc sau `run.reset()` khi chơi lại từ đầu. Vào phòng mới trong trạng thái tạm dừng rồi bỏ dừng khi `run.begin()` thành công.
+
+`createPlayerModule()` tạo đầu vào riêng cho mỗi mô phỏng Hành trình. `createObstaclesModule` nhận thêm hàm lấy bố cục phòng hiện tại khi dựng lại. `ChargerSpawn.startDelaySeconds` đặt thời gian Húc Giáp chờ lúc vào phòng, mặc định là 0. [Module chiến đấu Hành trình](src/modules/run-combat.ts) · [Kiểm thử hai phòng](tests/run-combat.test.ts)
+
 ## Chơi võ đài 1B
 
 Mở [võ đài 1B](http://localhost:5173/?encounter=arena) hoặc thêm `?encounter=arena` vào địa chỉ Vite. Bảng **Chế độ** bên phải có liên kết tới sân tập, hai trận thử riêng và võ đài. Mỗi đợt mở bằng màn giới thiệu, đọc cách vượt đợt rồi chọn **Bắt đầu đợt** hoặc nhấn `Esc`. Bảng **Võ đài 1B** hiện số đợt, HP và trạng thái từng quái.
