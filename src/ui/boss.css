@@ -27,11 +27,8 @@
 .boss-hud {
   --boss-fill: #eb7ebf;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(100px, 16%);
   align-items: center;
-  column-gap: 18px;
   row-gap: 4px;
-  min-height: 66px;
   padding: 7px 13px;
   border-bottom: 1px solid #875470;
   background: linear-gradient(105deg, #331f35, #211d2a 55%, #211e25);
@@ -48,7 +45,6 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 8px;
-  grid-column: 1;
 }
 .boss-hud h2 { margin: 0; font-size: clamp(0.85rem, 1.4vw, 1.04rem); line-height: 1.13; }
 .boss-hud output { font-size: 0.74rem; font-variant-numeric: tabular-nums; }
@@ -56,7 +52,7 @@
 .boss-hud-phase { color: #ffdc9d; }
 .boss-hud-action { text-align: right; }
 .boss-hud[data-opening] .boss-hud-action { color: #8effd7; }
-.boss-hud-track { position: relative; grid-column: 1; }
+.boss-hud-track { position: relative; }
 .boss-hud progress {
   width: 100%;
   height: 8px;
@@ -78,24 +74,25 @@
   background: #fff2c6;
   box-shadow: 0 0 0 1px #4f3440;
 }
-.boss-player-health {
-  --boss-fill: #81dcb8;
-  grid-column: 2;
-  grid-row: 1 / 4;
-  display: grid;
-  gap: 5px;
-  align-content: center;
-  padding-inline-start: 12px;
-  border-inline-start: 1px solid #774b64;
-}
-.boss-player-health output { color: #d8ffee; }
 [data-encounter='boss'] .viewport { height: clamp(340px, calc(100vh - 268px), 800px); }
+
+/* Keneji's HP lives in the combat HUD under the field, so the boss bar only needs two rows on desktop. */
+@media (min-width: 761px) {
+  .boss-hud {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'name action health phase' 'track track track track';
+    column-gap: 14px;
+    padding-block: 6px 8px;
+  }
+  .boss-hud-heading, .boss-hud-detail { display: contents; }
+  .boss-hud h2 { grid-area: name; }
+  .boss-hud-action { grid-area: action; }
+  .boss-hud-health { grid-area: health; }
+  .boss-hud-phase { grid-area: phase; }
+  .boss-hud-track { grid-area: track; }
+  [data-encounter='boss'] .viewport { height: clamp(340px, calc(100vh - 252px), 800px); }
+}
 
 @media (max-width: 760px) {
   [data-encounter='boss'] .viewport { height: clamp(260px, 53vh, 530px); }
-}
-
-@media (max-width: 480px) {
-  .boss-hud { grid-template-columns: minmax(0, 1fr); }
-  .boss-player-health { grid-column: 1; grid-row: 4; border: none; padding: 3px 0 0; }
 }

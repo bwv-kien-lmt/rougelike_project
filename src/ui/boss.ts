@@ -1,8 +1,7 @@
 import { bossBreakRatio, bossMaxHp, bossName, getBoss } from '../game/boss';
 import type { BossAttack, BossPose, BossResult } from '../game/boss';
-import { getCombatHealth, playerMaxHp } from '../game/combat';
+import { getCombatHealth } from '../game/combat';
 import type { GameState } from '../game/contracts';
-import { getPlayer } from '../modules/player';
 import './boss.css';
 
 const attackNames: Record<BossAttack, string> = {
@@ -79,25 +78,18 @@ export function mountBossHud(viewport: HTMLElement) {
     <div class="boss-hud-detail">
       <output class="boss-hud-health">Varkha ${bossMaxHp}/${bossMaxHp} HP</output>
       <output class="boss-hud-action">Áp sát</output>
-    </div>
-    <div class="boss-player-health">
-      <progress aria-label="Máu Keneji" max="${playerMaxHp}" value="${playerMaxHp}"></progress>
-      <output>Keneji ${playerMaxHp}/${playerMaxHp} HP</output>
     </div>`;
   viewport.before(hud);
   const phase = hud.querySelector<HTMLOutputElement>('.boss-hud-phase')!;
   const bossHp = hud.querySelector<HTMLOutputElement>('.boss-hud-health')!;
   const action = hud.querySelector<HTMLOutputElement>('.boss-hud-action')!;
   const bossBar = hud.querySelector<HTMLProgressElement>('.boss-hud-track progress')!;
-  const playerHp = hud.querySelector<HTMLOutputElement>('.boss-player-health output')!;
-  const playerBar = hud.querySelector<HTMLProgressElement>('.boss-player-health progress')!;
 
   return {
     update(state: GameState) {
       const boss = getBoss(state);
       const health = getCombatHealth(boss);
-      const player = getCombatHealth(getPlayer(state));
-      if (!boss || !health || !player) return;
+      if (!boss || !health) return;
       const { pose } = boss;
       const phaseText = String(pose.phase);
       if (hud.dataset.phase !== phaseText) hud.dataset.phase = phaseText;
@@ -105,9 +97,7 @@ export function mountBossHud(viewport: HTMLElement) {
       write(phase, pose.phase === 1 ? 'Pha 1 · Giáp nguyên' : 'Pha 2 · Giáp vỡ');
       write(action, describe(pose));
       write(bossHp, `Varkha ${Math.ceil(health.hp)}/${health.maxHp} HP`);
-      write(playerHp, `Keneji ${Math.ceil(player.hp)}/${player.maxHp} HP`);
       if (bossBar.value !== health.hp) bossBar.value = health.hp;
-      if (playerBar.value !== player.hp) playerBar.value = player.hp;
     },
   };
 }

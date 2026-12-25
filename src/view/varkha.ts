@@ -1,12 +1,14 @@
 import {
-  BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, IcosahedronGeometry,
-  InstancedMesh, MathUtils, Mesh, MeshStandardMaterial, Object3D, OctahedronGeometry, Vector3,
+  BoxGeometry, BufferGeometry, Color, CylinderGeometry, Float32BufferAttribute, Group, IcosahedronGeometry,
+  InstancedMesh, MathUtils, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, OctahedronGeometry,
+  RingGeometry, Vector3,
 } from 'three';
 import type { Material } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { getBossPose } from '../game/boss';
 import type { BossEntity, BossPose } from '../game/boss';
 import type { EntityView } from './entities';
+import { combatMotion, electricStatusColor, showsDirectHit } from './impact';
 
 type Point = readonly [number, number, number];
 type Outline = readonly (readonly [number, number])[];
@@ -18,7 +20,7 @@ const zero: Point = [0, 0, 0];
 const ember = new Color(0xff532b);
 const rupture = new Color(0xff326d);
 const opening = new Color(0x58ffe3);
-const shock = new Color(0xe8b855);
+const shock = new Color(electricStatusColor);
 const bruised = new Color(0xff7047);
 
 // A crowned, beveled cross-section gives the chitin and sickles a cutting edge at any camera angle.
@@ -51,10 +53,11 @@ export function createVarkhaView(): EntityView {
   const root = new Group();
   root.name = 'Varkha';
   const body = new Group();
+  body.name = 'Thân Varkha';
   root.add(body);
 
   const geometries = new Set<BufferGeometry>();
-  const materials: MeshStandardMaterial[] = [];
+  const materials: Material[] = [];
   function geometry<T extends BufferGeometry>(shape: T): T {
     geometries.add(shape);
     return shape;
@@ -184,6 +187,7 @@ export function createVarkhaView(): EntityView {
   }
   bake(cavity);
   const core = new Group();
+  core.name = 'Lõi Varkha';
   cavity.add(core);
   mesh(core, organ, coreSurface, [0, 0.08, 0], [0.36, 0.47, 0.48]);
   mesh(core, prism, coreHeart, [0, 0.30, 0.02], [0.13, 0.34, 0.29]);
@@ -236,6 +240,26 @@ export function createVarkhaView(): EntityView {
     bake(hook);
     return { arm, forearm, hook };
   });
+
+  // Same status language as the other enemies: cyan ring for electrified, gold stars for staggered.
+  const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
+  const stunInk = new MeshBasicMaterial({ color: 0xffe57b });
+  materials.push(electricInk, stunInk);
+  const electric = new Mesh(geometry(new RingGeometry(1.42, 1.54, 12)), electricInk);
+  electric.rotation.x = -Math.PI / 2;
+  electric.position.y = 0.05;
+  const stars = new Group();
+  stars.position.y = 2.75;
+  const starBox = geometry(new BoxGeometry(1, 1, 1));
+  for (let index = 0; index < 4; index += 1) {
+    const angle = index * Math.PI / 2;
+    const star = new Mesh(starBox, stunInk);
+    star.position.set(Math.cos(angle) * 0.62, 0, Math.sin(angle) * 0.62);
+    star.rotation.z = Math.PI / 4;
+    star.scale.setScalar(0.17);
+    stars.add(star);
+  }
+  root.add(electric, stars);
 
   const fragments = sides.flatMap((side) => [0, 1, 2].map((index) => {
     const shard = mesh(root, stone, index === 1 ? seam : shell, zero, [0.16, 0.09, 0.16]);
@@ -358,6 +382,7 @@ export function createVarkhaView(): EntityView {
 
   function animate(boss: BossEntity, now: number) {
     const pose = getBossPose(boss);
+    const still = combatMotion?.matches ?? false;
     const age = Math.max(0, now - pose.stageStartedAt);
     const timeLeft = pose.stageEndsAt - now;
     const progress = smooth(age / Math.max(0.016, pose.stageEndsAt - pose.stageStartedAt));
@@ -373,8 +398,8 @@ export function createVarkhaView(): EntityView {
     // The delayed phase-two blast is stationary and has a circular telegraph.
     const charging = hurl && striking && boss.telegraphs.some((zone) => zone.state === 'active' && zone.area.shape === 'capsule');
     const echo = hurl && !charging && (striking || (recovery && boss.telegraphs.some((zone) => zone.area.shape === 'circle')));
-    const pulse = 0.5 + 0.5 * Math.sin(now * (broken ? 11 : 5));
-    const recoil = stunned ? (1 - progress) * Math.sin(age * 22) : 0;
+    const pulse = still ? 0.5 : 0.5 + 0.5 * Math.sin(now * (broken ? 11 : 5));
+    const recoil = stunned && !still ? (1 - progress) * Math.sin(age * 22) : 0;
     const crack = breaking ? smooth((age - 0.13) / 0.43) : Number(broken);
     const death = Number(collapse);
     let crouch = 0;
@@ -426,14 +451,14 @@ export function createVarkhaView(): EntityView {
       spread = 0.19 * chop;
     }
     body.position.y = crouch - death * 0.74 - (breaking ? Math.sin(progress * Math.PI) * 0.29 : 0)
-      - Math.abs(recoil) * 0.16 + Math.sin(now * (pose.moving ? 15 : 4)) * (collapse ? 0 : 0.033);
+      - Math.abs(recoil) * 0.16 + (collapse || still ? 0 : Math.sin(now * (pose.moving ? 15 : 4)) * 0.033);
     body.rotation.set(pitch - death * 0.16, 0, recoil * 0.14 + death * 0.26 +
-      (breaking ? Math.sin(age * 32) * (1 - progress) * 0.15 : 0));
+      (breaking && !still ? Math.sin(age * 32) * (1 - progress) * 0.15 : 0));
     head.rotation.x = -lift * 0.36 + chop * 0.19 + death * 0.22;
     const shellOpen = 0.02 + crack * 0.40 + (pose.exposedCore ? 0.27 * (1 - smooth((0.26 - timeLeft) / 0.26)) : 0);
     const recoilOpen = breaking ? Math.sin(crack * Math.PI) * 0.22 : 0;
     core.visible = !collapse;
-    core.rotation.y = Math.sin(now * 2.7) * 0.26;
+    core.rotation.y = still ? 0 : Math.sin(now * 2.7) * 0.26;
     core.scale.setScalar(0.58 + crack * (0.43 + pulse * 0.07) + (pose.exposedCore ? 0.27 : 0));
     core.position.y = crack * 0.15 + (pose.exposedCore ? 0.13 : 0);
     const hue = pose.exposedCore ? opening : broken ? rupture : ember;
@@ -441,10 +466,15 @@ export function createVarkhaView(): EntityView {
     coreHeart.emissive.copy(hue);
     coreSurface.emissiveIntensity = 0.27 + crack * (0.17 + pulse * 0.28) + (pose.exposedCore ? 0.24 : 0);
     coreHeart.emissiveIntensity = 0.83 + crack * pulse * 0.42 + (pose.exposedCore ? 0.52 : 0);
-    seam.emissive.copy(now < pose.electrifiedUntil ? shock : hue);
+    const electrified = now < pose.electrifiedUntil;
+    electric.visible = electrified && !collapse;
+    stars.visible = stunned || breaking;
+    stars.rotation.y = still ? 0 : now * 5;
+    seam.emissive.copy(electrified ? shock : hue);
     seam.emissiveIntensity = collapse ? 0.07 : 0.74 + pulse * 0.28 + crack * 0.55 + chop * 0.29;
     shell.emissive.copy(bruised);
-    shell.emissiveIntensity = now < pose.hurtUntil ? 0.41 * MathUtils.clamp((pose.hurtUntil - now) / 0.14, 0, 1) : 0;
+    // Electric ticks keep the cyan status instead of the direct-hit flash.
+    shell.emissiveIntensity = now < pose.hurtUntil && showsDirectHit(boss) ? 0.41 * MathUtils.clamp((pose.hurtUntil - now) / 0.14, 0, 1) : 0;
     iris.emissive.copy(pose.interruptible ? opening : hue);
     iris.emissiveIntensity = collapse ? 0.01 : 1.41 + Number(pose.interruptible || pose.guarded) * 0.47;
 

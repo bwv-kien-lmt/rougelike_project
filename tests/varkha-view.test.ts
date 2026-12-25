@@ -52,3 +52,32 @@ test('chân Varkha đặt lại thế khi bỏ qua khung hình và giải phóng
   assert.notEqual(scene.root.children[0], oldModel);
   assert.equal(allocated.size, 0);
 });
+
+test('mô hình Varkha mới giữ vòng nhiễm điện và sao vàng khi choáng hoặc vỡ giáp', () => {
+  const { simulation } = createBossSimulation(() => undefined);
+  const game = createSimulation([simulation], false);
+  const scene = createEntityViews({ boss: createVarkhaView });
+  game.reset();
+  scene.sync(game.state);
+  const boss = getBoss(game.state)!;
+  const model = scene.root.children[0];
+  const ring = model.children.find((node) => node instanceof Mesh && node.geometry.type === 'RingGeometry')!;
+  const stars = model.children.find((node) => !(node instanceof Mesh) && node.children.length === 4
+    && node.children.every((star) => star instanceof Mesh && star.geometry.type === 'BoxGeometry'))!;
+  assert.ok(ring && stars);
+  assert.equal(ring.visible, false);
+  assert.equal(stars.visible, false);
+
+  boss.pose = { ...boss.pose, electrifiedUntil: game.state.timeSeconds + 1 };
+  scene.sync(game.state);
+  assert.equal(ring.visible, true, 'Varkha nhiễm điện phải hiện vòng xanh dưới chân');
+
+  boss.pose = { ...boss.pose, stage: 'staggered', stageStartedAt: game.state.timeSeconds, stageEndsAt: game.state.timeSeconds + 1 };
+  scene.sync(game.state);
+  assert.equal(stars.visible, true, 'Varkha choáng phải hiện sao vàng');
+  assert.ok(stars.getWorldPosition(new Vector3()).y > 2.3, 'Sao choáng nằm trên giáp lưng');
+
+  boss.pose = { ...boss.pose, phase: 2, stage: 'breaking' };
+  scene.sync(game.state);
+  assert.equal(stars.visible, true, 'Varkha vỡ giáp phải hiện sao vàng');
+});

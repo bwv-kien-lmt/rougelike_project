@@ -6,6 +6,7 @@ import type { BufferGeometry, Material } from 'three';
 import { getCombatHealth } from '../game/combat';
 import type { ChargerEntity } from '../modules/charger';
 import type { EntityView } from './entities';
+import { combatMotion, electricStatusColor } from './impact';
 
 const up = new Vector3(0, 1, 0);
 
@@ -28,7 +29,7 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
     depthWrite: false, side: DoubleSide });
   const hpBack = new MeshBasicMaterial({ color: 0x1a1822 });
   const hpFill = new MeshBasicMaterial({ color: 0xeb8f45 });
-  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
+  const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
   const materials = [armor, edge, hide, eye, gold, warning, warningEdge, hpBack, hpFill, electricInk];
 
   function mesh(parent: Group, geometry: BufferGeometry, material: Material, x: number, y: number, z: number) {
@@ -119,21 +120,20 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
       const charging = kind === 'charging';
       const down = kind === 'defeated';
       const walking = kind === 'approach';
+      const still = combatMotion?.matches ?? false;
 
       lane.visible = laneEnd.visible = braced;
       for (const mark of laneMarks) mark.visible = braced;
       rush.visible = charging;
       warning.color.setHex(locked ? 0xff5630 : 0xffae41);
-      warning.opacity = locked ? 0.58 : 0.27 + 0.14 * Math.sin(elapsed * 15) ** 2;
+      warning.opacity = locked ? 0.58 : still ? 0.4 : 0.27 + 0.14 * Math.sin(elapsed * 15) ** 2;
       warningEdge.color.setHex(locked || charging ? 0xff6b42 : 0xffca64);
       stars.visible = kind === 'stunned';
-      stars.rotation.y = elapsed * 5.2;
+      stars.rotation.y = still ? 0 : elapsed * 5.2;
       bar.visible = !down;
       // Cancel the body turn so the bar keeps one screen orientation.
       bar.rotation.set(-Math.PI / 4, -charger.facing, 0, 'YXZ');
       electric.visible = !down && (charger.electrifiedUntil ?? 0) > now;
-      electric.rotation.z = now * 5;
-      electricInk.opacity = 0.52 + 0.4 * Math.sin(now * 22) ** 2;
       const health = getCombatHealth(charger);
       const ratio = health ? health.hp / health.maxHp : 1;
       fill.scale.x = ratio;
@@ -141,7 +141,7 @@ export function createChargerView(initial: Readonly<ChargerEntity>, range: numbe
 
       body.position.y = down ? -0.42 : braced ? -0.13 : walking ? Math.sin(now * 13) * 0.055 : 0;
       body.rotation.x = down ? 0.21 : braced ? 0.17 : charging ? 0.12 : kind === 'recovering' ? -0.14 : 0;
-      body.rotation.z = kind === 'stunned' ? Math.sin(elapsed * 25) * 0.13 * Math.exp(-elapsed * 2) : 0;
+      body.rotation.z = kind === 'stunned' && !still ? Math.sin(elapsed * 25) * 0.13 * Math.exp(-elapsed * 2) : 0;
       head.rotation.x = tracking ? 0.095 * Math.sin(elapsed * 23) : 0;
       for (const [index, plate] of plates.entries()) {
         const side = index === 0 ? -1 : 1;

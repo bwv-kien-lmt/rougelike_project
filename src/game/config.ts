@@ -11,8 +11,8 @@ export const arenaConfig = {
 };
 
 export const cameraControls = {
-  azimuth: { label: 'Xoay', min: -180, max: 180, initial: 26, unit: '°' },
-  elevation: { label: 'Độ nghiêng', min: 30, max: 78, initial: 51, unit: '°' },
+  azimuth: { label: 'Xoay', min: -180, max: 180, initial: 22, unit: '°' },
+  elevation: { label: 'Độ nghiêng', min: 30, max: 78, initial: 55, unit: '°' },
   zoom: { label: 'Thu phóng', min: 75, max: 150, initial: 100, unit: '%' },
 } as const;
 

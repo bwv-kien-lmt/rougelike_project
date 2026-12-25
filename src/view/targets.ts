@@ -5,6 +5,7 @@ import {
 import type { GameEntity } from '../game/contracts';
 import { isPracticeTarget, targetFlashSeconds } from '../game/practice-target';
 import type { EntityView } from './entities';
+import { combatMotion, electricStatusColor, showsDirectHit } from './impact';
 
 export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityView {
   const root = new Group();
@@ -67,7 +68,7 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
   sparks.position.y = 1.96;
   root.add(sparks);
 
-  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
+  const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
   const electric = new Mesh(new RingGeometry(entity.radius + 0.09, entity.radius + 0.18, 8), electricInk);
   electric.rotation.x = -Math.PI / 2;
   electric.position.y = 0.049;
@@ -98,26 +99,25 @@ export function createPracticeTargetView(entity: Readonly<GameEntity>): EntityVi
       const defeated = hp === 0;
       const stunned = !defeated && stunUntil > time;
       const interrupted = !defeated && interruptUntil > time;
-      const flashLeft = Math.max(0, ((flash?.until ?? 0) - time) / targetFlashSeconds);
+      const still = combatMotion?.matches ?? false;
+      const flashLeft = showsDirectHit(current) ? Math.max(0, ((flash?.until ?? 0) - time) / targetFlashSeconds) : 0;
       const heavy = flash?.impact === 'heavy';
       const pulse = 0.5 + 0.5 * Math.sin(time * 5);
 
       body.scale.y = defeated ? 0.22 : 1;
-      body.rotation.x = stunned ? 0.15 : (heavy ? 0.24 : 0.09) * flashLeft;
+      body.rotation.x = stunned ? 0.15 : still ? 0 : (heavy ? 0.24 : 0.09) * flashLeft;
       armor.color.setHex(flashLeft > 0 ? (heavy ? 0xff9256 : 0xffe0b2) : 0xa0533d);
       core.color.setHex(defeated ? 0x536568 : stunned ? 0xffe57b : interrupted ? 0xfc8052 : 0xffae80);
-      band.scale.setScalar(defeated || stunned || interrupted ? 1 : 1 + 0.06 * pulse);
+      band.scale.setScalar(defeated || stunned || interrupted || still ? 1 : 1 + 0.06 * pulse);
       outline.color.setHex(defeated ? 0x6d858c : stunned ? 0xffe57b : 0xb7cbd1);
 
-      wave.visible = flashLeft > 0;
+      wave.visible = flashLeft > 0 && !still;
       wave.scale.setScalar(0.68 + (heavy ? 0.62 : 0.34) * (1 - flashLeft));
       hitTint.color.setHex(heavy ? 0xff9256 : 0xfff1d6);
       hitTint.opacity = flashLeft;
       sparks.visible = stunned;
-      sparks.rotation.y = time * 6;
+      sparks.rotation.y = still ? 0 : time * 6;
       electric.visible = !defeated && (current.electrifiedUntil ?? 0) > time;
-      electric.rotation.z = time * 5;
-      electricInk.opacity = 0.52 + 0.4 * Math.sin(time * 22) ** 2;
 
       health.position.y = defeated ? 0.68 : 2.32;
       if (hp !== lastHp) {

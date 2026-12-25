@@ -3,10 +3,12 @@ import { getCombatHealth } from './game/combat';
 import { arenaConfig, cameraControls, defaultCamera, simulationConfig } from './game/config';
 import type { CameraSettings } from './game/config';
 import type { GameEntity } from './game/contracts';
+import { getObstacles } from './game/obstacles';
 import { shooterMaxHp } from './game/shooter';
 import type { Shooter } from './game/shooter';
 import { createSimulation, startFrameLoop } from './game/simulation';
-import { specialConfig } from './game/special';
+import { getSpecialAim, specialConfig } from './game/special';
+import type { SpecialAimStatus } from './game/special';
 import { createArena, parseArenaWave } from './modules/arena';
 import { attacksModule, canStartDashStrike } from './modules/attacks';
 import { createBossEncounter } from './modules/boss';
@@ -21,7 +23,9 @@ import { targetsModule } from './modules/targets';
 import { bossOverlay, mountBossHud } from './ui/boss';
 import { buildAimIndicator, buildArena } from './view/arena';
 import { createArenaCamera } from './view/camera';
+import { createCombatHud } from './view/combat-hud';
 import { createEntityViews } from './view/entities';
+import { combatMotion, createCombatImpacts } from './view/impact';
 import { buildVarkhaArena } from './view/varkha-arena';
 import './style.css';
 
@@ -88,13 +92,18 @@ if (isChargerEncounter) {
 groundSize.textContent = `Mặt sân ${arenaConfig.halfWidth * 2} × ${arenaConfig.halfDepth * 2} m`;
 energyBar.max = specialConfig.maxEnergy;
 
-for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-mode]')) {
-  if (link.dataset.mode === (encounterName ?? 'training') || (!isEncounter && link.dataset.mode === 'training')) {
-    link.setAttribute('aria-current', 'page');
-  }
-}
+const modeLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-mode]')];
+const currentMode = modeLinks.find((link) => link.dataset.mode === encounterName)
+  ?? modeLinks.find((link) => link.dataset.mode === 'training');
+currentMode?.setAttribute('aria-current', 'page');
 
 const strikeNames = { 1: '1 · Quét ngang', 2: '2 · Quét ngược', 3: '3 · Bổ thẳng', 'dash-strike': 'Dash Strike · Đập choáng' };
+const specialPrompts: Record<SpecialAimStatus, string> = {
+  'no-energy': `Cần ${specialConfig.cost} năng lượng để lao`,
+  'no-aim': 'Rê chuột lên sân để chọn điểm đáp',
+  blocked: 'Vật cản chặn đường lao · Đổi hướng',
+  ready: 'Thả trái để lao',
+};
 const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
 const dashBars: Array<{ slot: HTMLDivElement; value: HTMLOutputElement; bar: HTMLProgressElement }> = [];
 
@@ -177,6 +186,9 @@ function initializeArena() {
   const aimMarker = buildAimIndicator();
   scene.add(aimMarker);
   const arenaCamera = createArenaCamera(canvas);
+  const impact = createCombatImpacts(() => combatMotion?.matches ?? false);
+  const combatHud = createCombatHud(document.querySelector<HTMLElement>('.combat-hud')!);
+  scene.add(impact.root);
   const arena = isArena ? createArena(parseArenaWave(query.get('wave'))) : undefined;
   const boss = isBoss ? createBossEncounter() : undefined;
   const bossHud = boss ? mountBossHud(viewport) : undefined;
@@ -194,7 +206,8 @@ function initializeArena() {
   scene.add(entityViews.root);
 
   const canPlay = () => !document.hidden && document.hasFocus();
-  const simulation = createSimulation(modules.flatMap(({ simulation }) => simulation ?? []), isEncounter || !canPlay());
+  const simulation = createSimulation([impact.observer, ...modules.flatMap(({ simulation }) => simulation ?? [])],
+    isEncounter || !canPlay());
   simulation.reset();
   const { state } = simulation;
   const settings = { ...defaultCamera };
@@ -235,9 +248,7 @@ function initializeArena() {
       }
     } else if (arena) {
       const { wave, waveCount, phase, spec, enemies } = arena.status();
-      const playerHealth = getCombatHealth(player);
       const parts = [`Đợt ${wave}/${waveCount}`];
-      if (playerHealth) parts.push(`Keneji ${Math.ceil(playerHealth.hp)}/${playerHealth.maxHp} HP`);
       for (const enemy of enemies) parts.push(describeEnemy(enemy, state.timeSeconds));
       setOutput(arenaReadout, parts.join(' · '));
       if (arenaTip.textContent !== spec.tip) arenaTip.textContent = spec.tip;
@@ -251,8 +262,7 @@ function initializeArena() {
       const playerHealth = getCombatHealth(player);
       const chargerHealth = getCombatHealth(charger);
       if (charger && playerHealth && chargerHealth) {
-        setOutput(chargerReadout, `Keneji ${Math.ceil(playerHealth.hp)}/${playerHealth.maxHp} HP · ` +
-          `Húc Giáp ${Math.ceil(chargerHealth.hp)}/${chargerHealth.maxHp} HP · ${chargerPhases[charger.phase.kind]}`);
+        setOutput(chargerReadout, `Húc Giáp ${Math.ceil(chargerHealth.hp)}/${chargerHealth.maxHp} HP · ${chargerPhases[charger.phase.kind]}`);
         if (!encounterResult && (playerHealth.hp === 0 || chargerHealth.hp === 0)) {
           encounterResult = playerHealth.hp === 0 ? 'Keneji đã gục' : 'Đã hạ Húc Giáp';
           simulation.setPaused(true);
@@ -268,8 +278,7 @@ function initializeArena() {
         let phase = 'Đã hạ gục';
         if (shooter) phase = state.timeSeconds < shooter.stunUntil && shooter.phase !== 'volley'
           ? 'Bị choáng' : shooterPhases[shooter.phase];
-        setOutput(shooterReadout, `Keneji ${Math.ceil(playerHealth.hp)}/${playerHealth.maxHp} HP · ` +
-          `Gai Nhãn ${Math.ceil(shooterHealth.hp)}/${shooterHealth.maxHp} HP · ${phase}`);
+        setOutput(shooterReadout, `Gai Nhãn ${Math.ceil(shooterHealth.hp)}/${shooterHealth.maxHp} HP · ${phase}`);
         // Let shots already fired finish their flight before declaring a win.
         const won = shooterHealth.hp === 0 && !hasShooterProjectiles(state);
         if (!encounterResult && (playerHealth.hp === 0 || won)) {
@@ -280,6 +289,7 @@ function initializeArena() {
       }
     }
     if (player) {
+      combatHud.update(player, state);
       updateDashHud(player, state.tick);
       setOutput(energyReadout, `${player.energy}/${specialConfig.maxEnergy}`);
       if (energyBar.value !== player.energy) energyBar.value = player.energy;
@@ -296,14 +306,15 @@ function initializeArena() {
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';
       else if (strikeReady) strikeLabel = 'Chạm trái để đập';
       else if (melee) strikeLabel = strikeNames[melee.kind];
-      else if (player.primaryHeld) {
-        strikeLabel = player.energy >= specialConfig.cost ? 'Thả trái để lao' : 'Cần 35 năng lượng để lao';
-      } else if (hasPress) strikeLabel = 'Đang nhấn chuột';
+      else if (player.primaryHeld) strikeLabel = specialPrompts[getSpecialAim(player, state.aim, getObstacles(state)).status];
+      else if (hasPress) strikeLabel = 'Đang nhấn chuột';
       strikeReadout.toggleAttribute('data-strike-ready', strikeReady);
       setOutput(strikeReadout, strikeLabel);
     }
     entityViews.sync(state);
-    varkhaArena?.update(state.timeSeconds, arenaCamera.camera);
+    impact.update(state);
+    // Reduced motion freezes the rift shimmer and drifting motes.
+    varkhaArena?.update(combatMotion?.matches ? 0 : state.timeSeconds, arenaCamera.camera);
     renderer.render(scene, arenaCamera.camera);
     needsRender = false;
   }
@@ -432,10 +443,12 @@ function initializeArena() {
     } else if (phase === 'cleared') {
       simulation.discardPending();
       arena.advance();
+      impact.clear(getPlayer(state));
       refreshPause(true);
     } else if (phase === 'defeat') {
       simulation.discardPending();
       arena.replay();
+      impact.clear(getPlayer(state));
       refreshPause(true);
     } else {
       resetArena();
@@ -446,6 +459,7 @@ function initializeArena() {
     if (!arena || !state.paused) return;
     simulation.discardPending();
     arena.replay();
+    impact.clear(getPlayer(state));
     refreshPause(true);
   }
 
@@ -533,6 +547,7 @@ function initializeArena() {
   }
 
   const loop = startFrameLoop(simulation, render);
+  combatMotion?.addEventListener('change', () => { needsRender = true; });
   canvas.addEventListener('pointermove', trackPointer);
   canvas.addEventListener('pointerdown', trackPointer);
   canvas.addEventListener('pointerleave', () => {

@@ -6,6 +6,7 @@ import type { Material } from 'three';
 import { shooterMuzzleHeight } from '../game/shooter';
 import type { Shooter, ShooterProjectile } from '../game/shooter';
 import type { EntityView } from './entities';
+import { combatMotion, electricStatusColor, showsDirectHit } from './impact';
 
 export function createShooterView(): EntityView {
   const root = new Group();
@@ -22,13 +23,24 @@ export function createShooterView(): EntityView {
   const spineMaterial = new MeshStandardMaterial({ color: 0xe99647, emissive: 0xf96623, emissiveIntensity: 0.26 });
   const lineMaterial = new MeshBasicMaterial({ color: 0xffb343, transparent: true, opacity: 0.8, depthWrite: false });
   const halo = new MeshBasicMaterial({ color: 0xff6026, transparent: true, opacity: 0.33, depthWrite: false });
-  const electricInk = new MeshBasicMaterial({ color: 0xffae54, transparent: true, depthWrite: false });
-  const materials = [shell, rim, chitin, eye, pupil, spineMaterial, lineMaterial, halo, electricInk];
+  const electricInk = new MeshBasicMaterial({ color: electricStatusColor, transparent: true, opacity: 0.74, depthWrite: false });
+  const stunInk = new MeshBasicMaterial({ color: 0xffe57b });
+  const materials = [shell, rim, chitin, eye, pupil, spineMaterial, lineMaterial, halo, electricInk, stunInk];
   const ring = new RingGeometry(0.75, 0.84, 8);
   const electric = new Mesh(ring, electricInk);
   electric.position.y = 0.049;
   electric.rotation.x = -Math.PI / 2;
-  root.add(electric);
+  const stars = new Group();
+  stars.position.y = 1.25;
+  for (let index = 0; index < 3; index += 1) {
+    const angle = index * Math.PI * 2 / 3;
+    const star = new Mesh(box, stunInk);
+    star.position.set(Math.cos(angle) * 0.47, 0, Math.sin(angle) * 0.47);
+    star.rotation.z = Math.PI / 4;
+    star.scale.setScalar(0.13);
+    stars.add(star);
+  }
+  root.add(electric, stars);
 
   function oval(parent: Group, material: Material, x: number, y: number, z: number, sx: number, sy: number, sz: number) {
     const mesh = new Mesh(sphere, material);
@@ -109,14 +121,15 @@ export function createShooterView(): EntityView {
       const charge = aiming ? (now - shooter.aimStartedAt) / (shooter.phaseEndsAt - shooter.aimStartedAt) : Number(locked);
       const recoil = Math.max(0, 1 - (now - shooter.lastShotAt) / 0.14);
       const stunned = now < shooter.stunUntil;
-      const hit = now < shooter.flashUntil;
+      const hit = now < shooter.flashUntil && showsDirectHit(shooter);
+      const still = combatMotion?.matches ?? false;
       electric.visible = (shooter.electrifiedUntil ?? 0) > now;
-      electric.rotation.z = now * 5;
-      electricInk.opacity = 0.52 + 0.4 * Math.sin(now * 22) ** 2;
+      stars.visible = stunned;
+      stars.rotation.y = still ? 0 : now * 6;
 
       body.position.y = -0.05 * charge + 0.025 * Math.sin(now * 5);
       body.position.z = -0.14 * recoil;
-      body.rotation.x = 0.12 * recoil + (stunned ? 0.16 * Math.sin(now * 32) : 0);
+      body.rotation.x = 0.12 * recoil + (stunned && !still ? 0.16 * Math.sin(now * 32) : 0);
       shell.emissive.setHex(hit ? 0xa75628 : 0x000000);
       shell.emissiveIntensity = hit ? 0.85 : 0;
       eye.emissiveIntensity = 0.46 + charge * 1.5 + recoil * 1.1;
