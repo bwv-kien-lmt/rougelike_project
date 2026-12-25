@@ -173,6 +173,21 @@ Mở [võ đài 1B](http://localhost:5173/?encounter=arena) hoặc thêm `?encou
 
 **Giới hạn võ đài.** Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Búa bay về xuyên tường để luôn về tay, bãi điện có thể chạm quái ở phía bên kia một bức tường mỏng. Lượt ném đi dừng ở tường bê tông và đáp tại đó, rào gỗ không chặn búa. Thời điểm lệch 0,5 giây ở đợt 3 chỉ đúng khi Keneji còn ở gần vị trí xuất phát lúc bắt đầu, vì Húc Giáp chỉ lấy đà khi thấy Keneji trong tầm húc. Chưa có âm thanh, chưa có thông số cân bằng cuối và chưa đo hiệu năng.
 
+## Phase 2A · Chọn cổng Hành trình (#40)
+
+Sau khi dọn Trạm tiền tiêu, dùng chuột bấm thẻ hoặc lòng cổng. Dùng `1` cho **Sinh lực** hoặc `2` cho **Bước sấm**. Có thể dùng `Tab` để tới thẻ và `Enter` hoặc `Space` để chọn. Hai phím số vẫn dùng được khi xoay camera làm cổng rời khung hình.
+
+| Cổng | Thưởng đến hết lượt | Đội hình ở Khu phong tỏa |
+| --- | --- | --- |
+| Sinh lực · `1` | +25 HP hiện tại và +25 HP tối đa | 2 Húc Giáp, 1 Gai Nhãn |
+| Bước sấm · `2` | +1 lượt Dash, tổng cộng 3 lượt, HP giữ nguyên | 1 Húc Giáp, 2 Gai Nhãn |
+
+Cả hai cửa nạp đầy 70 năng lượng, đưa búa về tay và hồi đủ Dash. Ký hiệu chữ thập xanh và tia sét hổ phách theo cổng 3D khi xoay camera. Trạm tiền tiêu có vạch xanh bạc màu và nắp kỹ thuật. Khu phong tỏa có vệt cảnh giới và thép gỉ. Bật **Giảm chuyển động** để dừng chuyển động của lõi cổng.
+
+Để ghép chế độ Hành trình, nhập `src/view/run-gates.css`, gọi `createRunGates({ viewport, onChoose })` sau khi có canvas và gắn `root` vào cùng cảnh với `buildArena(scene)`. Gọi `update({ room, reward, choiceId, camera, reducedMotion, timeSeconds })` trước khi vẽ, kể cả khi đang tạm dừng, để cập nhật camera và phản hồi trên cổng. Chỉ truyền `choiceId` khi đã dừng mô phỏng và bỏ điều khiển đang chờ. Ẩn bảng tạm dừng mặc định ở bước này. Có thể truyền đồng hồ trình bày để lõi vẫn chuyển động trong lúc chọn.
+
+Trong `onChoose(reward, choiceId)`, gọi `run.choose` trước. Khi thành công, hủy đầu vào cũ, đặt lại mô phỏng theo phòng mới, truyền `choiceId: null` rồi đưa tiêu điểm về nút **Bắt đầu** của phòng 2. Dùng `dispose()` khi gỡ chế độ để thu hồi hình học, vật liệu, thẻ HTML và các bộ nghe đầu vào.
+
 ## Tích hợp module
 
 [Cấu hình chung](src/game/config.ts) khai báo nửa chiều rộng, nửa chiều sâu, điểm xuất phát, bước mô phỏng và thông số camera. Độ dài tính bằng mét, thời gian tính bằng giây, `facing` dùng radian quay quanh Y, góc 0 hướng `+Z`. Thực thể và vùng đánh nằm trên XZ tại `Y = 0`. [Kiểu dữ liệu chung](src/game/contracts.ts) độc lập với Three.js.
