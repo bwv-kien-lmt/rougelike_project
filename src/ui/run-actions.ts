@@ -3,10 +3,26 @@ function isActivationKey(event: KeyboardEvent) {
 }
 
 // Match both edges of a gesture on the same control and let assistive technology send a click.
-export function mountRunActions(actions: ReadonlyMap<HTMLButtonElement, () => void>, canPlay: () => boolean) {
+export function mountRunActions(
+  actions: ReadonlyMap<HTMLButtonElement, () => void>,
+  { canPlay, resume, canvas }: { canPlay: () => boolean; resume: HTMLButtonElement; canvas: HTMLCanvasElement },
+) {
   let key: { button: HTMLButtonElement; code: string } | null = null;
   let pointer: { button: HTMLButtonElement; id: number; released: boolean } | null = null;
   function clear() { key = pointer = null; }
+
+  // Starting the room hides the button before the browser can send the next mousedown.
+  // Keep the origin through clear() until the browser starts another click sequence.
+  let beganOnResume = false;
+  window.addEventListener('mousedown', (event) => {
+    if (event.button !== 0) return;
+    if (event.detail <= 1) {
+      beganOnResume = event.detail === 1 && event.target instanceof Node && resume.contains(event.target);
+    } else if (beganOnResume && event.target === canvas) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, { capture: true });
 
   for (const [button, activate] of actions) {
     button.addEventListener('keydown', (event) => {

@@ -85,6 +85,8 @@ Tám ca bổ sung đầu tiên của Phase 2A nằm trong `tests/run.test.ts`.
 
 Chạy `node scripts/kiem-tra-hanh-trinh.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_41` thành đường dẫn thư mục gói. Bộ thử đóng gói trang game trong bộ nhớ, tự mở và đóng máy chủ tại cổng ngẫu nhiên trên `127.0.0.1`. Ở 1366×768 và 1280×820, bộ thử dùng đầu dò để dàn dựng tick cuối phòng, HP và năng lượng, rồi dùng thao tác Chromium để kiểm tra cả hai cổng, tiêu điểm, tạm dừng, mất tiêu điểm, kết quả và chơi lại ngay trên trang. Năm chế độ cũ được kiểm tra qua luồng mở, tạm dừng, tiếp tục và đặt lại.
 
+Tám ca hồi quy thử nhấp đúp đúng giữa nút **Bắt đầu phòng** và giữ nhấp thứ hai 245 ms, ở cả hai phòng và hai kích thước. Trên bản `35c2a82`, lần nhấn thứ hai đến sân và ra đòn cận chiến hoặc kích hoạt cú lao làm năng lượng giảm từ 70 xuống 35. Bộ thử gửi thao tác thật bằng Chromium và điều khiển tick mô phỏng để ghi đúng lúc nhận lệnh. Sau khi sửa, Keneji giữ 70 năng lượng, không vung búa, xoay búa hay lao. Một nhấp trái mới ngay tại điểm đó vẫn đánh được, nhấp đúp độc lập trên sân nối đủ hai đòn và nhấp phải vẫn gửi lệnh ném búa.
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.

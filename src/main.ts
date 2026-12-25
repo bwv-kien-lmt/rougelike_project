@@ -670,7 +670,8 @@ function initializeArena() {
     if (event.code === 'Escape') togglePause();
     if (event.code === 'KeyR') resetArena();
   });
-  const clearRunActions = run ? mountRunActions(new Map([[resume, runAction], [pause, togglePause], [reset, resetArena]]), canPlay) : undefined;
+  const clearRunActions = run ? mountRunActions(new Map([[resume, runAction], [pause, togglePause], [reset, resetArena]]),
+    { canPlay, resume, canvas }) : undefined;
   if (!run) {
     pause.addEventListener('click', togglePause);
     resume.addEventListener('click', () => {

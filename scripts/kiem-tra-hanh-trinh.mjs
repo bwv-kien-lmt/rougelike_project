@@ -14,7 +14,33 @@ const viewports = [{ width: 1366, height: 768 }, { width: 1280, height: 820 }];
 
 // Trang thật dùng mô phỏng thật. Chỉ bản đóng gói kiểm thử có đầu dò và lệnh dàn dựng.
 // Trình duyệt gửi thao tác qua các bộ nghe DOM của game như khi chơi bình thường.
+const trace = `
+  let combatTrace;
+  const traceCombat = {
+    reset() {
+      combatTrace = { melee: new Set(), charged: false, flew: false, primary: [], secondary: 0, mouse: [] };
+    },
+    step(_dt, { state }) {
+      const player = getPlayer(state);
+      if (player.melee) combatTrace.melee.add(player.melee.id);
+      combatTrace.charged ||= player.primaryHeld;
+      combatTrace.flew ||= player.specialFlight !== null;
+    },
+  };
+  if (run) window.addEventListener('mousedown', (event) => {
+    if (event.button === 0) combatTrace.mouse.push([event.target.closest('#resume, #arena')?.id, event.detail]);
+  }, { capture: true });
+`;
+
 const probe = `
+  if (run) {
+    const dispatch = simulation.dispatch;
+    simulation.dispatch = (command) => {
+      if (command.type === 'primary') combatTrace.primary.push(command.phase);
+      if (command.type === 'secondary') combatTrace.secondary++;
+      dispatch(command);
+    };
+  }
   if (run) window.runTest = {
     snapshot() {
       const player = getPlayer(state);
@@ -25,6 +51,13 @@ const probe = `
         ids: [...state.entities.keys()], kinds: [...state.entities.values()].map(({ kind }) => kind),
         hp: getCombatHealth(player).hp, maxHp: getCombatHealth(player).maxHp, energy: player.energy,
       };
+    },
+    combat() {
+      return { ...combatTrace, melee: [...combatTrace.melee], energy: getPlayer(state).energy };
+    },
+    advance(ticks, draw = false) {
+      for (let i = 0; i < ticks; i++) simulation.step();
+      if (draw) render();
     },
     clearRoom({ hp, energy }) {
       if (state.paused) throw new Error('Phòng đang dừng');
@@ -48,11 +81,18 @@ async function bundle() {
     root, logLevel: 'error', build: { write: false },
     plugins: [{
       name: 'thu-tich-hop-hanh-trinh',
+      enforce: 'pre',
       transform(source, id) {
         if (!id.replaceAll('\\', '/').endsWith('/src/main.ts')) return;
+        const entry = '  const simulation = createSimulation(';
+        const modules = '...modules.flatMap(({ simulation }) => simulation ?? [])';
         const anchor = '  const { state } = simulation;';
-        assert.ok(source.includes(anchor), 'Không tìm thấy mô phỏng để gắn đầu dò');
-        return source.replace(anchor, `${anchor}\n${probe}`);
+        const loop = 'const loop = startFrameLoop(simulation, render);';
+        for (const line of [entry, modules, anchor, loop]) assert.ok(source.includes(line), `Không tìm thấy điểm gắn đầu dò: ${line}`);
+        return source.replace(entry, `${trace}\n${entry}`)
+          .replace(modules, `${modules}, ...(run ? [traceCombat] : [])`)
+          .replace(anchor, `${anchor}\n${probe}`)
+          .replace(loop, 'const loop = run && query.has("thu-nhap") ? { resetClock() {} } : startFrameLoop(simulation, render);');
       },
     }],
   });
@@ -227,6 +267,65 @@ async function playRun(page, url, reward, viewport) {
   await waitReady(page, 1, [100, 100], 2);
 }
 
+async function checkStartClicks(page, hold) {
+  const start = await page.locator('#resume').boundingBox();
+  const x = start.x + start.width / 2;
+  const y = start.y + start.height / 2;
+  if (hold) {
+    await page.mouse.click(x, y);
+    await page.mouse.down({ clickCount: 2 });
+    await Promise.all([page.evaluate(() => window.runTest.advance(12)), page.waitForTimeout(245)]);
+    await page.mouse.up({ clickCount: 2 });
+  } else {
+    await page.mouse.dblclick(x, y);
+  }
+
+  const combat = (ticks) => page.evaluate((ticks) => {
+    window.runTest.advance(ticks);
+    return window.runTest.combat();
+  }, ticks);
+  const afterClick = await combat(1);
+  assert.deepEqual(afterClick.mouse, [['resume', 1], ['arena', 2]]);
+  assert.deepEqual(afterClick, {
+    melee: [], charged: false, flew: false, energy: 70, primary: [], secondary: 0, mouse: afterClick.mouse,
+  });
+
+  // Một chuỗi mới ngay tại điểm vừa nhấp vẫn đánh được, kể cả hai nhấp trên sân.
+  await page.mouse.click(x, y);
+  assert.equal((await combat(15)).melee.length, 1);
+  await page.mouse.dblclick(x, y);
+  const afterAttacks = await combat(33);
+  assert.equal(afterAttacks.melee.length, 3);
+  assert.deepEqual(afterAttacks.mouse.slice(2), [['arena', 1], ['arena', 1], ['arena', 2]]);
+  assert.deepEqual(afterAttacks.primary, ['pressed', 'released', 'pressed', 'released', 'pressed', 'released']);
+  assert.equal(afterAttacks.charged, false);
+  assert.equal(afterAttacks.flew, false);
+  assert.equal(afterAttacks.energy, 70);
+  await page.mouse.click(x, y, { button: 'right' });
+  assert.equal((await combat(0)).secondary, 1);
+}
+
+async function playStartRegression(page, url, room, hold) {
+  // Điều khiển tick để đo đúng lúc nhận lệnh, kể cả khi Chromium vẽ chậm.
+  await page.goto(`${url}?encounter=run&thu-nhap`);
+  await page.evaluate(() => window.runTest.advance(0, true));
+  await waitReady(page, 1, [100, 100], 2);
+  if (room === 2) {
+    if (hold) await page.locator('#resume').evaluate((button) => button.click());
+    else await page.keyboard.press('Enter');
+    await textIs(page, '#status', 'Đang đấu');
+    await page.evaluate(() => {
+      window.runTest.clearRoom({ hp: 100, energy: 70 });
+      window.runTest.advance(1, true);
+    });
+    await textIs(page, '#status', 'Chọn cổng');
+    const carried = (await page.evaluate(() => window.runTest.snapshot())).hp;
+    await page.keyboard.press('2');
+    await waitReady(page, 2, [carried, 100], 3);
+  }
+  await checkStartClicks(page, hold);
+}
+
 test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
@@ -245,6 +344,12 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      for (const room of [1, 2]) {
+        for (const hold of [false, true]) {
+          const label = hold ? 'Giữ nhấp thứ hai 245 ms' : 'Nhấp đúp Bắt đầu';
+          await scenario(t, browser, viewport, `${label} ở phòng ${room}`, (page) => playStartRegression(page, url, room, hold));
+        }
+      }
       for (const [reward, name] of [['vitality', 'Sinh lực'], ['thunder', 'Bước sấm']]) {
         await scenario(t, browser, viewport, `Hành trình qua ${name}`, (page) => playRun(page, url, reward, viewport));
       }
