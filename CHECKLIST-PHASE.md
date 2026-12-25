@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Đã tích hợp 7/7 phần của Phase 1.5. Mốc tiếp theo là Phase 2A.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
+**Đã tích hợp 7/7 phần của Phase 1.5. Phase 2A đã có luồng chơi hai phòng và bộ kiểm thử bàn giao.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các số lượng nội dung sau Phase 1 là mục tiêu dự kiến để cân bằng qua chơi thử.
 
@@ -44,12 +44,12 @@
 ## Các phase tiếp theo
 
 - [ ] **Phase 2 — Chơi trọn một lượt qua nhiều phòng**
-  - [ ] **2A** — Nối hai phòng bằng cửa có biểu tượng phần thưởng. Chỉ nhận thưởng một lần khi chọn cửa. Giữ trạng thái lượt trong bộ nhớ đến khi kết thúc lượt hoặc đóng game.
-  - [ ] Hồi đầy năng lượng khi sang phòng mới. Giữ nguyên năng lượng giữa các đợt trong cùng phòng.
+  - [x] **2A** — Nối Trạm tiền tiêu và Khu phong tỏa qua Sinh lực hoặc Bước sấm. Chỉ nhận thưởng một lần. Trạng thái lượt ở trong bộ nhớ.
+  - [x] **2A** — Nạp 70 năng lượng, trả búa về tay và hồi đủ Dash khi sang phòng. Võ đài 1B giữ năng lượng giữa các đợt trong cùng phòng.
+  - [x] **2A** — Xem kết quả thắng hoặc thua, bắt đầu lượt mới và tải lại về phòng 1. Kiểm thử cả sáu chế độ trên Chromium. [Báo cáo #42](docs/kiem-tra-42/README.md)
   - [ ] **2B** — Hoàn thiện một khu có nhiều bố cục phòng, điểm nghỉ, 4 loại quái thường, 1 tinh anh và 1 boss hai giai đoạn.
   - [ ] Thử một phòng mang dấu ấn hậu tận thế với mặt đường nứt, vạch sơn cũ, mảnh vỡ ở rìa sân và dấu tích cổng không gian. Giữ rõ đường đạn, vệt báo đòn và lối né.
   - [ ] Nâng cấp tạo hình Keneji, Mjölnir, giáp và chân côn trùng. Phân biệt Húc Giáp và Gai Nhãn qua dáng đứng và động tác chuẩn bị tấn công từ góc nhìn trên cao.
-  - [ ] Cho phép kết thúc lượt bằng chiến thắng hoặc thất bại, xem kết quả và bắt đầu lượt mới.
 
 - [ ] **Phase 3 — Tích lũy sức mạnh và mở vũ khí thứ hai**
   - [ ] Trao tài nguyên sau mỗi lượt có giao chiến, kể cả khi thua. Cho phép mua nâng cấp vĩnh viễn tại căn cứ.

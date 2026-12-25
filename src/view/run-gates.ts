@@ -95,6 +95,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   let disposed = false;
   let keyboard: { key: string; code: string; reward: RunReward } | null = null;
   let pointer: PointerPress | null = null;
+  let cursor: { x: number; y: number } | null = null;
   let hovered: RunReward | null = null;
   let focused: RunReward | null = null;
 
@@ -121,6 +122,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
 
   function clearPointer() {
     pointer = hovered = null;
+    cursor = null;
     layer.removeAttribute('data-over-aperture');
     renderHighlight();
   }
@@ -154,11 +156,11 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     return gates.find((_, index) => cards[index].contains(target))?.reward ?? null;
   }
 
-  function gateAt(event: MouseEvent) {
-    if (!frame || !(event.target instanceof win.HTMLCanvasElement) || event.target.parentElement !== viewport) return null;
-    const rect = event.target.getBoundingClientRect();
+  function gateAt(target: EventTarget | null, x: number, y: number) {
+    if (!frame || !(target instanceof win.HTMLCanvasElement) || target.parentElement !== viewport) return null;
+    const rect = target.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
-    ndc.set((event.clientX - rect.left) / rect.width * 2 - 1, 1 - (event.clientY - rect.top) / rect.height * 2);
+    ndc.set((x - rect.left) / rect.width * 2 - 1, 1 - (y - rect.top) / rect.height * 2);
     if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return null;
     ray.setFromCamera(ndc, frame.camera);
     ray.far = Infinity;
@@ -173,11 +175,23 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     return gates.find((gate) => gate.field === hit.object)?.reward ?? null;
   }
 
-  function targetAt(event: MouseEvent): Target | null {
-    const card = cardReward(event.target);
+  function targetAt(target: EventTarget | null, x: number, y: number): Target | null {
+    const card = cardReward(target);
     if (card) return { reward: card, surface: 'card' };
-    const gate = gateAt(event);
+    const gate = gateAt(target, x, y);
     return gate && { reward: gate, surface: 'gate' };
+  }
+
+  function eventTarget(event: MouseEvent) {
+    return targetAt(event.target, event.clientX, event.clientY);
+  }
+
+  function updateHover(target: Target | null) {
+    layer.toggleAttribute('data-over-aperture', target?.surface === 'gate');
+    const next = target?.reward ?? null;
+    if (hovered === next) return false;
+    hovered = next;
+    return true;
   }
 
   function moved(event: PointerEvent, press: PointerPress) {
@@ -187,7 +201,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   win.addEventListener('pointerdown', (event) => {
     pointer = null;
     if (!available(event) || choiceId === null || event.button !== 0 || !event.isPrimary) return;
-    const target = targetAt(event);
+    const target = eventTarget(event);
     if (!target) return;
     pointer = { ...target, id: event.pointerId, choiceId, x: event.clientX, y: event.clientY, releasedAt: null };
   }, listenerOptions);
@@ -195,17 +209,14 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   win.addEventListener('pointermove', (event) => {
     if (layer.hidden) return;
     if (pointer?.id === event.pointerId && moved(event, pointer)) pointer = null;
-    const target = available(event) ? targetAt(event) : null;
-    const next = target?.reward ?? null;
-    layer.toggleAttribute('data-over-aperture', target?.surface === 'gate');
-    if (hovered === next) return;
-    hovered = next;
-    renderHighlight();
+    const eligible = available(event);
+    cursor = eligible ? { x: event.clientX, y: event.clientY } : null;
+    if (updateHover(eligible ? eventTarget(event) : null)) renderHighlight();
   }, listenerOptions);
 
   win.addEventListener('pointerup', (event) => {
     if (!pointer || pointer.id !== event.pointerId) return;
-    if (!available(event) || event.button !== 0 || moved(event, pointer) || !sameTarget(pointer, targetAt(event))) {
+    if (!available(event) || event.button !== 0 || moved(event, pointer) || !sameTarget(pointer, eventTarget(event))) {
       pointer = null;
       return;
     }
@@ -225,7 +236,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       return;
     }
     if (press && press.choiceId === choiceId && press.releasedAt !== null && event.timeStamp >= press.releasedAt &&
-      sameTarget(press, targetAt(event))) choose(press.reward);
+      sameTarget(press, eventTarget(event))) choose(press.reward);
   }, listenerOptions);
 
   win.addEventListener('keydown', (event) => {
@@ -304,7 +315,8 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       if (choiceId === null || committed) return;
       const { camera } = next;
       camera.updateWorldMatrix(true, false);
-      if (!cameraWorld.equals(camera.matrixWorld) || !cameraProjection.equals(camera.projectionMatrix)) {
+      const cameraChanged = !cameraWorld.equals(camera.matrixWorld) || !cameraProjection.equals(camera.projectionMatrix);
+      if (cameraChanged) {
         pointer = null;
         cameraWorld.copy(camera.matrixWorld);
         cameraProjection.copy(camera.projectionMatrix);
@@ -314,6 +326,11 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       for (const gate of gates) gate.orient(toward);
       root.updateWorldMatrix(true, true);
       layoutBeacons(camera);
+      if (cameraChanged && cursor) {
+        // Camera controls can move an aperture or its occluder under a stationary pointer.
+        const { x, y } = cursor;
+        updateHover(targetAt(doc.elementFromPoint(x, y), x, y));
+      }
       renderHighlight();
     },
     dispose() {

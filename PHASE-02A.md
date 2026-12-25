@@ -9,7 +9,7 @@
 3. Phòng 2 là **Khu phong tỏa**. Đổi bố cục và đội hình theo lựa chọn. Có thời gian đọc tình huống trước khi giao tranh. Vượt phòng 2 để thắng. Nếu HP về 0 ở bất kỳ phòng nào thì thua, kể cả lúc hạ quái cuối.
 4. Màn kết quả ghi rõ phòng đã đến và thưởng đã chọn. Chơi lại, nhấn R hoặc tải lại đều bắt đầu từ phòng 1 và xóa thưởng cũ. Không thể chơi lại riêng từng phòng để nhận thêm thưởng.
 
-| Phím | Cổng | Hiệu lực đến hết lượt | Đội hình dự kiến ở phòng 2 |
+| Phím | Cổng | Hiệu lực đến hết lượt | Đội hình ở phòng 2 |
 | --- | --- | --- | --- |
 | 1 | Sinh lực | Cộng 25 HP hiện tại và 25 HP tối đa | Hai Húc Giáp, một Gai Nhãn |
 | 2 | Bước sấm | Thêm một lượt Dash, tối đa ba. HP giữ nguyên | Một Húc Giáp, hai Gai Nhãn |
@@ -33,7 +33,7 @@ Ví dụ, nếu Keneji còn 48/100 HP và 0 năng lượng, cửa Sinh lực đ�
 
 Sol A, B, C phát triển song song. Sol D ghép sau khi ba phần đầu vào main. Sol E kiểm chứng bản tích hợp. Mỗi phần có kiểm thử và cập nhật README, GPT-6.3-Astra duyệt phiên bản cuối của từng PR trước khi điều phối ghép.
 
-#41 nối chế độ `?encounter=run` với HUD, điều khiển và cổng chọn thưởng. Hướng dẫn chơi và cách chạy bộ thử Chromium hai kích thước nằm trong [hướng dẫn](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [README](README.md#kiểm-thử-phase-2a). #42 đảm nhận kiểm chứng và bàn giao cuối Phase 2A.
+#41 nối chế độ `?encounter=run` với HUD, điều khiển và cổng chọn thưởng. #42 kiểm thử cả sáu chế độ và hai nhánh Hành trình trên Chromium, bổ sung ca giữ Space qua lúc hiện cổng và sửa phản hồi trỏ cổng khi đổi camera bằng bàn phím. [Hướng dẫn chơi](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) · [Bằng chứng và cách tái hiện](docs/kiem-tra-42/README.md)
 
 ## Tiêu chí bàn giao
 

@@ -31,6 +31,8 @@ HUD dưới sân theo dõi máu hiện tại/tối đa, thời gian hồi từng
 
 Nhấn `R`, **Lượt mới** hoặc **Chơi lại từ đầu** ở màn kết quả để quay về màn giới thiệu phòng 1 ngay trên trang, với 100/100 HP, 70 năng lượng, hai Dash và lựa chọn thưởng mới. Tải lại trang cũng mở một lượt mới.
 
+Để thử chọn cổng bằng bàn phím, thả Space đã giữ từ trong trận rồi dùng một lần nhấn mới trên thẻ đang có tiêu điểm. Khi xoay camera ở màn chọn, ánh sáng và con trỏ tay theo lòng cổng nhìn thấy tại vị trí chuột. [Ảnh màn chọn và kết quả hai nhánh](docs/kiem-tra-42/README.md#ảnh-từ-bản-đóng-gói)
+
 ## Trận Varkha, Mẫu Chúa Khe Nứt
 
 Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao lộ Khe Nứt. Keneji vào sân với 100 HP, 70 năng lượng và hai lượt Dash. Thanh phía trên sân hiện tên, đòn đang ra, HP và pha của Varkha. Vạch giữa thanh đánh dấu mốc vỡ giáp ở 825/1.650 HP. Máu Keneji nằm ở ô **Máu Keneji** dưới sân. Ô **Báo đòn** chuyển vàng khi Varkha lấy đà húc còn ngắt được và đỏ khi hướng húc đã khóa, vết nứt, sóng chấn động hoặc vòng nổ trễ sắp tới.

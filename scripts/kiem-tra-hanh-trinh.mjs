@@ -33,6 +33,7 @@ const trace = `
 `;
 
 const probe = `
+  let cover;
   if (run) {
     const dispatch = simulation.dispatch;
     simulation.dispatch = (command) => {
@@ -73,6 +74,28 @@ const probe = `
       return runGates.root.getObjectByName('Sinh lực').children[0].children
         .find((node) => node.material?.isShaderMaterial).material.uniforms.glow.value;
     },
+    aperture(covered) {
+      const camera = arenaCamera.camera;
+      const field = runGates.root.getObjectByName('Sinh lực').children[0].children
+        .find((node) => node.material?.isShaderMaterial);
+      const point = field.localToWorld(new QA_Vector3(0.43, 0.19, 0));
+      if (covered) {
+        if (!cover) {
+          cover = new QA_Mesh(new QA_BoxGeometry(1.3, 1.3, 1.3), new QA_MeshBasicMaterial({ color: 0x444952 }));
+          scene.add(cover);
+        }
+        cover.position.copy(point).addScaledVector(camera.getWorldDirection(new QA_Vector3()), -2);
+        cover.updateMatrixWorld();
+      } else if (cover) {
+        cover.removeFromParent();
+        cover.geometry.dispose();
+        cover.material.dispose();
+        cover = undefined;
+      }
+      point.project(camera);
+      const rect = canvas.getBoundingClientRect();
+      return { x: rect.left + (point.x + 1) * rect.width / 2, y: rect.top + (1 - point.y) * rect.height / 2 };
+    },
   };
 `;
 
@@ -89,7 +112,8 @@ async function bundle() {
         const anchor = '  const { state } = simulation;';
         const loop = 'const loop = startFrameLoop(simulation, render);';
         for (const line of [entry, modules, anchor, loop]) assert.ok(source.includes(line), `Không tìm thấy điểm gắn đầu dò: ${line}`);
-        return source.replace(entry, `${trace}\n${entry}`)
+        return `import { BoxGeometry as QA_BoxGeometry, Mesh as QA_Mesh, MeshBasicMaterial as QA_MeshBasicMaterial, Vector3 as QA_Vector3 } from 'three';\n` +
+          source.replace(entry, `${trace}\n${entry}`)
           .replace(modules, `${modules}, ...(run ? [traceCombat] : [])`)
           .replace(anchor, `${anchor}\n${probe}`)
           .replace(loop, 'const loop = run && query.has("thu-nhap") ? { resetClock() {} } : startFrameLoop(simulation, render);');
@@ -326,6 +350,35 @@ async function playStartRegression(page, url, room, hold) {
   await checkStartClicks(page, hold);
 }
 
+async function rotatedCover(page, url) {
+  await page.goto(`${url}?encounter=run&thu-nhap`);
+  await page.evaluate(() => window.runTest.advance(0, true));
+  await page.keyboard.press('Enter');
+  await page.evaluate(() => {
+    window.runTest.clearRoom({ hp: 82, energy: 35 });
+    window.runTest.advance(1, true);
+  });
+  await textIs(page, '#status', 'Chọn cổng');
+  const layer = page.locator('.run-gates');
+  for (const yaw of ['62', '-125']) {
+    await page.locator('#camera-azimuth').fill(yaw);
+    await page.evaluate(() => window.runTest.advance(0, true));
+    const point = await page.evaluate(() => window.runTest.aperture(false));
+    await page.mouse.move(point.x, point.y);
+    assert.equal(await layer.getAttribute('data-over-aperture'), '');
+    assert.equal(await page.evaluate(() => window.runTest.glow()), 1);
+    await page.evaluate(() => window.runTest.aperture(true));
+    await page.mouse.move(point.x + 2, point.y);
+    assert.equal(await layer.getAttribute('data-over-aperture'), null);
+    assert.equal(await page.evaluate(() => window.runTest.glow()), 0);
+    await page.mouse.click(point.x + 2, point.y);
+    await textIs(page, '#status', 'Chọn cổng');
+    await page.evaluate(() => window.runTest.aperture(false));
+  }
+  await page.locator('.run-gates-card[data-reward="vitality"]').click();
+  await waitReady(page, 2, [107, 125], 2);
+}
+
 test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
@@ -344,6 +397,7 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));
       for (const room of [1, 2]) {
         for (const hold of [false, true]) {
           const label = hold ? 'Giữ nhấp thứ hai 245 ms' : 'Nhấp đúp Bắt đầu';

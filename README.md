@@ -10,11 +10,13 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Intel Iris Xe đạt khoảng 58–60 FPS ở khung trình duyệt 1366×768. Bóng nhẹ giảm 11–30% thời gian khung hình p95 trên SwiftShader. Chưa thấy mức cải thiện ổn định trên Iris Xe. Cần theo dõi bộ nhớ trong phiên chơi dài và lấy phản hồi người chơi về độ khó. Xem [phương pháp đo và giới hạn](docs/kiem-tra-28/README.md).
 
-## Tiến độ Phase 2A
+## Bàn giao Phase 2A
 
 Chọn **Hành trình 2A** trong bảng **Chế độ** ở bất kỳ trang nào hoặc mở `?encounter=run`. Dọn **Trạm tiền tiêu**, chọn **Sinh lực** hoặc **Bước sấm**, rồi bắt đầu phòng **Khu phong tỏa** ngay trên trang đó. Thanh trên sân hiện phòng, thưởng và tiến độ. HUD dưới sân hiện HP hiện tại/tối đa, từng lượt Dash và năng lượng. Khi đang đấu, `Esc` tạm dừng hoặc tiếp tục. Mất tiêu điểm tự dừng và bạn chủ động tiếp tục khi quay lại. `R` hoặc **Lượt mới** quay về màn giới thiệu phòng 1 với chỉ số ban đầu. Xem [hướng dẫn chơi Hành trình](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [kế hoạch Phase 2A](PHASE-02A.md).
 
 Lượt chơi chỉ tồn tại trong bộ nhớ. Tự lưu nguyên liệu và nâng cấp vĩnh viễn thuộc [Phase 3](SAVE-DESIGN.md).
+
+Xem [báo cáo #42 và ảnh HUD](docs/kiem-tra-42/README.md) để tái chạy bản đóng gói trên Chromium. Phase 2B phụ trách mở rộng khu vực, điểm nghỉ và đội hình quái.
 
 ## Phase 1.5 · Cân bằng Mjölnir
 
@@ -86,6 +88,8 @@ Tám ca bổ sung đầu tiên của Phase 2A nằm trong `tests/run.test.ts`.
 Chạy `node scripts/kiem-tra-hanh-trinh.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_41` thành đường dẫn thư mục gói. Bộ thử đóng gói trang game trong bộ nhớ, tự mở và đóng máy chủ tại cổng ngẫu nhiên trên `127.0.0.1`. Ở 1366×768 và 1280×820, bộ thử dùng đầu dò để dàn dựng tick cuối phòng, HP và năng lượng, rồi dùng thao tác Chromium để kiểm tra cả hai cổng, tiêu điểm, tạm dừng, mất tiêu điểm, kết quả và chơi lại ngay trên trang. Năm chế độ cũ được kiểm tra qua luồng mở, tạm dừng, tiếp tục và đặt lại.
 
 Tám ca hồi quy thử nhấp đúp đúng giữa nút **Bắt đầu phòng** và giữ nhấp thứ hai 245 ms, ở cả hai phòng và hai kích thước. Trên bản `35c2a82`, lần nhấn thứ hai đến sân và ra đòn cận chiến hoặc kích hoạt cú lao làm năng lượng giảm từ 70 xuống 35. Bộ thử gửi thao tác thật bằng Chromium và điều khiển tick mô phỏng để ghi đúng lúc nhận lệnh. Sau khi sửa, Keneji giữ 70 năng lượng, không vung búa, xoay búa hay lao. Một nhấp trái mới ngay tại điểm đó vẫn đánh được, nhấp đúp độc lập trên sân nối đủ hai đòn và nhấp phải vẫn gửi lệnh ném búa.
+
+`scripts/kiem-tra-2a.mjs` chạy bản `dist` theo nhịp trình duyệt. Kịch bản diệt quái phòng 1 bằng chuột và bàn phím Chromium ở cả hai nhánh, thử kết quả phòng 2, kiểm tra lần nhấn **Bắt đầu** lặp, giữ Space xuyên qua màn chọn và đo tài nguyên qua tám lần đổi phòng. Báo cáo ghi riêng các ca dàn dựng từ #40 và #41. [Lệnh tái hiện và kết quả](docs/kiem-tra-42/README.md)
 
 ## Phase 1 · Bản thử chiến đấu
 
