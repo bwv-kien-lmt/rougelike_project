@@ -1,6 +1,6 @@
 # Keneji — Checklist phát triển game
 
-**Mốc tiếp theo là Phase 1.5.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
+**Đã tích hợp 7/7 phần của Phase 1.5. Mốc tiếp theo là Phase 2A.** Mục tiêu của bản demo web là một lượt chơi 10–15 phút trên PC với hai vũ khí, nhiều cách kết hợp boon và phần thưởng tích lũy kể cả khi thua.
 
 Đánh dấu từng việc khi hoàn thành. Đánh dấu cả phase khi đã kiểm tra được kết quả bàn giao. Các số lượng nội dung sau Phase 1 là mục tiêu dự kiến để cân bằng qua chơi thử.
 
@@ -12,7 +12,7 @@
   - [x] Tích hợp Húc Giáp, Gai Nhãn, vật cản, thắng thua và chơi lại từng đợt.
   - [x] Nhận phản hồi chơi thử. Giữ cách điều khiển đơn giản, nhịp nhanh, combo nối Dash mượt, áp lực từ cách quái ngắm mục tiêu, màu sắc tươi sáng và hoạt ảnh mượt.
 
-- [ ] **Phase 1.5 — Hoàn thiện cảm giác chiến đấu**
+- [x] **Phase 1.5 — Hoàn thiện cảm giác chiến đấu** · [Bàn giao kỹ thuật](README.md#bàn-giao-phase-15)
   - [x] [#23](https://github.com/bwv-kien-lmt/rougelike_project/issues/23) Đồng bộ vòng ngắm và điểm đáp khi lao vào rào, tường hoặc trụ. Đã kiểm tra trên LAN, lần lao bị chặn ngay tại rào giữ nguyên năng lượng. [PR #29](https://github.com/bwv-kien-lmt/rougelike_project/pull/29)
   - [x] Khi bị chặn hoàn toàn, HUD báo đường lao bị chặn. Vòng ngắm, lời nhắc và thao tác thả chuột dùng chung kết quả kiểm tra. [PR #31](https://github.com/bwv-kien-lmt/rougelike_project/pull/31)
   - [x] [#21](https://github.com/bwv-kien-lmt/rougelike_project/issues/21) Giữ bãi điện đầu tiên tại chỗ đủ 3 giây. Ném và thu tiếp vẫn gây sát thương nhưng không thay, gia hạn hay tạo thêm bãi. Chỉ lần đáp mới khi bãi cũ đã hết hạn mới tạo bãi tiếp theo.
@@ -30,12 +30,18 @@
   - [x] Kiểm tra HUD và vòng đáp tại Z = 1,19 khi chạm rào. Hướng lao ra xa dùng được. Hướng vào rào hoặc rê ra ngoài sân ẩn vòng đáp, đổi lời nhắc và giữ năng lượng khi thả.
   - [x] Kiểm tra chuyển pha khi bật giảm chuyển động. Lõi mở theo vỡ giáp, sao và cổng đứng yên. Vùng báo vẫn xuất hiện và tắt theo nhịp trận.
   - [x] Mở đủ năm chế độ trên bản đóng gói ở 1366×768 và 1280×820 qua địa chỉ LAN của cùng máy. Thử ném, thu, Dash, tạm dừng và đặt lại. Kịch bản đứng yên thua Varkha hiện nút **Tái đấu** và vào lại với 100 HP, 70 năng lượng.
-  - [ ] Lấy phản hồi chơi thử để chỉnh camera, hoạt ảnh, HUD và phản hồi khi trúng đòn, choáng hoặc nhiễm điện.
   - [x] [#28](https://github.com/bwv-kien-lmt/rougelike_project/issues/28) Đo FPS, thời gian từ phím tới gửi lệnh vẽ và JS Heap qua năm lượt cho mỗi cấu hình. Ghi riêng SwiftShader và Iris Xe. Tái sử dụng hình học và vật liệu giữa các mô hình Mjölnir. [Phép đo và giới hạn](docs/kiem-tra-28/README.md)
-  - [ ] Chơi lâu trên trình duyệt hiển thị và PC cấu hình thấp khác. Đo độ trễ tới màn hình thật, theo dõi Heap dài hạn và kiểm tra LAN từ thiết bị thứ hai.
   - [x] [#24](https://github.com/bwv-kien-lmt/rougelike_project/issues/24) Tích hợp 12 ca chiến đấu và 11 ca quỹ đạo vào `npm test`, gồm hai trường hợp tiếp xúc bãi điện ở đầu và cuối cú húc (tick 49–50 và 78–79). Hoàn thành [thiết kế bản lưu](SAVE-DESIGN.md). [PR #30](https://github.com/bwv-kien-lmt/rougelike_project/pull/30)
   - [x] [#28](https://github.com/bwv-kien-lmt/rougelike_project/issues/28) Khóa trực tiếp khai báo kiểu Node và kiểm tra riêng toàn bộ tệp kiểm thử qua `npm run test:types` sau `npm ci`. Chạy lại `npm test` (50/50) và bản build.
-  - [ ] Astra duyệt đúng commit cuối của #28 trước khi điều phối ghép vào `main`.
+  - [x] GPT-6.3-Astra đã duyệt `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Đã ghép vào `main` tại [`a526ce0`](https://github.com/bwv-kien-lmt/rougelike_project/commit/a526ce07b1779d739388100fa76ba23df8122d59) và đóng #28.
+
+**Theo dõi sau bàn giao Phase 1.5**
+
+- [ ] Lấy phản hồi người chơi về độ khó của Varkha, camera, hoạt ảnh, HUD và hiệu ứng trúng đòn, choáng hoặc nhiễm điện.
+- [ ] Chơi phiên dài trên trình duyệt có giao diện và PC cấu hình thấp khác. Đo độ trễ đến màn hình thật và theo dõi bộ nhớ JavaScript sau khi thu gom rác.
+- [ ] Kiểm tra kết nối từ thiết bị thứ hai khi chủ dự án yêu cầu mở lại LAN.
+
+## Các phase tiếp theo
 
 - [ ] **Phase 2 — Chơi trọn một lượt qua nhiều phòng**
   - [ ] **2A** — Nối hai phòng bằng các cửa có biểu tượng phần thưởng. Chọn cửa, nhận thưởng đúng một lần và lưu tiến độ tại mốc chuyển phòng.

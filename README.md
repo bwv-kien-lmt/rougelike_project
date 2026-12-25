@@ -2,6 +2,16 @@
 
 Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir để vượt qua những cổng không gian trên Trái Đất sau cuộc xâm lăng.
 
+## Bàn giao Phase 1.5
+
+Đã tích hợp [7/7 phần](CHECKLIST-PHASE.md) vào `main` qua [PR #22](https://github.com/bwv-kien-lmt/rougelike_project/pull/22) và các PR #29–34. GPT-6.3-Astra đã duyệt bản cuối `3a74be4` của [PR #34](https://github.com/bwv-kien-lmt/rougelike_project/pull/34). Bản đã ghép `a526ce0` vượt qua kiểm tra kiểu, 50/50 kiểm thử và bước đóng gói.
+
+Để thử riêng Varkha, chạy `npm run dev` rồi thêm `?encounter=boss` vào địa chỉ cục bộ. Dùng `?encounter=boss&bong=nhe` để giảm độ phân giải bóng từ 2048 xuống 1024. Xem [hướng dẫn chơi](HUONG-DAN-CHOI.md) và [ảnh hai pha](docs/anh-27/README.md).
+
+Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Intel Iris Xe đạt khoảng 58–60 FPS ở khung trình duyệt 1366×768. Bóng nhẹ giảm 11–30% thời gian khung hình p95 trên SwiftShader. Chưa thấy mức cải thiện ổn định trên Iris Xe. Cần theo dõi bộ nhớ trong phiên chơi dài và lấy phản hồi người chơi về độ khó. Xem [phương pháp đo và giới hạn](docs/kiem-tra-28/README.md).
+
+Mốc tiếp theo là Phase 2A, nối hai phòng bằng cửa chọn thưởng và lưu tiến độ khi chuyển phòng.
+
 ## Phase 1.5 · Cân bằng Mjölnir
 
 Lượt chơi thử Phase 1 đánh giá tốt cách nối combo với Dash, nhịp chiến đấu, điều khiển và cách quái ngắm. [#21](https://github.com/bwv-kien-lmt/rougelike_project/issues/21) tập trung vào ném và thu Mjölnir bằng chuột phải. Lượt đi gây 28 sát thương, lượt về gây 14. Mỗi chiều chỉ trúng một lần trên từng mục tiêu. Tận dụng bãi điện để ngắt Húc Giáp lúc lấy đà, rồi chuẩn bị né cú húc tiếp theo trong lúc bãi còn tồn tại.
@@ -92,7 +102,7 @@ Mỗi PR cập nhật phần việc tương ứng, cách trải nghiệm và gi�
 | --- | --- | --- | --- |
 | 1A · Sân tập | #1–#5 · [PR #15](https://github.com/bwv-kien-lmt/rougelike_project/pull/15) cho #5 | Di chuyển, hai lượt Dash hồi độc lập, combo 1–2–3, ngắt đòn 1–2 bằng Dash, Dash Strike, ba đích tập có máu, choáng và hồi sinh. Camera chỉnh được, tạm dừng khi mất tiêu điểm. | Chưa có giao diện nâng cấp Dash. Góc camera chờ ảnh tham khảo. |
 | 1B · Trận thử | #6–#10 · [PR #18](https://github.com/bwv-kien-lmt/rougelike_project/pull/18), [#19](https://github.com/bwv-kien-lmt/rougelike_project/pull/19), [#16](https://github.com/bwv-kien-lmt/rougelike_project/pull/16) và [#20](https://github.com/bwv-kien-lmt/rougelike_project/pull/20) | Ném, thu và bẻ đường thu Mjölnir, bãi điện, lao theo búa với trường điện và nhiễm điện, năng lượng 70 → 35 → 0. Húc Giáp phá rào và choáng ở tường, Gai Nhãn bắn loạt ba viên. Võ đài ba đợt trong một phòng. | Xem giới hạn của võ đài bên dưới. |
-| Phase 1 | 10/10 issue | Mở `npm run dev`, chọn chế độ ở bảng **Chế độ** bên phải hoặc dùng các liên kết trong README. | Chưa có số đo hiệu năng, chưa có phản hồi chơi thử của chủ dự án. Không có âm thanh, boon hay nâng cấp hồi năng lượng. |
+| Phase 1 | 10/10 issue | Mở `npm run dev`, chọn chế độ ở bảng **Chế độ** bên phải hoặc dùng các liên kết trong README. | [Phase 1.5](#bàn-giao-phase-15) đã xử lý phản hồi chơi thử và bổ sung số đo hiệu năng. Âm thanh, boon và nâng cấp hồi năng lượng chưa có trong bản thử. |
 
 **Phản hồi cần lấy từ chủ dự án.** Độ khó và nhịp của từng đợt, nhất là khoảng 0,5 giây giữa cú húc đầu và phát bắn đầu ở đợt 3. Quy tắc chơi lại đợt trả năng lượng về giá trị lúc bắt đầu đợt có ổn không. HP có nên giữ nguyên qua các đợt như hiện tại. Độ rõ của vệt húc, vệt ngắm và tín hiệu choáng, nhiễm điện khi có hai quái. Ảnh tham khảo cho góc camera cuối.
 
