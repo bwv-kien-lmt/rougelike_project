@@ -8,9 +8,11 @@ const baseline = '262943a235a5a758a27edd898b6808bb66752cea';
 const pictures = process.argv.includes('--pictures');
 const bench = process.argv.includes('--bench');
 const smoke = process.argv.includes('--smoke');
+const occlusion = process.argv.includes('--occlusion');
+const beforeOcclusion = process.argv.includes('--before-occlusion');
 const sizes = [{ width: 1366, height: 768 }, { width: 1280, height: 820 }];
 
-async function fixture(browser, { before = false, viewport = sizes[0], mode = 'boss', manual = true } = {}) {
+async function fixture(browser, { before = false, oldScenery = false, viewport = sizes[0], mode = 'boss', manual = true } = {}) {
   const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
@@ -27,12 +29,14 @@ async function fixture(browser, { before = false, viewport = sizes[0], mode = 'b
       assert(!body.includes('varkhaArena'));
     }
     const clock = manual ? '{ resetClock() {} }' : 'startFrameLoop(simulation, render)';
+    const three = body.match(/from\s+"([^"]+three\.js[^"]*)"/)?.[1];
+    assert.ok(three, body.slice(0, 500));
     const fix = body.replace(
       'const loop = startFrameLoop(simulation, render);',
-      `const loop = ${clock}; window.check27 = { simulation, scene, renderer, arenaCamera, arenaConfig, getPlayer, resetArena, sync() { entityViews.sync(state); }, draw() { needsRender = true; render(); } };`,
+      `const loop = ${clock}; window.check27 = { simulation, scene, renderer, arenaCamera, arenaConfig, getPlayer, resetArena, ray: new Raycaster27(), sync() { entityViews.sync(state); }, draw() { needsRender = true; render(); } };`,
     );
     assert.notEqual(fix, body);
-    await route.fulfill({ response, body: fix });
+    await route.fulfill({ response, body: `import { Raycaster as Raycaster27 } from "${three}";\n${fix}` });
   });
   if (before) {
     await page.route(/\/src\/view\/varkha\.ts(\?|$)/, async (route) => {
@@ -48,6 +52,19 @@ async function fixture(browser, { before = false, viewport = sizes[0], mode = 'b
       await route.fulfill({ response, body });
     });
   }
+  if (oldScenery) {
+    await page.route(/\/src\/view\/varkha-arena\.ts(\?|$)/, async (route) => {
+      const response = await route.fetch();
+      const current = await response.text();
+      const three = current.match(/from\s+"([^"]+three\.js[^"]*)"/)?.[1];
+      assert.ok(three, current.slice(0, 500));
+      const raw = execFileSync('git', ['show', 'cf765c61580e33dba319e0e7a8e91e20f6921154:src/view/varkha-arena.ts'], { encoding: 'utf8' });
+      const body = transformSync(raw, { loader: 'ts' }).code
+        .replace('from "three"', 'from "' + three + '"')
+        .replace('from "../game/config"', 'from "/src/game/config.ts"');
+      await route.fulfill({ response, body });
+    });
+  }
   await page.goto(mode === 'training' ? url : `${url}/?encounter=${mode}`);
   await page.waitForFunction(() => !!window.check27, undefined, { timeout: 10000 }).catch((error) => {
     throw new Error(errors.join('\n') || error.message);
@@ -58,18 +75,119 @@ async function fixture(browser, { before = false, viewport = sizes[0], mode = 'b
   return { page, errors };
 }
 
-async function screenshot(page, tag, staged = false) {
-  await page.evaluate((staged) => {
+async function screenshot(page, tag, caption = '') {
+  await page.evaluate((caption) => {
     window.check27.draw();
-    if (!staged || document.querySelector('#anh-kiem-tra-27')) return;
-    const label = document.createElement('p');
-    label.id = 'anh-kiem-tra-27';
-    label.textContent = 'Kiểm tra dàn dựng · Gửi đòn mẫu để chuyển pha';
-    label.style.cssText = 'position:absolute;top:8px;left:8px;z-index:5;margin:0;padding:5px 9px;background:#152423;color:#e6ffee;font:600 13px system-ui;border-radius:4px;pointer-events:none';
-    document.querySelector('#viewport').append(label);
-  }, staged);
+    if (!caption) return;
+    let label = document.querySelector('#anh-kiem-tra-27');
+    if (!label) {
+      label = document.createElement('p');
+      label.id = 'anh-kiem-tra-27';
+      label.style.cssText = 'position:absolute;top:8px;left:8px;z-index:5;margin:0;padding:5px 9px;background:#152423;color:#e6ffee;font:600 13px system-ui;border-radius:4px;pointer-events:none';
+      document.querySelector('#viewport').append(label);
+    }
+    label.textContent = caption;
+  }, caption === true ? 'Kiểm tra dàn dựng · Gửi đòn mẫu để chuyển pha' : caption);
   const suffix = page.viewportSize().width === 1280 ? '-1280' : '';
   await page.screenshot({ path: `docs/anh-27/${tag}${suffix}.jpg`, type: 'jpeg', quality: 91, animations: 'disabled' });
+}
+
+async function setCamera(page, azimuth, elevation) {
+  await page.evaluate(({ azimuth, elevation }) => {
+    for (const [id, value] of Object.entries({ azimuth, elevation })) {
+      const slider = document.querySelector('#camera-' + id);
+      slider.value = value;
+      slider.dispatchEvent(new Event('input'));
+    }
+    window.check27.draw();
+  }, { azimuth, elevation });
+}
+
+async function blockedCornerSamples(page) {
+  return page.evaluate(() => {
+    const { arenaCamera, getPlayer, simulation, scene, ray } = window.check27;
+    const scenery = scene.getObjectByName('Giao lộ Khe Nứt');
+    const { x, z } = getPlayer(simulation.state).position;
+    arenaCamera.camera.getWorldDirection(ray.ray.direction);
+    ray.far = 9.99;
+    let blocked = 0;
+    for (const [dx, y, dz] of [[0, 0.65, 0], [0, 1.10, 0], [-0.25, 0.059, -0.25], [0.25, 0.059, 0.25]]) {
+      ray.ray.origin.set(x + dx, y, z + dz).addScaledVector(ray.ray.direction, -10);
+      if (ray.intersectObject(scenery, true).length) blocked++;
+    }
+    return blocked;
+  });
+}
+
+async function cornerOcclusion(browser, oldScenery) {
+  for (const azimuth of [140, 142]) {
+    const { page, errors } = await fixture(browser, { oldScenery });
+    await setCamera(page, azimuth, 30);
+    await page.keyboard.down('KeyD');
+    const state = await page.evaluate(() => {
+      const { simulation, getPlayer, draw } = window.check27;
+      for (let i = 0; i < 251; i++) simulation.step();
+      draw();
+      const { x, z } = getPlayer(simulation.state).position;
+      const boss = simulation.state.entities.get('varkha');
+      return { x, z, purple: boss.telegraphs.some(({ attack, state }) => attack === 'fissures' && state === 'warning') };
+    });
+    assert.deepEqual(state, { x: -12.55, z: -9.55, purple: true });
+    await page.keyboard.up('KeyD');
+    const blocked = await blockedCornerSamples(page);
+    assert.equal(blocked > 0, oldScenery, `${azimuth}°/30°: ${blocked} tia bị che`);
+    const label = oldScenery ? 'Trước sửa' : 'Sau sửa';
+    const file = oldScenery ? 'truoc' : 'sau';
+    await screenshot(page, `goc-thap-${azimuth}-${file}`, `${label} · ${azimuth}°/30°/100% · Bước 251 · Giữ D từ đầu trận`);
+    if (!oldScenery && azimuth === 140) {
+      await setCamera(page, 22, 55);
+      assert.equal(await blockedCornerSamples(page), 0);
+      await screenshot(page, 'goc-mac-dinh-sau', 'Sau sửa · 22°/55°/100% · Cùng vị trí và bước mô phỏng');
+    }
+    assert.deepEqual(errors, []);
+    console.log(`${label} ${azimuth}°/30°`, { ...state, blocked });
+    await page.close();
+  }
+  if (!oldScenery) await checkOtherViews(browser);
+}
+
+async function checkOtherViews(browser) {
+  const { page, errors } = await fixture(browser);
+  const views = [
+    [-140, 30, -1, 1], [-40, 30, 1, 1], [40, 30, 1, -1],
+    [90, 30, 0, -1], [-90, 30, 0, 1], [0, 32, 1, 0], [180, 35, -1, 0],
+  ];
+  for (const [azimuth, elevation, signX, signZ] of views) {
+    await page.keyboard.press('KeyR');
+    await setCamera(page, azimuth, elevation);
+    await page.getByRole('button', { name: 'Bắt đầu', exact: true }).click();
+    await page.keyboard.down('KeyD');
+    const state = await page.evaluate(() => {
+      const { simulation, getPlayer, draw } = window.check27;
+      for (let i = 0; i < 251; i++) simulation.step();
+      draw();
+      const { x, z } = getPlayer(simulation.state).position;
+      return { x, z };
+    });
+    await page.keyboard.up('KeyD');
+    assert.ok(Math.abs(state.x - signX * 12.55) < 0.001, JSON.stringify(state));
+    assert.ok(Math.abs(state.z - signZ * 9.55) < 0.001, JSON.stringify(state));
+    assert.equal(await blockedCornerSamples(page), 0, `Có vật che ở ${azimuth}°/${elevation}°`);
+    if (azimuth === -40) {
+      await screenshot(page, 'goc-thap-doi-dien-sau', 'Sau sửa · −40°/30°/100% · Góc đối diện · Bước 251');
+    }
+    console.log(`Góc bổ sung ${azimuth}°/${elevation}°`, state);
+  }
+  const readScales = () => page.evaluate(() => window.check27.scene.getObjectByName('Giao lộ Khe Nứt').children
+    .filter(({ isGroup }) => isGroup).map(({ scale }) => scale.y));
+  await setCamera(page, 140, 30);
+  const low = await readScales();
+  for (const [azimuth, elevation] of [[22, 55], [-90, 30], [142, 30], [140, 55], [140, 30]]) {
+    await setCamera(page, azimuth, elevation);
+  }
+  assert.deepEqual(await readScales(), low, 'Trở lại cùng góc phải khôi phục đúng chiều cao');
+  assert.deepEqual(errors, []);
+  await page.close();
 }
 
 async function samples(browser, viewport) {
@@ -352,6 +470,8 @@ async function performanceRun(browser, before) {
   const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
   try {
     if (pictures) for (const viewport of sizes) await samples(browser, viewport);
+    if (beforeOcclusion) await cornerOcclusion(browser, true);
+    if (occlusion) await cornerOcclusion(browser, false);
     if (smoke) {
       for (const viewport of sizes) {
         for (const mode of ['training', 'charger', 'shooter', 'arena', 'boss']) await normalPlay(browser, viewport, mode);

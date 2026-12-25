@@ -1,13 +1,27 @@
 import {
-  BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
+  Box3, BoxGeometry, BufferGeometry, Color, CylinderGeometry, DirectionalLight, DoubleSide, Float32BufferAttribute, Fog,
   Group, HemisphereLight, IcosahedronGeometry, InstancedMesh, MathUtils, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, Object3D, OctahedronGeometry, PlaneGeometry, ShaderMaterial, Vector3,
 } from 'three';
-import type { Camera, Scene } from 'three';
+import type { Camera, Matrix4, Scene } from 'three';
 import { arenaConfig } from '../game/config';
 
 type Point = readonly [number, number];
 type XYZ = readonly [number, number, number];
+
+function edgeHeight(min: number, max: number, half: number, slope: number) {
+  if (min > half) return slope < 0 ? (min - half) / -slope : Infinity;
+  if (max < -half) return slope > 0 ? (-half - max) / slope : Infinity;
+  return 0;
+}
+
+function squashY(matrix: Matrix4, scale: number, base: number) {
+  const e = matrix.elements;
+  e[1] *= scale;
+  e[5] *= scale;
+  e[9] *= scale;
+  e[13] = base + (e[13] - base) * scale;
+}
 
 const tones = {
   asphalt: 0x46545b,
@@ -203,8 +217,9 @@ export function buildVarkhaArena(scene: Scene) {
     mesh.quaternion.setFromUnitVectors(up, delta.normalize());
     return mesh;
   }
-  function landmark(x: number, z: number) {
+  function landmark(name: string, x: number, z: number) {
     const ruin = new Group();
+    ruin.name = name;
     ruin.position.set(x, -0.25, z);
     root.add(ruin);
     terrain.push(ruin);
@@ -223,7 +238,7 @@ export function buildVarkhaArena(scene: Scene) {
   }
 
   // A sheared transit entrance still has its roof beam, tiled piers and a few panes of glass.
-  const passage = landmark(-8.45, -halfDepth - 1.93);
+  const passage = landmark('Lối vào nhà ga', -8.45, -halfDepth - 1.93);
   block(passage, [0, 0.19, 0], [5.52, 0.38, 2.01], masonry);
   for (const [index, x] of [-2.31, -0.98, 1.22, 2.46].entries()) {
     const h = [2.78, 2.58, 1.82, 0.95][index];
@@ -239,7 +254,7 @@ export function buildVarkhaArena(scene: Scene) {
   chips(-8.4, -halfDepth - 1.46, 6.7, 1.8, 25);
 
   // Torn facade with window voids and bare reinforcing bars.
-  const facade = landmark(6.31, -halfDepth - 2.83);
+  const facade = landmark('Mặt tiền đổ nát', 6.31, -halfDepth - 2.83);
   block(facade, [0, 0.41, 0], [5.84, 0.82, 1.46], rock);
   for (const [index, x] of [-2.47, -1.28, 0.11, 1.58, 2.58].entries()) {
     const h = [2.43, 3.83, 3.25, 2.46, 1.39][index];
@@ -253,10 +268,11 @@ export function buildVarkhaArena(scene: Scene) {
   block(facade, [-1.89, 0.73, 0.61], [1.41, 0.32, 1.04], rock, [0.13, -0.32, 0.20]);
   chips(6.4, -halfDepth - 1.66, 6.3, 2.1, 24);
 
+  const wreckBase = landmark('Xe bỏ lại', halfWidth + 1.36, -5.75);
   const wreck = new Group();
-  wreck.position.set(halfWidth + 1.36, -0.22, -5.75);
+  wreck.position.y = 0.03;
   wreck.rotation.set(0.07, -0.31, 0.18);
-  root.add(wreck);
+  wreckBase.add(wreck);
   block(wreck, [0, 0.38, 0], [1.43, 0.45, 2.82], oxidized, [0, 0, 0.08]);
   block(wreck, [0.02, 0.82, 0.25], [1.19, 0.21, 1.22], steel, [-0.14, 0, -0.06]);
   block(wreck, [0.03, 0.65, -0.37], [1.09, 0.39, 0.19], glass, [-0.49, 0, 0]);
@@ -274,7 +290,7 @@ export function buildVarkhaArena(scene: Scene) {
 
   for (const side of [-1, 1]) {
     const x = side * (halfWidth + 1.33);
-    const crossing = landmark(x, side * 4.85);
+    const crossing = landmark(side < 0 ? 'Đèn giao thông phía tây' : 'Đèn giao thông phía đông', x, side * 4.85);
     block(crossing, [0, 0.16, 0], [0.66, 0.32, 0.68], masonry);
     plank(crossing, [0, 0.26, 0], [side * 0.63, 2.16, 0.28], 0.097, steel);
     plank(crossing, [side * 0.63, 2.16, 0.28], [side * 0.95, 2.21, 1.69], 0.073, oxidized);
@@ -295,19 +311,22 @@ export function buildVarkhaArena(scene: Scene) {
     chips(x, halfDepth + 1.62, 3.9, 2.73, 12);
   }
 
-  const rubble = new InstancedMesh(new OctahedronGeometry(1), new MeshStandardMaterial({ roughness: 0.97 }), rubbleData.length);
-  for (const [index, data] of rubbleData.entries()) {
+  const rubbleShape = new OctahedronGeometry(1);
+  const rubble = new InstancedMesh(rubbleShape, new MeshStandardMaterial({ roughness: 0.97 }), rubbleData.length);
+  rubbleShape.computeBoundingBox();
+  const rubbleParts = rubbleData.map((data, index) => {
     temp.position.set(...data.position);
     temp.scale.set(...data.scale);
     temp.rotation.set(...data.rotation);
     temp.updateMatrix();
     rubble.setMatrixAt(index, temp.matrix);
     rubble.setColorAt(index, data.tint);
-  }
+    return { original: temp.matrix.clone(), bounds: rubbleShape.boundingBox!.clone().applyMatrix4(temp.matrix), scale: 1 };
+  });
   rubble.receiveShadow = true;
   root.add(rubble);
 
-  const gate = landmark(-1.65, -halfDepth - 1.39);
+  const gate = landmark('Cổng Khe Nứt', -1.65, -halfDepth - 1.39);
   gate.rotation.y = -0.18;
   const center: Point = [0.03, 1.46];
   const fold = ([x, y]: Point) => 0.165 * x + Math.sin(y * 2.1 + x * 0.47) * 0.27;
@@ -350,12 +369,81 @@ export function buildVarkhaArena(scene: Scene) {
   gate.add(new Mesh(surface(veil), voidMaterial), new Mesh(surface(frame), gateRim));
   block(gate, [0.04, 0.13, 0.0], [5.38, 0.26, 1.58], rock, [0.05, 0.04, 0]);
   const flecks = new InstancedMesh(chip, air, 24);
-  gate.add(flecks);
-  const fleckOffsets = Array.from({ length: flecks.count }, () => ({
-    x: (random() - 0.5) * 7.7, y: random(), z: (random() - 0.5) * 2.0, angle: random() * Math.PI * 2,
-    scale: 0.022 + random() * 0.061,
+  root.updateMatrixWorld(true);
+  // Keep the full-height world bounds. The camera can revisit an angle after any number of updates.
+  const landmarks = terrain.map((ruin) => ({
+    ruin,
+    bounds: ruin.children.map((part) => new Box3().setFromObject(part)),
   }));
+  const fleckOffsets = Array.from({ length: flecks.count }, () => {
+    const x = (random() - 0.5) * 7.7;
+    const y = random();
+    const z = (random() - 0.5) * 2.0;
+    const angle = random() * Math.PI * 2;
+    const scale = 0.022 + random() * 0.061;
+    // Envelope for the whole drift and spin, including the farthest reach of each mote.
+    const bounds = new Box3(new Vector3(x - 0.35 - scale, 0.25 - scale, z - scale),
+      new Vector3(x + 0.35 + scale, 4.74 + scale, z + scale)).applyMatrix4(gate.matrixWorld);
+    return { x, y, z, angle, scale, bounds, heightScale: 1 };
+  });
+  gate.add(flecks);
   flecks.frustumCulled = false;
+
+  const viewDirection = new Vector3();
+  let slopeX = NaN;
+  let slopeZ = NaN;
+  let acrossX = 0;
+  let acrossZ = 0;
+
+  function clearScale({ min, max }: Box3, base: number) {
+    if (max.y <= 0) return 1;
+    // A point at height y lands at (x + y*slopeX, z + y*slopeZ) along an orthographic ray.
+    // Keep the footprint outside at least one court edge over that entire height range.
+    const entry = Math.max(edgeHeight(min.x, max.x, halfWidth, slopeX),
+      edgeHeight(min.z, max.z, halfDepth, slopeZ));
+    const ceiling = entry * 0.99 - 0.004;
+    if (max.y <= ceiling) return 1;
+
+    // Separation across the ray catches diagonal passes clear of a court corner.
+    const center = ((min.x + max.x) * acrossX + (min.z + max.z) * acrossZ) / 2;
+    const reach = (halfWidth + (max.x - min.x) / 2) * Math.abs(acrossX)
+      + (halfDepth + (max.z - min.z) / 2) * Math.abs(acrossZ);
+    const clearCorner = MathUtils.smoothstep(Math.abs(center) - reach, 0, 0.30);
+    return MathUtils.lerp((ceiling - base) / (max.y - base), 1, clearCorner);
+  }
+
+  function updateClearance(camera: Camera) {
+    camera.getWorldDirection(viewDirection);
+    const x = viewDirection.x / -viewDirection.y;
+    const z = viewDirection.z / -viewDirection.y;
+    if (x === slopeX && z === slopeZ) return;
+    slopeX = x;
+    slopeZ = z;
+    const length = Math.hypot(x, z) || 1;
+    acrossX = -z / length;
+    acrossZ = x / length;
+
+    for (const { ruin, bounds } of landmarks) {
+      let scale = 1;
+      for (const part of bounds) scale = Math.min(scale, clearScale(part, ruin.position.y));
+      ruin.scale.y = scale;
+    }
+    let rubbleChanged = false;
+    for (let index = 0; index < rubbleParts.length; index++) {
+      const part = rubbleParts[index];
+      const scale = clearScale(part.bounds, -0.25);
+      if (scale === part.scale) continue;
+      part.scale = scale;
+      temp.matrix.copy(part.original);
+      squashY(temp.matrix, scale, -0.25);
+      rubble.setMatrixAt(index, temp.matrix);
+      rubbleChanged = true;
+    }
+    if (rubbleChanged) rubble.instanceMatrix.needsUpdate = true;
+    for (const mote of fleckOffsets) {
+      mote.heightScale = Math.min(1, clearScale(mote.bounds, gate.position.y) / gate.scale.y);
+    }
+  }
 
   const key = new DirectionalLight(0xffd5ae, 2.38);
   key.position.set(-8, 23, 7);
@@ -371,24 +459,21 @@ export function buildVarkhaArena(scene: Scene) {
 
   return {
     update(now: number, camera: Camera) {
+      updateClearance(camera);
       voidMaterial.uniforms.time.value = now;
-      for (const [index, mote] of fleckOffsets.entries()) {
+      for (let index = 0; index < fleckOffsets.length; index++) {
+        const mote = fleckOffsets[index];
         const drift = (mote.y + now * 0.14) % 1;
         const taper = Math.sin(drift * Math.PI);
         temp.position.set(mote.x + Math.sin(mote.angle + drift * 6) * 0.35, 0.25 + drift * 4.49, mote.z);
         temp.rotation.set(drift * 6, mote.angle, -drift * 5);
         temp.scale.setScalar(mote.scale * taper);
         temp.updateMatrix();
+        squashY(temp.matrix, mote.heightScale, 0);
         flecks.setMatrixAt(index, temp.matrix);
       }
       flecks.instanceMatrix.needsUpdate = true;
       gateRim.emissiveIntensity = 0.73 + Math.sin(now * 1.3) * 0.10;
-      // Lower foreground buildings as the camera orbits so they cannot mask the combat floor.
-      for (const ruin of terrain) {
-        const facing = (ruin.position.x * camera.position.x + ruin.position.z * camera.position.z) /
-          (Math.hypot(ruin.position.x, ruin.position.z) * Math.hypot(camera.position.x, camera.position.z));
-        ruin.scale.y = MathUtils.lerp(1, 0.16, MathUtils.smoothstep(facing, 0.22, 0.75));
-      }
     },
   };
 }

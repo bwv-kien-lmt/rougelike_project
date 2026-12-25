@@ -23,7 +23,7 @@ Chọn **Varkha · Trận trùm** rồi nhấn **Bắt đầu** để vào Giao 
 | Các vòng nứt tím | Tiếp tục chạy ngang qua từng dấu. Tâm mỗi vòng cố định ngay khi xuất hiện. Pha 2 có bốn vòng ra nhanh hơn. |
 | Vòng bổ và vành sóng vàng | Đứng ngoài vành ngoài, hoặc đợi vòng bổ ở tâm tắt rồi Dash xuyên mép sóng đang lan. Khi vệt tắt và lõi xanh lộ ra, áp sát đánh combo. |
 
-- Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn hướng né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân. Phế tích và khe nứt xanh nằm ngoài vạch.
+- Varkha ép hai lưỡi hái về trước khi húc, gõ từng bên theo các vòng nứt và giương cả hai trước cú bổ. Dùng viền vùng báo để chọn hướng né. Vạch vàng mảnh quanh giao lộ đánh dấu mép sân. Phế tích và khe nứt xanh nằm ngoài vạch. Cảnh rìa có thể hạ xuống khi xoay hoặc hạ camera để giữ rõ Keneji và vùng báo.
 - Lõi hồng lộ ra khi giáp vỡ ở pha 2. Phản công khi lõi chuyển xanh sau sóng. Giáp giảm sát thương búa bay, còn lõi mở nhận thêm sát thương từ cả búa bay lẫn đánh thường. Varkha nhận tối đa hai lần sát thương búa bay liên tiếp, đủ cho cả lượt đi và về, rồi hồi một lần mỗi 0,32 giây mô phỏng. Ném và thu vẫn thực hiện được khi đã hết hạn mức, nhưng lần chạm dư không trừ máu. Trận mới bắt đầu với đủ hai lần.
 - Bãi điện có một lần tác động trên mỗi mục tiêu và có thể làm chậm Varkha khi áp sát. Bãi chạm đúng lúc hướng húc đã khóa sẽ không gây choáng. Cú lao trúng vẫn gây nhiễm điện.
 - Hai cú lao tiêu hết 70 năng lượng. Năng lượng giữ nguyên khi vỡ giáp. Hãy dùng đánh thường, Dash, Dash Strike, ném và thu trong phần còn lại của trận. Nếu HUD nhắc **Rê chuột lên sân để chọn điểm đáp**, rê chuột vào mặt sân và cách vị trí Keneji rồi mới thả. Nếu HUD báo **Vật cản chặn đường lao · Đổi hướng**, hãy đổi hướng ngắm. Thả lúc vòng đáp ẩn giữ nguyên năng lượng.
@@ -82,7 +82,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
 
-`npm test` chạy 44 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung, 11 ca về trận Varkha, 5 ca về hiệu ứng va chạm, 3 ca tích hợp HUD với Varkha và vòng ngắm, cùng 2 ca về mô hình Varkha. Có thể chạy từ thư mục dự án mà không cần mở game.
+`npm test` chạy 46 ca tự động, gồm 11 ca về đường ngắm và điểm đáp, 12 ca chiến đấu chung, 11 ca về trận Varkha, 5 ca về hiệu ứng va chạm, 3 ca tích hợp HUD với Varkha và vòng ngắm, 2 ca về mô hình Varkha và 2 ca về cảnh rìa ở các góc camera. Có thể chạy từ thư mục dự án mà không cần mở game.
 
 ## Lao theo búa
 
