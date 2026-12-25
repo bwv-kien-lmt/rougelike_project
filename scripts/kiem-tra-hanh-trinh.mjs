@@ -379,6 +379,67 @@ async function rotatedCover(page, url) {
   await waitReady(page, 2, [107, 125], 2);
 }
 
+async function groundedHammerHud(page, url, victory) {
+  await page.goto(`${url}?encounter=run&thu-nhap`);
+  const advance = (ticks) => page.evaluate((ticks) => window.runTest.advance(ticks, true), ticks);
+  const snapshot = () => page.evaluate(() => window.runTest.snapshot());
+  const bounds = await page.locator('#arena').boundingBox();
+  const rightClickArena = () => page.mouse.click(
+    bounds.x + bounds.width * 0.37, bounds.y + bounds.height * 0.35, { button: 'right' },
+  );
+  async function groundHammer() {
+    await rightClickArena();
+    await advance(34);
+    assert.equal((await snapshot()).hammer, 'grounded');
+    await textIs(page, '#strike-readout', 'Bấm phải để thu búa');
+  }
+
+  await advance(0);
+  await waitReady(page, 1, [100, 100], 2);
+  await textIs(page, '#strike-readout', 'Búa trong tay');
+  await page.keyboard.press('Enter');
+  await groundHammer();
+  await page.keyboard.press('Escape');
+  await advance(0);
+  await textIs(page, '#strike-readout', 'Tạm dừng');
+  await page.keyboard.press('Escape');
+  await advance(0);
+  await textIs(page, '#strike-readout', 'Bấm phải để thu búa');
+  await rightClickArena();
+  await advance(1);
+  assert.equal((await snapshot()).hammer, 'returning');
+  await textIs(page, '#strike-readout', 'Búa đang bay về');
+  await advance(34);
+  assert.equal((await snapshot()).hammer, 'held');
+  await groundHammer();
+
+  await page.evaluate(() => window.runTest.clearRoom({ hp: 82, energy: 70 }));
+  await advance(180);
+  await textIs(page, '#status', 'Chọn cổng');
+  const frozen = await snapshot();
+  assert.equal(frozen.hammer, 'grounded');
+  assert.equal(await page.locator('#strike-readout').textContent(), 'Chọn cổng để tiếp tục');
+  const point = await page.evaluate(() => window.runTest.aperture(false));
+  await page.mouse.move(point.x, point.y);
+  assert.equal(await page.locator('.run-gates').getAttribute('data-over-aperture'), '');
+  await page.mouse.click(point.x, point.y, { button: 'right' });
+  await page.locator('.run-gates-card[data-reward="vitality"]').click({ button: 'right' });
+  await advance(34);
+  await textIs(page, '#status', 'Chọn cổng');
+  assert.deepEqual(await snapshot(), frozen);
+  assert.equal(await page.evaluate(() => window.runTest.combat().secondary), 3);
+
+  await page.keyboard.press('1');
+  await waitReady(page, 2, [frozen.hp + 25, 125], 2);
+  await page.keyboard.press('Enter');
+  await groundHammer();
+  await page.evaluate((won) => window.runTest.clearRoom({ hp: won ? 100 : 0, energy: 70 }), victory);
+  await advance(1);
+  await textIs(page, '#status', victory ? 'Chiến thắng' : 'Thất bại');
+  assert.equal((await snapshot()).hammer, 'grounded');
+  assert.equal(await page.locator('#strike-readout').textContent(), 'Lượt đã kết thúc');
+}
+
 test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
   const assets = await bundle();
   const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
@@ -397,6 +458,8 @@ test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
     const url = `http://127.0.0.1:${server.address().port}/`;
     browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
     for (const viewport of viewports) {
+      await scenario(t, browser, viewport, 'Lời nhắc khi búa nằm đất ở cổng và màn kết quả',
+        (page) => groundedHammerHud(page, url, viewport.width === 1366));
       await scenario(t, browser, viewport, 'Vật che trên sân khi xoay camera', (page) => rotatedCover(page, url));
       for (const room of [1, 2]) {
         for (const hold of [false, true]) {

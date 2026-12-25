@@ -367,8 +367,9 @@ async function playRoute(page, url, probe, { win, hold, width }) {
   await startClicks(page, sensor, hold);
   const first = await fight(page, sensor, true);
   await textIs(page, '#status', 'Chọn cổng');
+  await textIs(page, '#strike-readout', 'Chọn cổng để tiếp tục');
   assert.ok(first.space, 'Phải giữ Space trong trận trước khi xuất hiện cổng');
-  const carried = first.entities.find(({ kind }) => kind === 'player').hp;
+  const { hp: carried, hammer: hammerAtChoice } = first.entities.find(({ kind }) => kind === 'player');
   await heldSpaceAtChoice(page);
   await capture(page, `chon-cong-${width}`);
   if (win) await checkRotatedHover(page, sensor);
@@ -384,11 +385,12 @@ async function playRoute(page, url, probe, { win, hold, width }) {
   if (win) await fight(page, sensor);
   const ending = win ? 'Chiến thắng' : 'Thất bại';
   await textIs(page, '#status', ending, 75_000);
+  await textIs(page, '#strike-readout', 'Lượt đã kết thúc');
   await focusIs(page, '#resume');
   await page.keyboard.press('Control+Space');
   await textIs(page, '#status', ending);
   await capture(page, win ? `chien-thang-${width}` : `that-bai-${width}`);
-  console.log(`${width}px · ${win ? 'Sinh lực' : 'Bước sấm'} · hết phòng 1 ${carried} HP · ${await page.locator('#overlay-detail').textContent()}`);
+  console.log(`${width}px · ${win ? 'Sinh lực' : 'Bước sấm'} · hết phòng 1 ${carried} HP · búa ${hammerAtChoice} · ${await page.locator('#overlay-detail').textContent()}`);
   await page.keyboard.press(win ? 'Enter' : 'r');
   await intro(page, 1, 2);
   await textIs(page, '#hp-readout', '100/100 HP');

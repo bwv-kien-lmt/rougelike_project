@@ -113,6 +113,12 @@ const specialPrompts: Record<SpecialAimStatus, string> = {
   ready: 'Thả trái để lao',
 };
 const hammerHints = { outbound: 'Búa đang bay đi', grounded: 'Bấm phải để thu búa', returning: 'Búa đang bay về' };
+const runIdleHammerHints = {
+  intro: 'Búa trong tay',
+  choice: 'Chọn cổng để tiếp tục',
+  victory: 'Lượt đã kết thúc',
+  defeat: 'Lượt đã kết thúc',
+};
 const dashBars: Array<{ slot: HTMLDivElement; value: HTMLOutputElement; bar: HTMLProgressElement }> = [];
 
 function seconds(ticks: number) {
@@ -334,10 +340,10 @@ function initializeArena() {
       const hammerState = player.hammerState;
       const melee = player.melee;
       let strikeLabel = 'Chạm trái để đánh';
-      if (state.paused) strikeLabel = run && run.status().phase !== 'fighting'
-        ? hammerState === 'held' ? 'Búa trong tay' : hammerHints[hammerState]
-        : 'Tạm dừng';
-      else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
+      if (state.paused) {
+        const phase = run?.status().phase;
+        strikeLabel = phase && phase !== 'fighting' ? runIdleHammerHints[phase] : 'Tạm dừng';
+      } else if (hammerState !== 'held') strikeLabel = hammerHints[hammerState];
       else if (isSpecialFlying(player, state.tick)) strikeLabel = 'Đang lao theo búa';
       else if (state.tick < player.staggerUntilTick) strikeLabel = 'Khựng vì đòn nặng';
       else if (!canUsePrimary(player, inputTick)) strikeLabel = 'Đang lướt';

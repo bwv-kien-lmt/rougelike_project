@@ -91,6 +91,8 @@ Tám ca hồi quy thử nhấp đúp đúng giữa nút **Bắt đầu phòng** 
 
 `scripts/kiem-tra-2a.mjs` chạy bản `dist` theo nhịp trình duyệt. Kịch bản diệt quái phòng 1 bằng chuột và bàn phím Chromium ở cả hai nhánh, thử kết quả phòng 2, kiểm tra lần nhấn **Bắt đầu** lặp, giữ Space xuyên qua màn chọn và đo tài nguyên qua tám lần đổi phòng. Báo cáo ghi riêng các ca dàn dựng từ #40 và #41. [Lệnh tái hiện và kết quả](docs/kiem-tra-42/README.md)
 
+HUD Mjölnir hiện **Chọn cổng để tiếp tục** ở màn chọn và **Lượt đã kết thúc** ở màn kết quả. Bộ thử #41 xác nhận lời nhắc khi búa còn dưới đất, chuột phải tại cổng và thao tác thu búa trong trận. Có thể cài Playwright 1.64.1 cùng Chromium vào thư mục tạm hoặc dùng bản cài sẵn tương ứng. [Lệnh cài ngoài dự án và cách chạy](docs/kiem-tra-42/README.md#tái-hiện)
+
 ## Phase 1 · Bản thử chiến đấu
 
 **10/10 phần đã tích hợp, gồm #1–#10.** Sân tập 1A vẫn là chế độ mặc định với combo ba đòn, Dash Strike và ba đích tập. Ném, thu Mjölnir, bãi điện, lao theo búa với năng lượng 70/70 và phản ứng khi trúng đòn dùng chung ở mọi chế độ. Húc Giáp và Gai Nhãn có trận thử riêng. Phần #10 ghép cả hai vào [võ đài 1B](http://localhost:5173/?encounter=arena) gồm ba đợt trong một phòng, có màn mở đầu từng đợt, tạm dừng, chơi lại đợt, thắng thua và chơi lại từ đầu.
