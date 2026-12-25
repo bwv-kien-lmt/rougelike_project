@@ -11,7 +11,7 @@
 | Thần binh đã mở | Thêm mã vũ khí vào bản lưu khi tính năng mở khóa ra mắt. |
 | Phòng, vị trí, HP hiện tại, năng lượng, boon và tiền tạm thời | Bắt đầu lại theo quy tắc của lượt mới. |
 
-Ví dụ, Keneji nhặt 12 nguyên liệu rồi thua. Người chơi dùng 5 nguyên liệu để nâng máu tối đa lên cấp 1. Khi mở lại game, người chơi còn 7 nguyên liệu và nâng cấp máu cấp 1. Tải lại lần nữa vẫn giữ nguyên hai giá trị đó.
+Ví dụ, Keneji nhặt 12 nguyên liệu rồi thua. Giả sử lần nâng máu tối đa lên cấp 1 tốn 5 nguyên liệu. Mức giá này chỉ minh họa phép trừ khi lưu số dư. Khi mở lại game, người chơi còn 7 nguyên liệu và nâng cấp máu cấp 1. Tải lại lần nữa vẫn giữ nguyên hai giá trị đó.
 
 ## Cách lưu tối giản
 

@@ -10,7 +10,9 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Intel Iris Xe đạt khoảng 58–60 FPS ở khung trình duyệt 1366×768. Bóng nhẹ giảm 11–30% thời gian khung hình p95 trên SwiftShader. Chưa thấy mức cải thiện ổn định trên Iris Xe. Cần theo dõi bộ nhớ trong phiên chơi dài và lấy phản hồi người chơi về độ khó. Xem [phương pháp đo và giới hạn](docs/kiem-tra-28/README.md).
 
-Mục tiêu trước mắt là chơi đơn ngoại tuyến trên PC. Phase 2A nối hai phòng bằng cửa chọn thưởng. Khi có nguyên liệu và nâng cấp vĩnh viễn ở Phase 3, game dự kiến tự lưu số dư và cấp đã mua trên máy. Đóng game giữa trận sẽ kết thúc lượt đang chơi. Xem [kế hoạch lưu tiến độ](SAVE-DESIGN.md).
+## Tiến độ Phase 2A
+
+Bộ điều khiển lượt đã có luật chuyển qua hai phòng, chọn một thưởng và xử lý thắng, thua, đặt lại. Các luật này có kiểm thử độc lập. Trận chiến và giao diện Hành trình sẽ được ghép theo [kế hoạch Phase 2A](PHASE-02A.md). Lượt chơi chỉ tồn tại trong bộ nhớ. Tự lưu nguyên liệu và nâng cấp vĩnh viễn thuộc [Phase 3](SAVE-DESIGN.md).
 
 ## Phase 1.5 · Cân bằng Mjölnir
 
