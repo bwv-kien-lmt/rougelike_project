@@ -22,6 +22,11 @@
 
       <div class="layout">
         <section class="stage" aria-label="Sân tập 3D">
+          <section class="run-hud" aria-labelledby="run-room" hidden>
+            <h2 id="run-room"></h2>
+            <span id="run-reward"></span>
+            <span id="run-progress"></span>
+          </section>
           <div class="viewport" id="viewport">
             <canvas id="arena" tabindex="0" aria-label="Mặt sân 3D"></canvas>
             <div class="overlay" id="pause-overlay" hidden>
@@ -99,6 +104,10 @@
               <p>Né ngang sau khi vệt ngắm chuyển đỏ. Nấp sau tường hoặc áp sát sau viên thứ ba.</p>
               <output id="shooter-readout" aria-live="off"></output>
             </div>
+            <div class="tip" id="run-tip" hidden>
+              <h3>Qua hai phòng</h3>
+              <p>Dọn quái, chờ đạn tan rồi chọn cổng bằng chuột hoặc <kbd>1</kbd> / <kbd>2</kbd>. Nhấn <kbd>R</kbd> để bắt đầu lượt mới.</p>
+            </div>
           </section>
           <nav class="modes" aria-labelledby="modes-heading">
             <h2 id="modes-heading">Chế độ</h2>
@@ -107,6 +116,7 @@
             <a data-mode="shooter" href="./?encounter=shooter">Gai Nhãn</a>
             <a data-mode="arena" href="./?encounter=arena">Võ đài 1B</a>
             <a class="mode-boss" data-mode="boss" href="./?encounter=boss">Varkha · Trận trùm</a>
+            <a class="mode-run" data-mode="run" href="./?encounter=run">Hành trình 2A</a>
           </nav>
           <section class="camera-panel" aria-labelledby="camera-heading">
             <div class="panel-heading">
@@ -117,7 +127,7 @@
           </section>
           <div class="actions">
             <button class="action-button" id="pause" type="button"><span id="pause-label">Tạm dừng</span><kbd>Esc</kbd></button>
-            <button class="action-button" id="reset" type="button">Đặt lại sân <kbd>R</kbd></button>
+            <button class="action-button" id="reset" type="button"><span id="reset-label">Đặt lại sân</span> <kbd>R</kbd></button>
           </div>
         </aside>
       </div>

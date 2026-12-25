@@ -1,8 +1,8 @@
 # Hướng dẫn chơi Keneji
 
-**Bản thử Phase 1.5 chưa tự lưu.** Nếu tải lại trang hoặc đóng game, bạn sẽ phải bắt đầu trận mới. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
+**Bản thử Phase 2A chưa tự lưu.** Tải lại trang hoặc đóng game sẽ kết thúc lượt hiện tại. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
 
-Bản hướng dẫn Phase 1.5 trên máy tính, cập nhật ném, thu và bãi điện Mjölnir theo phản hồi chơi thử Phase 1. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
+Hướng dẫn này dành cho bản chơi trên máy tính. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |
 | --- | --- |
@@ -11,8 +11,25 @@ Bản hướng dẫn Phase 1.5 trên máy tính, cập nhật ném, thu và bãi
 | Trận thử Gai Nhãn | `http://localhost:5173/?encounter=shooter` |
 | Võ đài 1B, ba đợt | `http://localhost:5173/?encounter=arena` |
 | Varkha, Mẫu Chúa Khe Nứt | `http://localhost:5173/?encounter=boss` |
+| Hành trình 2A | `http://localhost:5173/?encounter=run` |
 
-Bảng **Chế độ** bên phải trang có liên kết tới cả năm chế độ.
+Bảng **Chế độ** bên phải trang có liên kết tới cả sáu chế độ.
+
+## Hành trình 2A · Qua hai phòng
+
+1. Chọn **Hành trình 2A** rồi chọn **Bắt đầu phòng 1**. Tại **Trạm tiền tiêu**, Keneji có 100/100 HP, 70/70 năng lượng và hai lượt Dash. Né ngang khi quái khóa hướng, nấp sau tường cứng để tránh đạn và dụ Húc Giáp húc vào tường.
+2. Hạ cả hai quái và chờ đạn bay hết để mở cổng. Bấm thẻ hoặc lòng cổng, dùng `1` / `2`, hoặc dùng `Tab` tới thẻ rồi nhấn `Enter` hay `Space`. Các thẻ vẫn dùng được khi cổng nằm ngoài khung camera.
+3. Đọc đội hình mới ở **Khu phong tỏa** rồi chọn **Bắt đầu phòng 2**. Cả hai cổng nạp đủ 70 năng lượng, trả búa về tay và hồi đủ lượt Dash. Thưởng vừa chọn hiện trên thanh phòng cho đến hết lượt.
+4. Dọn phòng 2 để thắng. Keneji gục ở phòng nào thì lượt kết thúc ở phòng đó. Màn kết quả ghi phòng đã tới, HP và thưởng.
+
+| Cổng | Hiệu lực trong lượt | Đội hình phòng 2 |
+| --- | --- | --- |
+| `1` · **Sinh lực** | +25 HP hiện tại và +25 HP tối đa. Ví dụ, 48/100 thành 73/125. | 2 Húc Giáp · 1 Gai Nhãn |
+| `2` · **Bước sấm** | Thêm một lượt Dash, tổng cộng ba. HP giữ nguyên khi vào phòng. | 1 Húc Giáp · 2 Gai Nhãn |
+
+HUD dưới sân theo dõi máu hiện tại/tối đa, thời gian hồi từng lượt Dash và năng lượng. Mỗi cú lao theo búa tốn 35 năng lượng. Năng lượng nạp lại khi vào phòng mới. Trong trận, nhấn `Esc` hoặc **Tạm dừng** để dừng. Đổi tab hay mất tiêu điểm cũng dừng trận. Khi quay lại, nhấn `Esc` hoặc **Tiếp tục**. Tại màn giới thiệu, chọn cổng và màn kết quả, trận chờ thao tác tương ứng.
+
+Nhấn `R`, **Lượt mới** hoặc **Chơi lại từ đầu** ở màn kết quả để quay về màn giới thiệu phòng 1 ngay trên trang, với 100/100 HP, 70 năng lượng, hai Dash và lựa chọn thưởng mới. Tải lại trang cũng mở một lượt mới.
 
 ## Trận Varkha, Mẫu Chúa Khe Nứt
 
@@ -86,7 +103,7 @@ Rào và tường cản cả đi bộ lẫn Dash. Có thể đi vòng hai bên. 
 
 Để thử bãi chạm ở cuối cú húc, đi lệch từ giữa sân về phía X dương, dừng rồi ngắm ném tới khoảng `X 5,29 · Z 6,97`. Khi Húc Giáp lao tới rìa bãi và đi hết tầm, nó chuyển sang hồi thế như thường. Thao tác theo trục thế giới XZ và thời điểm ném đều ảnh hưởng kết quả. Ca tái hiện chính xác dùng `npm test`, với 28 tick đi theo `+X`, dừng và ném ở tick 29 kể từ lúc bắt đầu trận.
 
-`npm test` chạy 50 ca tự động về đường ngắm, chiến đấu, Varkha, HUD và hình ảnh. Có thể chạy từ thư mục dự án mà không cần mở game.
+`npm test` chạy các ca tự động về đường ngắm, chiến đấu, Varkha, HUD và Hành trình. Có thể chạy từ thư mục dự án mà không cần mở game.
 
 ## Lao theo búa
 
@@ -142,8 +159,8 @@ Muốn so sánh một đợt cụ thể, mở `?encounter=arena&wave=2` hoặc `
 
 ## Giới hạn bản thử
 
-- Chưa có âm thanh, boon, giao diện nâng cấp Dash hay nâng cấp hồi năng lượng.
-- Tải lại trang sẽ mở trận từ đầu. Tiến độ phòng và nâng cấp vĩnh viễn đang ở bước thiết kế cho Phase 2–3.
+- Chưa có âm thanh, boon hay nâng cấp Dash và năng lượng vĩnh viễn.
+- Tải lại trang sẽ mở trận từ đầu. Tính năng lưu lâu dài thuộc Phase 3.
 - Lượt bay về của Mjölnir và bãi điện không bị vật cản chặn. Bãi điện sát một bức tường có thể chạm quái ở phía bên kia.
 - Thông số quái, sát thương và nhịp đợt vẫn là bản thử. [Số đo và giới hạn kiểm chứng](docs/kiem-tra-28/README.md)
 - Góc camera cuối chờ ảnh tham khảo.

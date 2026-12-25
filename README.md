@@ -12,7 +12,9 @@ Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Int
 
 ## Tiến độ Phase 2A
 
-Bộ điều khiển lượt đã có luật chuyển qua hai phòng, chọn một thưởng và xử lý thắng, thua, đặt lại. Các luật này có kiểm thử độc lập. Trận chiến và giao diện Hành trình sẽ được ghép theo [kế hoạch Phase 2A](PHASE-02A.md). Lượt chơi chỉ tồn tại trong bộ nhớ. Tự lưu nguyên liệu và nâng cấp vĩnh viễn thuộc [Phase 3](SAVE-DESIGN.md).
+Chọn **Hành trình 2A** trong bảng **Chế độ** ở bất kỳ trang nào hoặc mở `?encounter=run`. Dọn **Trạm tiền tiêu**, chọn **Sinh lực** hoặc **Bước sấm**, rồi bắt đầu phòng **Khu phong tỏa** ngay trên trang đó. Thanh trên sân hiện phòng, thưởng và tiến độ. HUD dưới sân hiện HP hiện tại/tối đa, từng lượt Dash và năng lượng. Khi đang đấu, `Esc` tạm dừng hoặc tiếp tục. Mất tiêu điểm tự dừng và bạn chủ động tiếp tục khi quay lại. `R` hoặc **Lượt mới** quay về màn giới thiệu phòng 1 với chỉ số ban đầu. Xem [hướng dẫn chơi Hành trình](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [kế hoạch Phase 2A](PHASE-02A.md).
+
+Lượt chơi chỉ tồn tại trong bộ nhớ. Tự lưu nguyên liệu và nâng cấp vĩnh viễn thuộc [Phase 3](SAVE-DESIGN.md).
 
 ## Phase 1.5 · Cân bằng Mjölnir
 
@@ -60,11 +62,28 @@ Chạy `npm run test:types` để kiểm tra kiểu nghiêm ngặt cho toàn b�
 
 Chạy `npm ci` rồi `npm test` tại thư mục dự án với Node.js 20.19.x hoặc 22.12 trở lên. Trong PowerShell có thể dùng `npm.cmd ci` và `npm.cmd test`. Bộ kiểm thử chạy mô phỏng 60 Hz bằng Node mà không cần trình duyệt, Vite đang chạy hay GPU.
 
-Bộ kiểm thử có 50 ca. `tests/aim.test.ts` có 12 ca về đường ngắm, điểm đáp, vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 6 ca về lời nhắc lao, vùng báo Varkha, vòng nứt cuối mỗi pha, hiệu ứng trúng trên thân Varkha và tài nguyên dùng chung của Mjölnir. `tests/varkha-view.test.ts` có 2 ca về chân khớp, giải phóng mô hình khi tái đấu, vòng nhiễm điện và dấu sao khi choáng hoặc vỡ giáp. `tests/varkha-arena.test.ts` có 2 ca kiểm tra mái ga ở góc thấp và chiều cao cảnh khi đổi góc rồi quay về mặc định.
+Bộ kiểm thử tại mốc bàn giao Phase 1.5 có 50 ca. `tests/aim.test.ts` có 12 ca về đường ngắm, điểm đáp, vật cản, tầm lao và biên sân. `tests/combat.test.ts` có 12 ca của #24, gồm hai biên Húc Giáp chạm bãi điện ở tick 49–50 và 78–79, nhịp hồi thế tới tick 133, sát thương ném/thu, Dash, combo, năng lượng và chơi lại/chuyển đợt. `tests/boss.test.ts` có 11 ca của #25, kiểm tra vùng báo, chuyển pha, ngắt đòn, đặt lại trận, giới hạn sát thương búa bay, thua khi đứng yên ném búa và thắng khi dùng hết năng lượng. `tests/impact.test.ts` có 5 ca của #26 về điểm trúng, miễn nhiễm, combo, Dash Strike, nhịp điện và camera. `tests/integration.test.ts` có 6 ca về lời nhắc lao, vùng báo Varkha, vòng nứt cuối mỗi pha, hiệu ứng trúng trên thân Varkha và tài nguyên dùng chung của Mjölnir. `tests/varkha-view.test.ts` có 2 ca về chân khớp, giải phóng mô hình khi tái đấu, vòng nhiễm điện và dấu sao khi choáng hoặc vỡ giáp. `tests/varkha-arena.test.ts` có 2 ca kiểm tra mái ga ở góc thấp và chiều cao cảnh khi đổi góc rồi quay về mặc định.
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 
-Kiểm thử này đo trạng thái mô phỏng, chưa kiểm tra hình ảnh, HUD hoặc thao tác thiết bị. Bản thử hiện tại chưa ghi tiến độ qua lần tải lại trang. [Thiết kế bản lưu](SAVE-DESIGN.md) đã được thu gọn theo mục tiêu chơi đơn.
+Các ca chạy bằng Node chủ yếu xác nhận trạng thái mô phỏng và dữ liệu view. Xem phần kiểm thử Phase 2A bên dưới để thử HUD và thao tác trong Chromium. [Thiết kế bản lưu](SAVE-DESIGN.md) đã được thu gọn theo mục tiêu chơi đơn.
+
+## Kiểm thử Phase 2A
+
+Tám ca bổ sung đầu tiên của Phase 2A nằm trong `tests/run.test.ts`.
+
+1. Sinh lực đưa 48/100 HP thành 73/125 HP, giữ hai Dash đến khi thắng.
+2. Bước sấm cho ba Dash và giữ nguyên 48/100 HP đến lúc bắt đầu phòng 2.
+3. Thao tác sai trạng thái, thưởng lạ và HP không hợp lệ giữ nguyên trạng thái.
+4. Đã nhận thưởng trước khi giao diện có thể gọi lại, kể cả gọi lồng hoặc bấm hai lần.
+5. Chọn từ lượt cũ bị chặn khi lượt mới đã mở lựa chọn.
+6. Bị hạ khi dọn quái cuối vẫn tính thua ở cả hai phòng.
+7. Đặt lại sau khi thua hoặc thắng trả về phòng 1 với chỉ số ban đầu.
+8. Mỗi bộ điều khiển có vòng đời riêng và bản chụp chỉ đọc.
+
+`tests/run-combat.test.ts` kiểm tra cả hai đội hình ở phòng 2, đạn đã bắn, ưu tiên tính thua, dừng chiến đấu khi chốt kết quả, dọn trạng thái khi reset, nhịp mở đòn và lượt Dash thứ ba. `tests/run-gates.test.ts` kiểm tra vị trí cổng, ray chọn khi xoay camera, giảm chuyển động và trang trí mặt sân. `npm test` tự tìm các tệp `tests/*.test.ts` hiện có.
+
+Chạy `node scripts/kiem-tra-hanh-trinh.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_41` thành đường dẫn thư mục gói. Bộ thử đóng gói trang game trong bộ nhớ, tự mở và đóng máy chủ tại cổng ngẫu nhiên trên `127.0.0.1`. Ở 1366×768 và 1280×820, bộ thử dùng đầu dò để dàn dựng tick cuối phòng, HP và năng lượng, rồi dùng thao tác Chromium để kiểm tra cả hai cổng, tiêu điểm, tạm dừng, mất tiêu điểm, kết quả và chơi lại ngay trên trang. Năm chế độ cũ được kiểm tra qua luồng mở, tạm dừng, tiếp tục và đặt lại.
 
 ## Phase 1 · Bản thử chiến đấu
 
@@ -204,7 +223,7 @@ Trong `onChoose(reward, choiceId)`, gọi `run.choose` trước. Khi thành côn
 
 Chạy `node scripts/kiem-tra-cong.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_40` thành đường dẫn thư mục gói. Bộ thử tự dựng trang cổng trên `127.0.0.1` với cổng mạng ngẫu nhiên và tự đóng sau khi chạy. Các ca kiểm tra gồm giữ `Space` từ trước khi bảng mở, lặp phím với `Ctrl`, mất tiêu điểm hoặc chuyển trạng thái hiển thị, lần bấm mới hợp lệ, click không kèm thao tác trỏ và hiệu ứng trỏ khi lòng cổng bị che.
 
-Trang thử kiểm tra riêng phần cổng. Việc mở chế độ Hành trình trong game và ghép luồng qua hai phòng thuộc [#41](https://github.com/bwv-kien-lmt/rougelike_project/issues/41).
+Trang thử kiểm tra riêng phần cổng. Kiểm thử tích hợp [#41](https://github.com/bwv-kien-lmt/rougelike_project/issues/41) chạy trên trang game bằng `node scripts/kiem-tra-hanh-trinh.mjs`.
 
 ## Tích hợp module
 

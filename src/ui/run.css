@@ -1,0 +1,38 @@
+.modes .mode-run {
+  padding: 3px 8px 4px;
+  border: 1px solid #577e75;
+  background: #213532;
+  color: #c4f6e6;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.modes .mode-run:hover, .modes .mode-run[aria-current='page'] {
+  background: #315548;
+  color: #edfff8;
+}
+
+.modes .mode-run:focus-visible {
+  outline: 2px solid var(--mint);
+  outline-offset: 3px;
+}
+
+.run-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 16px;
+  padding: 7px 12px;
+  border-bottom: 1px solid #456760;
+  background: #20312f;
+  color: #dceee7;
+  font-size: 0.8rem;
+}
+
+.run-hud h2 { margin: 0; font-size: 0.95rem; }
+#run-reward { color: #c5ebd9; }
+#run-progress { margin-inline-start: auto; color: #ffdbac; }
+
+@media (min-width: 761px) {
+  .stage[data-mode='run'] .viewport { height: clamp(360px, calc(100vh - 247px), 800px); }
+}

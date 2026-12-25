@@ -33,6 +33,8 @@ Ví dụ, nếu Keneji còn 48/100 HP và 0 năng lượng, cửa Sinh lực đ�
 
 Sol A, B, C phát triển song song. Sol D ghép sau khi ba phần đầu vào main. Sol E kiểm chứng bản tích hợp. Mỗi phần có kiểm thử và cập nhật README, GPT-6.3-Astra duyệt phiên bản cuối của từng PR trước khi điều phối ghép.
 
+#41 nối chế độ `?encounter=run` với HUD, điều khiển và cổng chọn thưởng. Hướng dẫn chơi và cách chạy bộ thử Chromium hai kích thước nằm trong [hướng dẫn](HUONG-DAN-CHOI.md#hành-trình-2a--qua-hai-phòng) và [README](README.md#kiểm-thử-phase-2a). #42 đảm nhận kiểm chứng và bàn giao cuối Phase 2A.
+
 ## Tiêu chí bàn giao
 
 - Chọn được cả hai cửa. Trước khi dọn phòng, bấm liên tiếp, giữ phím, mất tiêu điểm hoặc thao tác từ lượt cũ đều không thể nhận sai hay nhận thêm thưởng.

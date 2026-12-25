@@ -1,0 +1,285 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { createRequire } from 'node:module';
+import { extname } from 'node:path';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PLAYWRIGHT_41 || 'playwright');
+const root = fileURLToPath(new URL('../', import.meta.url));
+const viewports = [{ width: 1366, height: 768 }, { width: 1280, height: 820 }];
+
+// Trang thật dùng mô phỏng thật. Chỉ bản đóng gói kiểm thử có đầu dò và lệnh dàn dựng.
+// Trình duyệt gửi thao tác qua các bộ nghe DOM của game như khi chơi bình thường.
+const probe = `
+  if (run) window.runTest = {
+    snapshot() {
+      const player = getPlayer(state);
+      return {
+        tick: state.tick, paused: state.paused, aim: state.aim, movement: player.movement,
+        primary: player.primaryPressedTick, dash: player.dash.readyTicks, melee: player.melee,
+        hammer: player.hammerState,
+        ids: [...state.entities.keys()], kinds: [...state.entities.values()].map(({ kind }) => kind),
+        hp: getCombatHealth(player).hp, maxHp: getCombatHealth(player).maxHp, energy: player.energy,
+      };
+    },
+    clearRoom({ hp, energy }) {
+      if (state.paused) throw new Error('Phòng đang dừng');
+      const player = getPlayer(state);
+      getCombatHealth(player).hp = hp;
+      player.energy = energy;
+      simulation.dispatch({ type: 'attack', attack: {
+        id: 'kiem-tra-don-cuoi', sourceId: player.id,
+        area: { shape: 'circle', center: { x: 0, z: 0 }, radius: 30 }, damage: 200, impact: 'light',
+      } });
+    },
+    glow() {
+      return runGates.root.getObjectByName('Sinh lực').children[0].children
+        .find((node) => node.material?.isShaderMaterial).material.uniforms.glow.value;
+    },
+  };
+`;
+
+async function bundle() {
+  const { output } = await build({
+    root, logLevel: 'error', build: { write: false },
+    plugins: [{
+      name: 'thu-tich-hop-hanh-trinh',
+      transform(source, id) {
+        if (!id.replaceAll('\\', '/').endsWith('/src/main.ts')) return;
+        const anchor = '  const { state } = simulation;';
+        assert.ok(source.includes(anchor), 'Không tìm thấy mô phỏng để gắn đầu dò');
+        return source.replace(anchor, `${anchor}\n${probe}`);
+      },
+    }],
+  });
+  const assets = new Map(output.map((file) => [`/${file.fileName}`, file.type === 'asset' ? file.source : file.code]));
+  assert.ok(assets.has('/index.html'));
+  assets.set('/', assets.get('/index.html'));
+  return assets;
+}
+
+async function textIs(page, selector, expected) {
+  await page.waitForFunction(({ selector, expected }) => document.querySelector(selector)?.textContent === expected,
+    { selector, expected });
+}
+
+async function focused(locator) {
+  assert.equal(await locator.evaluate((element) => document.activeElement === element), true);
+}
+
+async function scenario(t, browser, viewport, title, play) {
+  await t.test(`${viewport.width}×${viewport.height} · ${title}`, async () => {
+    const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
+    const page = await context.newPage();
+    page.setDefaultTimeout(12_000);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    try {
+      await play(page);
+      assert.deepEqual(errors, []);
+    } finally {
+      await context.close();
+    }
+  });
+}
+
+async function waitReady(page, room, hp, slots) {
+  await textIs(page, '#status', 'Sẵn sàng');
+  await textIs(page, '#resume', `Bắt đầu phòng ${room}`);
+  await textIs(page, '#hp-readout', `${hp[0]}/${hp[1]} HP`);
+  await textIs(page, '#energy-readout', '70/70');
+  await textIs(page, '#dash-readout', `${slots}/${slots}`);
+  const meters = await page.locator('#hp-bar').evaluate(({ value, max }) => [value, max]);
+  assert.deepEqual(meters, hp);
+  assert.equal(await page.locator('#dash-slots [data-ready]').count(), slots);
+  const state = await page.evaluate(() => window.runTest.snapshot());
+  assert.equal(state.tick, 0);
+  assert.equal(state.paused, true);
+  assert.equal(state.aim, null);
+  assert.deepEqual(state.movement, { x: 0, z: 0 });
+  assert.equal(state.primary, null);
+  assert.equal(state.melee, null);
+  assert.equal(state.hammer, 'held');
+  assert.deepEqual(state.dash, Array(slots).fill(0));
+  assert.ok(state.kinds.every((kind) => ['player', 'obstacle', 'charger', 'shooter'].includes(kind)));
+  assert.equal(await page.locator('.run-gates').isVisible(), false);
+  return state;
+}
+
+async function playRun(page, url, reward, viewport) {
+  const vitality = reward === 'vitality';
+  const start = page.locator('#resume');
+  const canvas = page.locator('#arena');
+  const gatePanel = page.locator('.run-gates-panel');
+  await page.goto(`${url}?encounter=run`);
+  await waitReady(page, 1, [100, 100], 2);
+  const timeOrigin = await page.evaluate(() => performance.timeOrigin);
+  await focused(start);
+  assert.equal(await page.getByRole('link', { name: 'Hành trình 2A' }).getAttribute('aria-current'), 'page');
+  assert.equal(await page.locator('#training-tip').isVisible(), false);
+  assert.equal(await page.locator('#run-tip').isVisible(), true);
+
+  await page.keyboard.press('1');
+  await page.keyboard.press('Escape');
+  await textIs(page, '#status', 'Sẵn sàng');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await textIs(page, '#status', 'Sẵn sàng');
+  await page.keyboard.up('Enter');
+  await textIs(page, '#status', 'Đang đấu');
+  await focused(canvas);
+
+  await page.keyboard.press('Escape');
+  await textIs(page, '#status', 'Tạm dừng');
+  assert.equal(await page.locator('#pause-overlay').isVisible(), false);
+  await focused(page.locator('#pause'));
+  await page.keyboard.press('Space');
+  await textIs(page, '#status', 'Đang đấu');
+  await page.keyboard.down('w');
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+  const other = await page.context().newPage();
+  try {
+    await other.bringToFront();
+    await textIs(page, '#status', 'Tạm dừng');
+  } finally {
+    await other.close();
+    await page.bringToFront();
+  }
+  await textIs(page, '#status', 'Tạm dừng');
+  assert.deepEqual((await page.evaluate(() => window.runTest.snapshot())).movement, { x: 0, z: 0 });
+  await page.keyboard.up('w');
+  await page.keyboard.press('Escape');
+  await textIs(page, '#status', 'Đang đấu');
+  await focused(canvas);
+
+  const bounds = await canvas.boundingBox();
+  await page.mouse.move(bounds.x + bounds.width * 0.35, bounds.y + bounds.height * 0.45);
+  await page.mouse.down();
+  await page.waitForFunction(() => window.runTest.snapshot().primary !== null);
+  await page.keyboard.down('Enter');
+  const hp = vitality ? 99 : 24;
+  await page.evaluate((hp) => window.runTest.clearRoom({ hp, energy: 0 }), hp);
+  await textIs(page, '#status', 'Chọn cổng');
+  await gatePanel.waitFor();
+  await textIs(page, '#energy-readout', '0/70');
+  assert.equal(await page.locator('#pause-overlay').isVisible(), false);
+  await focused(gatePanel.getByRole('heading'));
+  const vitalityCard = gatePanel.getByRole('button', { name: /Sinh lực/ });
+  const thunderCard = gatePanel.getByRole('button', { name: /Bước sấm/ });
+  assert.equal((await page.evaluate(() => window.runTest.snapshot())).primary, null);
+  if (!vitality) await page.mouse.up();
+  await page.keyboard.press('Tab');
+  await focused(vitalityCard);
+  await page.keyboard.down('Enter'); // Lặp Enter đã được giữ từ trong trận.
+  await page.keyboard.up('Enter');
+  await textIs(page, '#status', 'Chọn cổng');
+  await page.waitForFunction(() => window.runTest.glow() === 1);
+  const gateBounds = await gatePanel.boundingBox();
+  const hudBounds = await page.locator('.combat-hud').boundingBox();
+  assert.ok(gateBounds.y + gateBounds.height <= bounds.y + bounds.height);
+  assert.ok(hudBounds.y + hudBounds.height <= viewport.height);
+
+  const carried = (await page.evaluate(() => window.runTest.snapshot())).hp;
+  if (vitality && viewport.width === 1366) await page.keyboard.press('Enter');
+  else if (vitality) await page.keyboard.press('1');
+  else if (viewport.width === 1366) await page.keyboard.press('2');
+  else {
+    await page.keyboard.down('Space');
+    await thunderCard.click();
+    await page.keyboard.up('Space');
+  }
+
+  if (vitality) await page.mouse.up();
+
+  const second = await waitReady(page, 2, [carried + (vitality ? 25 : 0), vitality ? 125 : 100], vitality ? 2 : 3);
+  if (vitality) assert.ok(second.hp > 100, 'Ca Sinh lực cần hiển thị HP hiện tại trên 100');
+  else assert.ok(second.hp <= 24, 'Ca Bước sấm cần giữ lượng HP thấp');
+  assert.match(await page.locator('#run-reward').textContent(), vitality ? /Sinh lực.*\+25 HP/ : /Bước sấm.*3 lượt Dash/);
+  assert.deepEqual(second.kinds.filter((kind) => kind === 'charger' || kind === 'shooter'), vitality
+    ? ['charger', 'charger', 'shooter'] : ['charger', 'shooter', 'shooter']);
+  assert.ok(second.ids.every((id) => !id.includes('outpost')));
+  await focused(start);
+  await page.keyboard.press('2');
+  await textIs(page, '#status', 'Sẵn sàng');
+  await start.click();
+  await textIs(page, '#status', 'Đang đấu');
+  await textIs(page, '#run-progress', 'Còn 3 quái');
+  await page.evaluate((hp) => window.runTest.clearRoom({ hp, energy: 0 }), vitality ? second.hp : 0);
+  await textIs(page, '#status', vitality ? 'Chiến thắng' : 'Thất bại');
+  assert.match(await page.locator('#overlay-detail').textContent(), vitality
+    ? /Phòng 2\/2 · Khu phong tỏa.*Sinh lực/ : /Phòng 2\/2 · Khu phong tỏa.*0\/100 HP.*Bước sấm/);
+  await focused(start);
+  if (vitality) {
+    await page.keyboard.down('Space');
+    await page.keyboard.down('Space');
+    await page.keyboard.up('Space');
+  } else await page.keyboard.press('r');
+  await waitReady(page, 1, [100, 100], 2);
+  await textIs(page, '#run-reward', 'Thưởng · Chưa chọn');
+  await focused(start);
+  assert.equal(await page.evaluate(() => performance.timeOrigin), timeOrigin);
+  await page.reload();
+  await waitReady(page, 1, [100, 100], 2);
+}
+
+test('Chromium kiểm tra Hành trình và năm chế độ cũ', async (t) => {
+  const assets = await bundle();
+  const contentTypes = { '.js': 'text/javascript', '.css': 'text/css' };
+  const server = createServer((request, response) => {
+    const path = new URL(request.url, 'http://localhost').pathname;
+    if (path === '/favicon.ico') { response.writeHead(204).end(); return; }
+    const body = assets.get(path);
+    if (body === undefined) { response.writeHead(404).end(); return; }
+    response.setHeader('Content-Type', contentTypes[extname(path)] ?? 'text/html; charset=utf-8');
+    response.end(body);
+  });
+  let browser;
+  try {
+    server.listen(0, '127.0.0.1');
+    await once(server, 'listening');
+    const url = `http://127.0.0.1:${server.address().port}/`;
+    browser = await chromium.launch({ channel: 'chromium', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+    for (const viewport of viewports) {
+      for (const [reward, name] of [['vitality', 'Sinh lực'], ['thunder', 'Bước sấm']]) {
+        await scenario(t, browser, viewport, `Hành trình qua ${name}`, (page) => playRun(page, url, reward, viewport));
+      }
+      for (const [mode, label, intro] of [
+        ['', 'Sân tập', ''], ['charger', 'Húc Giáp', 'Bắt đầu'], ['shooter', 'Gai Nhãn', 'Bắt đầu'],
+        ['arena', 'Võ đài', 'Bắt đầu đợt 1'], ['boss', 'Varkha', 'Bắt đầu'],
+      ]) {
+        await scenario(t, browser, viewport, label, async (page) => {
+          await page.goto(`${url}${mode ? `?encounter=${mode}` : ''}`);
+          await page.waitForFunction(() => document.querySelectorAll('#dash-slots .dash-slot').length === 2);
+          assert.match(await page.locator('#arena-mode').textContent(), new RegExp(label));
+          assert.equal(await page.getByRole('link', { name: 'Hành trình 2A' }).isVisible(), true);
+          assert.equal(await page.locator('.run-hud').isVisible(), false);
+          assert.equal(await page.locator('.run-gates').count(), 0);
+          if (intro) {
+            await textIs(page, '#resume', intro);
+            await page.locator('#resume').click();
+          }
+          await page.waitForFunction(() => document.querySelector('#status')?.dataset.state === 'open');
+          await page.keyboard.press('Escape');
+          await page.locator('#pause-overlay').waitFor();
+          await page.keyboard.press('Escape');
+          await page.locator('#pause-overlay').waitFor({ state: 'hidden' });
+          await page.keyboard.press('r');
+          await textIs(page, '#hp-readout', '100/100 HP');
+          await textIs(page, '#energy-readout', '70/70');
+          if (intro) await textIs(page, '#resume', intro);
+        });
+      }
+    }
+  } finally {
+    await browser?.close();
+    if (server.listening) {
+      server.closeAllConnections();
+      await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+    }
+  }
+});
