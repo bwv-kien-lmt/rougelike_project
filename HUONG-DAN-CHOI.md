@@ -1,5 +1,7 @@
 # Hướng dẫn chơi Keneji
 
+**Bản thử Phase 1.5 chưa tự lưu.** Nếu tải lại trang hoặc đóng game, bạn sẽ phải bắt đầu trận mới. [Kế hoạch chơi đơn ngoại tuyến](SAVE-DESIGN.md) dự kiến giữ nguyên liệu và cấp nâng cấp đã mua khi các tính năng này ra mắt.
+
 Bản hướng dẫn Phase 1.5 trên máy tính, cập nhật ném, thu và bãi điện Mjölnir theo phản hồi chơi thử Phase 1. Xem [README](README.md) để biết cách mở game và tiến độ của từng phần.
 
 | Chế độ | Địa chỉ khi chạy `npm run dev` |

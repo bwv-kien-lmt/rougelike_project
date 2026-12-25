@@ -1,12 +1,12 @@
 # Keneji • Kế hoạch phát triển game roguelite 3D trên web
 
-Bản 1.0 • 24/12/2026 • [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
+Bản 1.1 • [10 phần của Phase 1](PHASE-01-PARTS.md) · [Hướng dẫn chơi](HUONG-DAN-CHOI.md)
 
 [Kế hoạch chia việc và báo cáo tiến độ](PHASE-01-KENEJI.md) · [Kho mã nguồn](https://github.com/bwv-kien-lmt/rougelike_project)
 
 ## 1. Những quyết định đã có
 
-- Bản đầu chạy trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định.
+- Ưu tiên chơi đơn ngoại tuyến trên trình duyệt PC/laptop, điều khiển bằng chuột và bàn phím. Hình ảnh 3D, camera từ trên cao có góc cố định. Bản phát hành cần mở được khi mất Internet sau khi tải về, không yêu cầu tài khoản hay dịch vụ trực tuyến.
 - Mốc đầu là một bản thử chiến đấu để chủ dự án trực tiếp đánh giá. Demo tiếp theo có 2 vũ khí, mỗi lượt thắng dài 10–15 phút và người chơi chọn cửa sau từng phòng.
 - Chạm chuột trái để đánh nhanh. Ba lần chạm liên tiếp tạo ba đòn có hoạt ảnh riêng. Lần thứ tư trở về đòn đầu. Keneji có thể Dash để ngắt ngay đòn 1 và 2. Với đòn 3, phải đợi vung búa xong mới được Dash.
 - Giữ chuột trái để Keneji tự xoay búa và đi chậm. Rê chuột chọn hướng, thả nút để quăng búa và lao theo. Lướt né khi vận chiêu để hủy mà không mất năng lượng. Khi đã bắt đầu lao, Keneji giảm 70% sát thương nhận vào và vẫn lao tới đích nếu bị đánh trúng bằng đòn nặng.
@@ -61,7 +61,7 @@ Các số lượng ngoài phần quyết định đã có là đề xuất. Ư�
 
 **Tài nguyên.** Thử một loại tài nguyên vĩnh viễn cho cả chỉ số và mở vũ khí. Kết thúc lượt có giao chiến được 1 mảnh, mỗi phòng chiến đấu vượt qua được thêm 2, thắng boss thưởng thêm 4. Giá nâng cấp đầu 3, mở thần binh thứ hai 12. Nếu thua sau 2 phòng thì nhận 5, mua nâng cấp còn 2. Hai lượt tương tự sẽ đủ 12. Theo dõi việc cố tình chết sớm để kiếm tài nguyên và thời gian chờ giữa hai lần nâng cấp. Thử các nhánh máu và sát thương, cho phép mua nhiều cấp. Giữ sức mạnh quái ở cùng khu ổn định để nâng cấp mang lại lợi thế rõ ràng.
 
-**Lưu dữ liệu.** Ghi thưởng từng phòng theo mã lượt và phòng, cuối lượt chỉ cộng phần chưa nhận. Lưu số dư, chỉ số, vũ khí và tiến độ nhiệm vụ. Đặt lại boon và tiền tiêu trong lượt nếu có. Đề xuất IndexedDB cho chơi đơn tại máy, có xuất và nhập bản lưu. Tài khoản, đồng bộ thiết bị và chơi cùng người khác cần quyết định riêng.
+**Lưu dữ liệu.** Phase 2A giữ trạng thái lượt trong bộ nhớ. Phase 3 dự kiến dùng một [bản lưu trên máy](SAVE-DESIGN.md) để giữ nguyên liệu và cấp nâng cấp qua các lượt. Ghi ngay khi người chơi nhận nguyên liệu hoặc mua nâng cấp. Nếu thua, người chơi giữ phần đã nhận. Khi đóng game rồi mở lại, người chơi bắt đầu lượt mới.
 
 **Boon.** Dùng Sét, Gió và Lửa làm bộ thử. Cho 4 lần chọn trong một lượt hoàn chỉnh. Ví dụ, búa bay đi đánh dấu điện, khi gọi về đánh trúng cùng mục tiêu sẽ phóng sét lan. Một hướng khác cho búa đẩy đối thủ đang cháy về phía đồng đội của chúng để lửa lan rộng. Sau demo, thử boon đôi yêu cầu hai hệ và hiển thị gợi ý điều kiện. Quy định cách cộng dồn, làm mới, giới hạn số lần kích hoạt và nguồn sát thương để tránh kích hoạt lặp vô hạn.
 
@@ -71,4 +71,4 @@ Các số lượng ngoài phần quyết định đã có là đề xuất. Ư�
 - Mốc đánh giá đề xuất là máy Intel Iris Xe hiện tại, màn hình 1920 × 1080. Hướng tới 60 FPS, tương đương khoảng 16,7 ms mỗi khung hình. Đo khi có nhiều quái, đạn và sét lan trước khi kết luận. Giảm bóng động và độ phân giải dựng hình khi cần, giữ rõ vùng báo đòn và giao diện.
 - Tách thời gian mô phỏng khỏi số khung hình hiển thị. Tạm dừng khi rời tab, xóa trạng thái giữ nút, tiếp tục sau khi người chơi chủ động quay lại. Dữ liệu vũ khí, quái và boon dùng chung các sự kiện trúng đòn, né và tiêu hao năng lượng.
 
-Tài liệu tham khảo gồm [camera trực giao](https://threejs.org/docs/pages/OrthographicCamera.html), [ngắm bằng tia](https://threejs.org/docs/pages/Raycaster.html), [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html), [vòng lặp trình duyệt](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) và [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API).
+Tài liệu tham khảo gồm [camera trực giao](https://threejs.org/docs/pages/OrthographicCamera.html), [ngắm bằng tia](https://threejs.org/docs/pages/Raycaster.html), [WebGLRenderer](https://threejs.org/docs/pages/WebGLRenderer.html), [vòng lặp trình duyệt](https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame) và [localStorage](https://developer.mozilla.org/en-US/docs/Web/API/Window/localStorage).

@@ -44,7 +44,7 @@
 ## Các phase tiếp theo
 
 - [ ] **Phase 2 — Chơi trọn một lượt qua nhiều phòng**
-  - [ ] **2A** — Nối hai phòng bằng các cửa có biểu tượng phần thưởng. Chọn cửa, nhận thưởng đúng một lần và lưu tiến độ tại mốc chuyển phòng.
+  - [ ] **2A** — Nối hai phòng bằng cửa có biểu tượng phần thưởng. Chỉ nhận thưởng một lần khi chọn cửa. Giữ trạng thái lượt trong bộ nhớ đến khi kết thúc lượt hoặc đóng game.
   - [ ] Hồi đầy năng lượng khi sang phòng mới. Giữ nguyên năng lượng giữa các đợt trong cùng phòng.
   - [ ] **2B** — Hoàn thiện một khu có nhiều bố cục phòng, điểm nghỉ, 4 loại quái thường, 1 tinh anh và 1 boss hai giai đoạn.
   - [ ] Thử một phòng mang dấu ấn hậu tận thế với mặt đường nứt, vạch sơn cũ, mảnh vỡ ở rìa sân và dấu tích cổng không gian. Giữ rõ đường đạn, vệt báo đòn và lối né.
@@ -54,7 +54,7 @@
 - [ ] **Phase 3 — Tích lũy sức mạnh và mở vũ khí thứ hai**
   - [ ] Trao tài nguyên sau mỗi lượt có giao chiến, kể cả khi thua. Cho phép mua nâng cấp vĩnh viễn tại căn cứ.
   - [ ] Mở khóa thần binh thứ hai với cách đánh và giữ khoảng cách khác Mjölnir.
-  - [ ] Lưu tài nguyên, nâng cấp và vũ khí bằng IndexedDB. Kiểm tra đóng mở lại trình duyệt, xuất và nhập bản lưu, tránh cộng thưởng trùng.
+  - [ ] Tự lưu số dư nguyên liệu và cấp nâng cấp đã mua bằng `localStorage`. Khi có mở khóa vũ khí, lưu thêm mã vũ khí đã mở. Kiểm tra nhận thưởng, mua nâng cấp, thua trận, tải lại và lỗi ghi theo [thiết kế chơi đơn](SAVE-DESIGN.md).
 
 - [ ] **Phase 4 — Đa dạng lối chơi bằng boon**
   - [ ] Thử 12 boon thuộc 3 hệ Sét, Gió và Lửa. Mỗi lần nhận thưởng cho người chơi chọn 1 trong 3.
@@ -64,7 +64,7 @@
 - [ ] **Phase 5 — Phát hành demo web**
   - [ ] Hoàn thiện menu, chọn vũ khí, nâng cấp, cài đặt, hình ảnh và âm thanh.
   - [ ] Tối ưu tải tài nguyên theo khu vực, nén và lưu đệm tệp. Đo hiệu năng với mục tiêu 60 FPS trên PC mục tiêu.
-  - [ ] Triển khai bản web và cho người chơi thử cả hai vũ khí. Đo thời lượng một lượt thắng, hướng tới 10–15 phút.
+  - [ ] Đóng gói bản web chơi đơn kèm tài nguyên trên máy. Ngắt Internet trước khi mở game, chơi thử cả hai vũ khí và mở lại để kiểm tra tiến độ. Đo thời lượng một lượt thắng, hướng tới 10–15 phút.
 
 ## Sau demo
 

@@ -10,7 +10,7 @@ Game hành động roguelite 3D trên trình duyệt PC. Keneji dùng Mjölnir �
 
 Trong năm lượt đo với bóng mặc định, Chromium chạy ẩn trên Intel Iris Xe đạt khoảng 58–60 FPS ở khung trình duyệt 1366×768. Bóng nhẹ giảm 11–30% thời gian khung hình p95 trên SwiftShader. Chưa thấy mức cải thiện ổn định trên Iris Xe. Cần theo dõi bộ nhớ trong phiên chơi dài và lấy phản hồi người chơi về độ khó. Xem [phương pháp đo và giới hạn](docs/kiem-tra-28/README.md).
 
-Mốc tiếp theo là Phase 2A, nối hai phòng bằng cửa chọn thưởng và lưu tiến độ khi chuyển phòng.
+Mục tiêu trước mắt là chơi đơn ngoại tuyến trên PC. Phase 2A nối hai phòng bằng cửa chọn thưởng. Khi có nguyên liệu và nâng cấp vĩnh viễn ở Phase 3, game dự kiến tự lưu số dư và cấp đã mua trên máy. Đóng game giữa trận sẽ kết thúc lượt đang chơi. Xem [kế hoạch lưu tiến độ](SAVE-DESIGN.md).
 
 ## Phase 1.5 · Cân bằng Mjölnir
 
@@ -62,7 +62,7 @@ Bộ kiểm thử có 50 ca. `tests/aim.test.ts` có 12 ca về đường ngắm
 
 Để thêm ca, đặt tệp `*.test.ts` trực tiếp trong `tests/`, dùng `node:test`, `node:assert/strict` và import mô-đun TypeScript thật. Gửi lệnh trước tick muốn nhận lệnh rồi gọi `simulation.step()`. Chạy một tệp bằng `node --import tsx --test tests/combat.test.ts`.
 
-Kiểm thử này đo trạng thái mô phỏng, chưa kiểm tra hình ảnh, HUD hoặc thao tác thiết bị. Thiết kế Phase 2–3 mô tả mốc phục hồi, thưởng một lần và nâng cấp. Bản thử hiện tại chưa ghi tiến độ qua lần tải lại trang. [Thiết kế bản lưu](SAVE-DESIGN.md)
+Kiểm thử này đo trạng thái mô phỏng, chưa kiểm tra hình ảnh, HUD hoặc thao tác thiết bị. Bản thử hiện tại chưa ghi tiến độ qua lần tải lại trang. [Thiết kế bản lưu](SAVE-DESIGN.md) đã được thu gọn theo mục tiêu chơi đơn.
 
 ## Phase 1 · Bản thử chiến đấu
 
