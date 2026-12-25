@@ -188,6 +188,10 @@ Cả hai cửa nạp đầy 70 năng lượng, đưa búa về tay và hồi đ�
 
 Trong `onChoose(reward, choiceId)`, gọi `run.choose` trước. Khi thành công, hủy đầu vào cũ, đặt lại mô phỏng theo phòng mới, truyền `choiceId: null` rồi đưa tiêu điểm về nút **Bắt đầu** của phòng 2. Dùng `dispose()` khi gỡ chế độ để thu hồi hình học, vật liệu, thẻ HTML và các bộ nghe đầu vào.
 
+Chạy `node scripts/kiem-tra-cong.mjs` với Playwright và Chromium đã cài. Nếu Playwright ở ngoài dự án, đặt `PLAYWRIGHT_40` thành đường dẫn thư mục gói. Bộ thử tự dựng trang cổng trên `127.0.0.1` với cổng mạng ngẫu nhiên và tự đóng sau khi chạy. Các ca kiểm tra gồm giữ `Space` từ trước khi bảng mở, lặp phím với `Ctrl`, mất tiêu điểm hoặc chuyển trạng thái hiển thị, lần bấm mới hợp lệ, click không kèm thao tác trỏ và hiệu ứng trỏ khi lòng cổng bị che.
+
+Trang thử kiểm tra riêng phần cổng. Việc mở chế độ Hành trình trong game và ghép luồng qua hai phòng thuộc [#41](https://github.com/bwv-kien-lmt/rougelike_project/issues/41).
+
 ## Tích hợp module
 
 [Cấu hình chung](src/game/config.ts) khai báo nửa chiều rộng, nửa chiều sâu, điểm xuất phát, bước mô phỏng và thông số camera. Độ dài tính bằng mét, thời gian tính bằng giây, `facing` dùng radian quay quanh Y, góc 0 hướng `+Z`. Thực thể và vùng đánh nằm trên XZ tại `Y = 0`. [Kiểu dữ liệu chung](src/game/contracts.ts) độc lập với Three.js.

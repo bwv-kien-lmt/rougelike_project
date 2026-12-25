@@ -50,6 +50,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   root.name = 'Cổng Hành trình';
   const floors = [buildRunFloor(1), buildRunFloor(2)];
   const gates = choices.map((choice) => ({ ...choice, ...buildRunGate(choice.reward) }));
+  const apertures = gates.map((gate) => gate.field);
   floors[1].visible = false;
   for (const gate of gates) gate.root.visible = false;
   root.add(...floors, ...gates.map((gate) => gate.root));
@@ -129,6 +130,16 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       event.timeStamp > shownAt && !event.defaultPrevented;
   }
 
+  function checkKeyboardEvent(event: KeyboardEvent) {
+    if (layer.hidden) return false;
+    const eligible = available(event) && !event.altKey && !event.ctrlKey && !event.metaKey && !event.isComposing;
+    const { key, code } = event;
+    const activatesButton = key === 'Enter' || key === ' ' || code === 'Enter' || code === 'NumpadEnter' || code === 'Space';
+    // Even a rejected key can arm the browser's own button click, independently of our key pair.
+    if (activatesButton && cardReward(event.target)) event.preventDefault();
+    return eligible;
+  }
+
   function choose(reward: RunReward) {
     if (choiceId === null || committed) return;
     const id = choiceId;
@@ -143,7 +154,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     return gates.find((_, index) => cards[index].contains(target))?.reward ?? null;
   }
 
-  function gateAt(event: MouseEvent, requireClear: boolean) {
+  function gateAt(event: MouseEvent) {
     if (!frame || !(event.target instanceof win.HTMLCanvasElement) || event.target.parentElement !== viewport) return null;
     const rect = event.target.getBoundingClientRect();
     if (!rect.width || !rect.height) return null;
@@ -151,10 +162,10 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     if (Math.abs(ndc.x) > 1 || Math.abs(ndc.y) > 1) return null;
     ray.setFromCamera(ndc, frame.camera);
     ray.far = Infinity;
-    const hit = ray.intersectObjects(gates.map((gate) => gate.field), false)[0];
+    const hit = ray.intersectObjects(apertures, false)[0];
     if (!hit) return null;
     // The aperture may be behind a wall or a character at low camera angles.
-    if (requireClear && root.parent) {
+    if (root.parent) {
       ray.far = hit.distance;
       const scenery = root.parent.children.filter((child) => child !== root);
       if (ray.intersectObjects(scenery, true).some(({ object, face }) => opaqueAt(object, face?.materialIndex ?? 0))) return null;
@@ -162,10 +173,10 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
     return gates.find((gate) => gate.field === hit.object)?.reward ?? null;
   }
 
-  function targetAt(event: MouseEvent, requireClear = false): Target | null {
+  function targetAt(event: MouseEvent): Target | null {
     const card = cardReward(event.target);
     if (card) return { reward: card, surface: 'card' };
-    const gate = gateAt(event, requireClear);
+    const gate = gateAt(event);
     return gate && { reward: gate, surface: 'gate' };
   }
 
@@ -176,7 +187,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   win.addEventListener('pointerdown', (event) => {
     pointer = null;
     if (!available(event) || choiceId === null || event.button !== 0 || !event.isPrimary) return;
-    const target = targetAt(event, true);
+    const target = targetAt(event);
     if (!target) return;
     pointer = { ...target, id: event.pointerId, choiceId, x: event.clientX, y: event.clientY, releasedAt: null };
   }, listenerOptions);
@@ -194,7 +205,7 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
 
   win.addEventListener('pointerup', (event) => {
     if (!pointer || pointer.id !== event.pointerId) return;
-    if (!available(event) || event.button !== 0 || moved(event, pointer) || !sameTarget(pointer, targetAt(event, true))) {
+    if (!available(event) || event.button !== 0 || moved(event, pointer) || !sameTarget(pointer, targetAt(event))) {
       pointer = null;
       return;
     }
@@ -214,11 +225,11 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
       return;
     }
     if (press && press.choiceId === choiceId && press.releasedAt !== null && event.timeStamp >= press.releasedAt &&
-      sameTarget(press, targetAt(event, true))) choose(press.reward);
+      sameTarget(press, targetAt(event))) choose(press.reward);
   }, listenerOptions);
 
   win.addEventListener('keydown', (event) => {
-    if (!available(event) || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (!checkKeyboardEvent(event)) return;
     const focused = event.key === 'Enter' || event.key === ' ' ? cardReward(event.target) : null;
     const editing = event.target instanceof win.Element &&
       event.target.closest('input:not([type="range"]), textarea, select, [contenteditable]:not([contenteditable="false"])');
@@ -231,11 +242,12 @@ export function createRunGates({ viewport, onChoose }: RunGateOptions) {
   }, listenerOptions);
 
   win.addEventListener('keyup', (event) => {
+    const eligible = checkKeyboardEvent(event);
     if (keyboard?.code !== (event.code || event.key)) return;
     const { reward, key } = keyboard;
     keyboard = null;
     renderHighlight();
-    if (!available(event) || event.altKey || event.ctrlKey || event.metaKey || event.isComposing) return;
+    if (!eligible) return;
     if ((key === 'Enter' || key === ' ') && cardReward(event.target) !== reward) return;
     event.preventDefault();
     choose(reward);
